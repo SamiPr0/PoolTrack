@@ -7,6 +7,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
@@ -36,6 +37,11 @@ private val LightColorScheme =
         onSurface = md_theme_light_onSurface,
         surfaceVariant = md_theme_light_surfaceVariant,
         onSurfaceVariant = md_theme_light_onSurfaceVariant,
+        surfaceContainerLowest = md_theme_light_surfaceContainerLowest,
+        surfaceContainerLow = md_theme_light_surfaceContainerLow,
+        surfaceContainer = md_theme_light_surfaceContainer,
+        surfaceContainerHigh = md_theme_light_surfaceContainerHigh,
+        surfaceContainerHighest = md_theme_light_surfaceContainerHighest,
         inverseSurface = md_theme_light_inverseSurface,
         inverseOnSurface = md_theme_light_inverseOnSurface,
         inversePrimary = md_theme_light_inversePrimary,
@@ -69,6 +75,11 @@ private val DarkColorScheme =
         onSurface = md_theme_dark_onSurface,
         surfaceVariant = md_theme_dark_surfaceVariant,
         onSurfaceVariant = md_theme_dark_onSurfaceVariant,
+        surfaceContainerLowest = md_theme_dark_surfaceContainerLowest,
+        surfaceContainerLow = md_theme_dark_surfaceContainerLow,
+        surfaceContainer = md_theme_dark_surfaceContainer,
+        surfaceContainerHigh = md_theme_dark_surfaceContainerHigh,
+        surfaceContainerHighest = md_theme_dark_surfaceContainerHighest,
         inverseSurface = md_theme_dark_inverseSurface,
         inverseOnSurface = md_theme_dark_inverseOnSurface,
         inversePrimary = md_theme_dark_inversePrimary,
@@ -91,5 +102,14 @@ fun PoolTrackTheme(
     }
   }
 
-  MaterialTheme(colorScheme = colorScheme, typography = Typography, content = content)
+  val poolColors = if (darkTheme) DarkPoolColors else LightPoolColors
+
+  CompositionLocalProvider(LocalPoolColors provides poolColors, LocalSpacing provides Spacing()) {
+    MaterialTheme(
+        colorScheme = colorScheme,
+        typography = Typography,
+        shapes = Shapes,
+        content = content,
+    )
+  }
 }
