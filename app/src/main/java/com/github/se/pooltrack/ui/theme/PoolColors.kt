@@ -1,0 +1,84 @@
+package com.github.se.pooltrack.ui.theme
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+
+/**
+ * The colors Material's [androidx.compose.material3.ColorScheme] has no role for. Mirrors the
+ * matching color variables of the v2 Figma file in both modes.
+ *
+ * @property highlight Gold: the one main action of a screen (e.g. "Show pass"), never decoration.
+ * @property onHighlight The content on [highlight].
+ * @property highlightStrong Gold dark enough for text and icons on the page background.
+ * @property accentRed Cranberry: decoration, active tab and destructive actions only.
+ * @property onAccentRed The content on [accentRed].
+ * @property disabledContainer The fill of a disabled control.
+ * @property onDisabled The content of a disabled control.
+ * @property heatmap The five calendar levels, from no visit (0) to the busiest (4).
+ * @property onHeatmapBusiest The text on the busiest heatmap level.
+ */
+@Immutable
+data class PoolColors(
+    val highlight: Color,
+    val onHighlight: Color,
+    val highlightStrong: Color,
+    val accentRed: Color,
+    val onAccentRed: Color,
+    val disabledContainer: Color,
+    val onDisabled: Color,
+    val heatmap: List<Color>,
+    val onHeatmapBusiest: Color,
+) {
+  /** The fill for [level] (0 to 4), clamped to the scale. */
+  fun heatmapLevel(level: Int): Color = heatmap[level.coerceIn(0, heatmap.lastIndex)]
+}
+
+val LightPoolColors =
+    PoolColors(
+        highlight = Color(0xFFF2C94C),
+        onHighlight = Color(0xFF5A4200),
+        highlightStrong = Color(0xFF805E00),
+        accentRed = Color(0xFFB3263A),
+        onAccentRed = Color(0xFFFFFFFF),
+        disabledContainer = Color(0xFFDBE6EC),
+        onDisabled = Color(0xFF6A7F8E),
+        heatmap =
+            listOf(
+                Color(0xFFDCEBF3),
+                Color(0xFFC3E7FF),
+                Color(0xFF7BD0FF),
+                Color(0xFF4FB3E0),
+                Color(0xFF1A9AD0),
+            ),
+        onHeatmapBusiest = Color(0xFF0A1424),
+    )
+
+val DarkPoolColors =
+    PoolColors(
+        highlight = Color(0xFFF2C94C),
+        onHighlight = Color(0xFF5A4200),
+        highlightStrong = Color(0xFFF2C94C),
+        accentRed = Color(0xFFD13447),
+        onAccentRed = Color(0xFFF7FBFD),
+        disabledContainer = Color(0xFF1A2A3B),
+        onDisabled = Color(0xFF5D7488),
+        heatmap =
+            listOf(
+                Color(0xFF0F1F35),
+                Color(0xFF172D47),
+                Color(0xFF2C4A68),
+                Color(0xFF476B82),
+                Color(0xFF9DB8C8),
+            ),
+        onHeatmapBusiest = Color(0xFF050A14),
+    )
+
+val LocalPoolColors = staticCompositionLocalOf { LightPoolColors }
+
+/** `MaterialTheme.poolColors.highlight`, next to `MaterialTheme.colorScheme`. */
+val MaterialTheme.poolColors: PoolColors
+  @Composable @ReadOnlyComposable get() = LocalPoolColors.current
