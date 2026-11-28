@@ -9,6 +9,7 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
@@ -112,7 +113,9 @@ class DeviceStorageFlowTest : EndToEndTest() {
   private fun addPdf(name: String) {
     pickedPdf = Uri.parse("content://documents/$name")
     click(NavigationTestTags.SUBSCRIPTION_TAB)
+    waitForTag(SubscriptionScreenTestTags.ADD_BUTTON)
     click(SubscriptionScreenTestTags.ADD_BUTTON)
+    waitForTag(SubscriptionScreenTestTags.EXPIRATION_CONFIRM_BUTTON)
     click(SubscriptionScreenTestTags.EXPIRATION_CONFIRM_BUTTON)
   }
 
@@ -122,6 +125,13 @@ class DeviceStorageFlowTest : EndToEndTest() {
     composeRule.waitForIdle()
   }
 
+  /** The store count moves before the list recomposes, so wait for the name to be on screen. */
+  private fun awaitText(text: String) {
+    composeRule.waitUntil(timeoutMillis = 5_000) {
+      composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+    }
+  }
+
   @Test
   fun aPickedPdf_namesTheSubscriptionAfterItsFile_andIsRememberedOnTheDevice() {
     launchApp()
@@ -129,6 +139,7 @@ class DeviceStorageFlowTest : EndToEndTest() {
     addPdf("season.pdf")
     awaitSubscriptions(1)
 
+    awaitText("Season 2026.pdf")
     composeRule.onNodeWithText("Season 2026.pdf").assertIsDisplayed()
     val stored = store.ids("subscriptions").single()
     assertEquals(
