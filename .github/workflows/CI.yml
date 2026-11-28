@@ -153,6 +153,10 @@ jobs:
             ~/.gradle/caches
             ~/.gradle/wrapper
           key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          # A version bump changes the key; fall back to the latest cache so only the changed
+          # artifacts are downloaded from Maven Central, which rate-limits (429) CI runners.
+          restore-keys: |
+            gradle-${{ runner.os }}-
 
       - name: Decode secrets
         env:
@@ -168,9 +172,20 @@ jobs:
         run: |
           chmod +x ./gradlew
 
+      # Maven Central sometimes answers 429 Too Many Requests to the shared runner IPs. Retry, at most
+      # twice, only when the log shows a failed download; a real test failure fails at once.
       - name: Run unit tests
         run: |
-          ./gradlew testDebugUnitTest --parallel --build-cache
+          set -o pipefail
+          for attempt in 1 2 3; do
+            ./gradlew testDebugUnitTest --parallel --build-cache 2>&1 | tee gradle-unit-tests.log && exit 0
+            if [ "$attempt" -lt 3 ] && grep -qE "Received status code 429|Could not GET 'https://" gradle-unit-tests.log; then
+              echo "::warning::A dependency download failed (attempt $attempt of 3); retrying in 30s."
+              sleep 30
+            else
+              exit 1
+            fi
+          done
 
       - name: Check coverage gate
         run: |
