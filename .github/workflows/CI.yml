@@ -224,7 +224,8 @@ jobs:
           force-avd-creation: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -skin 1080x2400
           disable-animations: true
-          script: ./gradlew connectedCheck --parallel --build-cache
+          # Waits for the system to be ready, then runs the tests with one retry (issue #213).
+          script: bash scripts/run-instrumented-tests.sh
 
       # SonarCloud's gate on new code cannot be customised on the free plan, so this fails a pull
       # request whose added or changed lines have less than 90% of their branches covered. It runs
