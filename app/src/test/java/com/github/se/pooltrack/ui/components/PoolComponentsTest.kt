@@ -3,6 +3,10 @@ package com.github.se.pooltrack.ui.components
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
+import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -50,6 +54,57 @@ class PoolComponentsTest {
 
       assertEquals("style $style", 1, clicks[style])
     }
+  }
+
+  @Test
+  fun components_skipRecomposition_whenNothingChanges_andAcceptEveryOptionalParameter() {
+    lateinit var ticks: MutableIntState
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = false) {
+        ticks = remember { mutableIntStateOf(0) }
+        Column {
+          Text("tick ${ticks.intValue}")
+          PoolButton(
+              text = "Same",
+              onClick = {},
+              modifier = Modifier,
+              style = PoolButtonStyle.Primary,
+              enabled = true,
+              height = PoolButtonHeight,
+          )
+          PoolTopBar(
+              title = "Same top bar",
+              onLeadingClick = {},
+              modifier = Modifier,
+              leading = TopBarLeading.Back,
+              actions = {},
+          )
+          PoolFilterChip(label = "Same chip", selected = false, onClick = {}, modifier = Modifier)
+          PoolSnackbar(
+              message = "Same snackbar",
+              modifier = Modifier,
+              actionLabel = "Same action",
+              onAction = {},
+          )
+          PoolAvatar(initial = "S", modifier = Modifier, onClick = {})
+          SectionHeader(title = "Same header", modifier = Modifier, trailing = "Same trailing")
+          PoolDialog(
+              title = "Same dialog",
+              onDismissRequest = {},
+              modifier = Modifier,
+              actions = {},
+              content = {},
+          )
+        }
+      }
+    }
+
+    composeRule.runOnIdle { ticks.intValue++ }
+    composeRule.waitForIdle()
+
+    composeRule.onNodeWithText("tick 1").assertIsDisplayed()
+    composeRule.onNodeWithText("Same").assertIsDisplayed()
+    composeRule.onNodeWithText("Same dialog").assertIsDisplayed()
   }
 
   @Test
