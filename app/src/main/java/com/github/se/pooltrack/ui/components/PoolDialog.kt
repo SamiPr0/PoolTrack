@@ -1,0 +1,68 @@
+package com.github.se.pooltrack.ui.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.github.se.pooltrack.ui.theme.Elevation
+import com.github.se.pooltrack.ui.theme.spacing
+
+/** The width of a dialog in the v2 design (a 360 dp screen minus 16 dp on each side). */
+val PoolDialogWidth = 328.dp
+
+/**
+ * A dialog centred in the middle of the page, used for short forms, confirmations, info panels and
+ * pickers (never a bottom sheet). Mirrors the dialogs of the v2 Figma file: a [title], the
+ * [content] and a row of [actions] at the end, e.g. a Text `Cancel` and a Confirm button, built
+ * with [PoolButton] at [PoolButtonDialogHeight].
+ */
+@Composable
+fun PoolDialog(
+    title: String,
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+    actions: @Composable RowScope.() -> Unit,
+    content: @Composable () -> Unit = {},
+) {
+  Dialog(
+      onDismissRequest = onDismissRequest,
+      properties = DialogProperties(usePlatformDefaultWidth = false),
+  ) {
+    Surface(
+        modifier = modifier.padding(MaterialTheme.spacing.lg).widthIn(max = PoolDialogWidth),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shadowElevation = Elevation.Overlay,
+    ) {
+      Column(
+          modifier = Modifier.padding(MaterialTheme.spacing.xl),
+          verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
+      ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        content()
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = MaterialTheme.spacing.sm),
+            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm, Alignment.End),
+            verticalAlignment = Alignment.CenterVertically,
+            content = actions,
+        )
+      }
+    }
+  }
+}
