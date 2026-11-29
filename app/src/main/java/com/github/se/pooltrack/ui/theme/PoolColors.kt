@@ -14,12 +14,15 @@ import androidx.compose.ui.graphics.Color
  * @property highlight Gold: the one main action of a screen (e.g. "Show pass"), never decoration.
  * @property onHighlight The content on [highlight].
  * @property highlightStrong Gold dark enough for text and icons on the page background.
- * @property accentRed Cranberry: decoration, active tab and destructive actions only.
+ * @property accentRed Cranberry: decoration and destructive actions only.
  * @property onAccentRed The content on [accentRed].
  * @property disabledContainer The fill of a disabled control.
  * @property onDisabled The content of a disabled control.
  * @property heatmap The five calendar levels, from no visit (0) to the busiest (4).
  * @property onHeatmapBusiest The text on the busiest heatmap level.
+ * @property water The bottom bar's water, one color per [WaterDepth], darker the deeper (never
+ *   red).
+ * @property onWater The labels and icons on the [water].
  */
 @Immutable
 data class PoolColors(
@@ -32,9 +35,22 @@ data class PoolColors(
     val onDisabled: Color,
     val heatmap: List<Color>,
     val onHeatmapBusiest: Color,
+    val water: List<Color>,
+    val onWater: Color,
 ) {
   /** The fill for [level] (0 to 4), clamped to the scale. */
   fun heatmapLevel(level: Int): Color = heatmap[level.coerceIn(0, heatmap.lastIndex)]
+
+  /** The color of the bottom bar's water at [depth]. */
+  fun waterAt(depth: WaterDepth): Color = water[depth.ordinal]
+}
+
+/** How deep the bottom bar's water is; the Home screen deepens it as the user scrolls. */
+enum class WaterDepth {
+  Surface,
+  Shallow,
+  Deep,
+  Abyss,
 }
 
 val LightPoolColors =
@@ -55,6 +71,14 @@ val LightPoolColors =
                 Color(0xFF1A9AD0),
             ),
         onHeatmapBusiest = Color(0xFF0A1424),
+        water =
+            listOf(
+                Color(0xFFE1EFF6),
+                Color(0xFFC7E1EE),
+                Color(0xFFA9CFE2),
+                Color(0xFF8FBBD2),
+            ),
+        onWater = Color(0xFF0B2540),
     )
 
 val DarkPoolColors =
@@ -75,6 +99,14 @@ val DarkPoolColors =
                 Color(0xFF9DB8C8),
             ),
         onHeatmapBusiest = Color(0xFF050A14),
+        water =
+            listOf(
+                Color(0xFF2B4559),
+                Color(0xFF243A4C),
+                Color(0xFF1C2F3D),
+                Color(0xFF121D27),
+            ),
+        onWater = Color(0xFFF7FBFD),
     )
 
 val LocalPoolColors = staticCompositionLocalOf { LightPoolColors }

@@ -23,13 +23,13 @@ sealed class Screen(
       )
 
   /**
-   * Manages subscriptions: add, switch which is active, or delete. See also
+   * Manages passes (subscriptions): add, switch which is active, or delete. See also
    * [SubscriptionQuickView].
    */
   object Subscription :
       Screen(
           route = "subscription",
-          name = "Subscriptions",
+          name = "Passes",
           isTopLevelDestination = true,
       )
 

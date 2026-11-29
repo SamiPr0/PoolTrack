@@ -19,9 +19,14 @@ import com.github.se.pooltrack.ui.theme.PillShape
  * of the v2 Figma file. Pass [onClick] to make it open the account.
  */
 @Composable
-fun PoolAvatar(initial: String, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
+fun PoolAvatar(
+    initial: String,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    description: String = "Profile",
+) {
   val scheme = MaterialTheme.colorScheme
-  val look = Modifier.size(40.dp).semantics { contentDescription = "Profile" }
+  val look = Modifier.size(40.dp).semantics { contentDescription = description }
   val content: @Composable () -> Unit = {
     Box(contentAlignment = Alignment.Center) {
       Text(

@@ -32,6 +32,15 @@ class PoolAvatarTest {
   }
 
   @Test
+  fun description_isWhatAccessibilityReads() {
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = false) { PoolAvatar(initial = "S", description = "Account") }
+    }
+
+    composeRule.onNodeWithContentDescription("Account").assertIsDisplayed()
+  }
+
+  @Test
   fun withOnClick_isClickable() {
     var clicks = 0
     composeRule.setContent {

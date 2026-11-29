@@ -1,9 +1,11 @@
 package com.github.se.pooltrack.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PoolColorsTest {
@@ -44,6 +46,36 @@ class PoolColorsTest {
   fun disabledRoles_differPerMode() {
     assertEquals(Color(0xFFDBE6EC), LightPoolColors.disabledContainer)
     assertEquals(Color(0xFF5D7488), DarkPoolColors.onDisabled)
+  }
+
+  @Test
+  fun water_getsDarkerTheDeeperItIs_inBothModes() {
+    listOf(LightPoolColors, DarkPoolColors).forEach { colors ->
+      val luminance = WaterDepth.entries.map { colors.waterAt(it).luminance() }
+      assertEquals(luminance.sortedDescending(), luminance)
+      assertEquals(4, colors.water.size)
+    }
+  }
+
+  @Test
+  fun waterAt_returnsTheDepthsColor() {
+    assertEquals(Color(0xFFE1EFF6), LightPoolColors.waterAt(WaterDepth.Surface))
+    assertEquals(Color(0xFF8FBBD2), LightPoolColors.waterAt(WaterDepth.Abyss))
+    assertEquals(Color(0xFF2B4559), DarkPoolColors.waterAt(WaterDepth.Surface))
+    assertEquals(Color(0xFF121D27), DarkPoolColors.waterAt(WaterDepth.Abyss))
+  }
+
+  @Test
+  fun water_isNeverRed() {
+    listOf(LightPoolColors, DarkPoolColors).forEach { colors ->
+      colors.water.forEach { assertTrue(it.red <= it.blue) }
+    }
+  }
+
+  @Test
+  fun onWater_readsAgainstTheWater() {
+    assertEquals(Color(0xFF0B2540), LightPoolColors.onWater)
+    assertEquals(Color(0xFFF7FBFD), DarkPoolColors.onWater)
   }
 
   @Test
