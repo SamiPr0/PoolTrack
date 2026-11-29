@@ -67,7 +67,7 @@ class NavigationActionsTest {
     assertEquals("subscription", Screen.Subscription.route)
     assertEquals("Home", Screen.Home.name)
     assertEquals("History", Screen.History.name)
-    assertEquals("Subscriptions", Screen.Subscription.name)
+    assertEquals("Passes", Screen.Subscription.name)
     assertEquals("Subscription", Screen.SubscriptionQuickView.name)
     assertEquals("subscription_quick_view", Screen.SubscriptionQuickView.route)
     assertEquals(false, Screen.SubscriptionQuickView.isTopLevelDestination)

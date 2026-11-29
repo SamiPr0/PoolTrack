@@ -29,7 +29,7 @@ class NavigationMenusTest {
     assertEquals("Home", Tab.Home.name)
     assertEquals(Screen.Home, Tab.Home.destination)
     assertEquals(NavigationTestTags.HOME_TAB, Tab.Home.testTag)
-    assertEquals("Subscriptions", Tab.Subscription.name)
+    assertEquals("Passes", Tab.Subscription.name)
     assertEquals(Screen.Subscription, Tab.Subscription.destination)
     assertEquals(NavigationTestTags.SUBSCRIPTION_TAB, Tab.Subscription.testTag)
     assertEquals("History", Tab.History.name)
@@ -48,7 +48,7 @@ class NavigationMenusTest {
     composeRule.onNodeWithTag(NavigationTestTags.SUBSCRIPTION_TAB).assertIsDisplayed()
     composeRule.onNodeWithTag(NavigationTestTags.HISTORY_TAB).assertIsDisplayed()
     composeRule.onNodeWithText("Home").assertIsDisplayed()
-    composeRule.onNodeWithText("Subscriptions").assertIsDisplayed()
+    composeRule.onNodeWithText("Passes").assertIsDisplayed()
     composeRule.onNodeWithText("History").assertIsDisplayed()
   }
 
