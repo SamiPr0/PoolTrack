@@ -67,10 +67,9 @@ class AccountButtonTest {
 
     composeRule.onNodeWithTag(AccountButtonTestTags.SIGN_OUT_DIALOG).assertIsDisplayed()
     composeRule.onNodeWithText("Signed in").assertIsDisplayed()
+    composeRule.onNodeWithText("Swimmer").assertIsDisplayed()
     composeRule
-        .onNodeWithText(
-            "Signed in as Swimmer. Subscriptions and entries are backed up to the cloud."
-        )
+        .onNodeWithText("Subscriptions and entries are backed up to the cloud.")
         .assertIsDisplayed()
     composeRule.onNodeWithText("Sign out").assertIsDisplayed()
     composeRule.onNodeWithText("Close").assertIsDisplayed()
@@ -94,11 +93,7 @@ class AccountButtonTest {
 
     composeRule.onNodeWithTag(AccountButtonTestTags.BUTTON).performClick()
 
-    composeRule
-        .onNodeWithText(
-            "Signed in as me@pool.io. Subscriptions and entries are backed up to the cloud."
-        )
-        .assertIsDisplayed()
+    composeRule.onNodeWithText("me@pool.io").assertIsDisplayed()
   }
 
   @Test
@@ -108,11 +103,7 @@ class AccountButtonTest {
 
     composeRule.onNodeWithTag(AccountButtonTestTags.BUTTON).performClick()
 
-    composeRule
-        .onNodeWithText(
-            "Signed in as your Google account. Subscriptions and entries are backed up to the cloud."
-        )
-        .assertIsDisplayed()
+    composeRule.onNodeWithText("Your Google account").assertIsDisplayed()
   }
 
   @Test

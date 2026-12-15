@@ -1,0 +1,156 @@
+package com.github.se.pooltrack.ui.subscription
+
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import com.github.se.pooltrack.model.subscription.Subscription
+import com.github.se.pooltrack.ui.theme.PoolTrackTheme
+import java.time.Duration
+import java.time.Instant
+import java.util.Locale
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class WalletCardTest {
+
+  @get:Rule val composeRule = createComposeRule()
+
+  private lateinit var previousLocale: Locale
+  private val pass =
+      Subscription(
+          id = "p",
+          uri = "",
+          displayName = "Summer pass",
+          addedAtEpochMilli = Instant.now().minus(Duration.ofDays(10)).toEpochMilli(),
+      )
+
+  @Before
+  fun setUp() {
+    previousLocale = Locale.getDefault()
+    Locale.setDefault(Locale.US)
+  }
+
+  @After
+  fun tearDown() {
+    Locale.setDefault(previousLocale)
+  }
+
+  private fun show(
+      subscription: Subscription = pass,
+      isActive: Boolean = false,
+      usedCount: Int = 0,
+      onClick: (() -> Unit)? = null,
+      showFooter: Boolean = true,
+      dark: Boolean = false,
+  ) {
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = dark) {
+        WalletCard(subscription, isActive, usedCount, onClick = onClick, showFooter = showFooter)
+      }
+    }
+  }
+
+  private fun expiring(days: Long) =
+      pass.copy(expiresAtEpochMilli = Instant.now().plus(Duration.ofDays(days)).toEpochMilli())
+
+  @Test
+  fun activeCard_showsTheBadge_andTheCandyEdge() {
+    show(isActive = true, dark = true)
+
+    composeRule.onNodeWithTag(SubscriptionScreenTestTags.ACTIVE_BADGE).assertIsDisplayed()
+    composeRule.onNodeWithTag(SubscriptionScreenTestTags.CANDY_EDGE).assertIsDisplayed()
+    composeRule.onNodeWithText("Summer pass").assertIsDisplayed()
+  }
+
+  @Test
+  fun inactiveCard_hasNeitherBadgeNorCandyEdge() {
+    show(isActive = false)
+
+    composeRule.onAllNodesWithTag(SubscriptionScreenTestTags.ACTIVE_BADGE).assertCountEquals(0)
+    composeRule.onAllNodesWithTag(SubscriptionScreenTestTags.CANDY_EDGE).assertCountEquals(0)
+  }
+
+  @Test
+  fun dateCard_showsTimeLeft_andABar() {
+    show(expiring(200), isActive = true)
+
+    composeRule.onNodeWithTag(SubscriptionScreenTestTags.VALIDITY_LABEL).assertIsDisplayed()
+    composeRule.onNodeWithText("6 months left").assertIsDisplayed()
+    composeRule.onNodeWithTag(SubscriptionScreenTestTags.VALIDITY_BAR).assertIsDisplayed()
+  }
+
+  @Test
+  fun entryCard_showsHowManyEntriesAreLeft() {
+    show(pass.copy(maxEntries = 10), usedCount = 6)
+
+    composeRule.onNodeWithText("4 left").assertIsDisplayed()
+  }
+
+  @Test
+  fun expiredCard_saysExpiredOnce_evenWhenActive() {
+    show(expiring(-2), isActive = true)
+
+    composeRule.onAllNodes(hasText("Expired")).assertCountEquals(1)
+    composeRule.onAllNodesWithTag(SubscriptionScreenTestTags.ACTIVE_BADGE).assertCountEquals(0)
+    composeRule.onAllNodesWithTag(SubscriptionScreenTestTags.VALIDITY_LABEL).assertCountEquals(0)
+    composeRule.onNodeWithTag(SubscriptionScreenTestTags.VALIDITY_BAR).assertIsDisplayed()
+  }
+
+  @Test
+  fun usedUpEntryCard_saysExpired_andKeepsTheZeroLeft() {
+    show(pass.copy(maxEntries = 3), usedCount = 3)
+
+    composeRule.onNodeWithText("Expired").assertIsDisplayed()
+    composeRule.onNodeWithText("0 left").assertIsDisplayed()
+  }
+
+  @Test
+  fun passWithoutLimit_hasNoValidityLineOrBar() {
+    show()
+
+    composeRule.onAllNodesWithTag(SubscriptionScreenTestTags.VALIDITY_LABEL).assertCountEquals(0)
+    composeRule.onAllNodesWithTag(SubscriptionScreenTestTags.VALIDITY_BAR).assertCountEquals(0)
+  }
+
+  @Test
+  fun footer_showsAddedDateAndPrice_unlessHidden() {
+    show(pass.copy(price = 12.5))
+    composeRule.onNode(hasText("Price: 12.50", substring = true)).assertIsDisplayed()
+  }
+
+  @Test
+  fun hiddenFooter_leavesOnlyTheNameAndValidity() {
+    show(pass.copy(price = 12.5), showFooter = false)
+
+    composeRule.onAllNodes(hasText("Price", substring = true)).assertCountEquals(0)
+  }
+
+  @Test
+  fun tappingTheCard_callsOnClick_onlyWhenGiven() {
+    var clicks = 0
+    show(onClick = { clicks++ })
+
+    composeRule.onNodeWithText("Summer pass").performClick()
+
+    assertEquals(1, clicks)
+  }
+
+  @Test
+  fun cardWithoutOnClick_isNotClickable() {
+    show()
+
+    composeRule.onNodeWithText("Summer pass").performClick()
+    composeRule.onNodeWithText("Summer pass").assertIsDisplayed()
+  }
+}

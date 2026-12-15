@@ -5,16 +5,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -22,17 +16,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.github.se.pooltrack.model.swim.MAX_SWIM_DISTANCE_METERS
+import com.github.se.pooltrack.ui.components.PoolButton
+import com.github.se.pooltrack.ui.components.PoolButtonStyle
+import com.github.se.pooltrack.ui.theme.spacing
 import java.time.Duration
 import java.util.Locale
 
 object PoolStayScreenTestTags {
   const val ENJOY_MESSAGE = "PoolStayScreenEnjoyMessage"
   const val CANCEL_WINDOW_MESSAGE = "PoolStayScreenCancelWindowMessage"
+  const val COUNTDOWN = "PoolStayScreenCountdown"
+  const val DUCK = "PoolStayScreenDuck"
   const val CANCEL_BUTTON = "PoolStayScreenCancelButton"
   const val LOG_TITLE = "PoolStayScreenLogTitle"
   const val DISTANCE_INPUT = "PoolStayScreenDistanceInput"
@@ -68,11 +64,7 @@ fun PoolStayContent(
     onCancelEntry: () -> Unit,
     onSaveDistance: () -> Unit,
 ) {
-  Column(
-      modifier = Modifier.fillMaxSize().padding(32.dp),
-      verticalArrangement = Arrangement.Center,
-      horizontalAlignment = Alignment.CenterHorizontally,
-  ) {
+  Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
     when (state) {
       is PoolStayState.CancelWindow -> CancelWindowContent(state.remaining, onCancelEntry)
       is PoolStayState.LogRequired ->
@@ -85,33 +77,35 @@ fun PoolStayContent(
 
 @Composable
 private fun CancelWindowContent(remaining: Duration, onCancelEntry: () -> Unit) {
-  Icon(
-      imageVector = Icons.Filled.Check,
-      contentDescription = null,
-      modifier = Modifier.size(72.dp),
-      tint = MaterialTheme.colorScheme.primary,
-  )
-  Text(
-      text = "You're in. Enjoy your swim!",
-      style = MaterialTheme.typography.headlineMedium,
-      textAlign = TextAlign.Center,
-      modifier = Modifier.padding(top = 24.dp).testTag(PoolStayScreenTestTags.ENJOY_MESSAGE),
-  )
-  Text(
-      text =
-          "Scanned by mistake? You can still cancel this entry for ${formatCountdown(remaining)}.",
-      style = MaterialTheme.typography.bodyMedium,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-      textAlign = TextAlign.Center,
-      modifier =
-          Modifier.padding(top = 12.dp, bottom = 32.dp)
-              .testTag(PoolStayScreenTestTags.CANCEL_WINDOW_MESSAGE),
-  )
-  OutlinedButton(
-      onClick = onCancelEntry,
-      modifier = Modifier.testTag(PoolStayScreenTestTags.CANCEL_BUTTON),
+  val spacing = MaterialTheme.spacing
+  Column(
+      modifier = Modifier.fillMaxSize().padding(spacing.xxl),
+      verticalArrangement = Arrangement.Center,
+      horizontalAlignment = Alignment.CenterHorizontally,
   ) {
-    Text("Cancel entry")
+    CountdownRing(remaining)
+    Text(
+        text = "You're in. Enjoy your swim!",
+        style = MaterialTheme.typography.headlineMedium,
+        color = MaterialTheme.colorScheme.onSurface,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.padding(top = spacing.xl).testTag(PoolStayScreenTestTags.ENJOY_MESSAGE),
+    )
+    Text(
+        text = "Scanned by mistake? You can still cancel this entry.",
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier =
+            Modifier.padding(top = spacing.md, bottom = spacing.xxl)
+                .testTag(PoolStayScreenTestTags.CANCEL_WINDOW_MESSAGE),
+    )
+    PoolButton(
+        text = "Cancel entry",
+        onClick = onCancelEntry,
+        style = PoolButtonStyle.Secondary,
+        modifier = Modifier.testTag(PoolStayScreenTestTags.CANCEL_BUTTON),
+    )
   }
 }
 
@@ -124,36 +118,31 @@ private fun LogContent(
 ) {
   // The user has to log a distance to get back to the app, so there is no way out with Back.
   BackHandler(enabled = true) {}
-  Text(
-      text = "How far did you swim?",
-      style = MaterialTheme.typography.headlineMedium,
-      textAlign = TextAlign.Center,
-      modifier = Modifier.testTag(PoolStayScreenTestTags.LOG_TITLE),
-  )
-  OutlinedTextField(
-      value = distanceInput,
-      onValueChange = onDistanceChanged,
-      label = { Text("Distance") },
-      suffix = { Text("m") },
-      singleLine = true,
-      isError = distanceInput.isNotEmpty() && !isDistanceValid,
-      supportingText = {
-        if (distanceInput.isNotEmpty() && !isDistanceValid) {
-          Text("Enter a distance between 1 and $MAX_SWIM_DISTANCE_METERS metres")
-        }
-      },
-      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-      modifier =
-          Modifier.fillMaxWidth()
-              .padding(top = 24.dp, bottom = 16.dp)
-              .testTag(PoolStayScreenTestTags.DISTANCE_INPUT),
-  )
-  Button(
-      onClick = onSaveDistance,
-      enabled = isDistanceValid,
-      modifier = Modifier.testTag(PoolStayScreenTestTags.SAVE_BUTTON),
+  val spacing = MaterialTheme.spacing
+  Column(
+      modifier = Modifier.fillMaxSize().imePadding().padding(spacing.xl),
+      horizontalAlignment = Alignment.CenterHorizontally,
   ) {
-    Text("Save")
+    Column(
+        modifier = Modifier.weight(1f),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+      Text(
+          text = "How far did you swim?",
+          style = MaterialTheme.typography.headlineMedium,
+          color = MaterialTheme.colorScheme.onSurface,
+          textAlign = TextAlign.Center,
+          modifier = Modifier.testTag(PoolStayScreenTestTags.LOG_TITLE),
+      )
+      DistanceField(distanceInput, isDistanceValid, onDistanceChanged)
+    }
+    PoolButton(
+        text = "Save",
+        onClick = onSaveDistance,
+        enabled = isDistanceValid,
+        modifier = Modifier.fillMaxWidth().testTag(PoolStayScreenTestTags.SAVE_BUTTON),
+    )
   }
 }
 

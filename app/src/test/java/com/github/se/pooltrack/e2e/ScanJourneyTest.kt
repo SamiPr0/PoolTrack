@@ -38,12 +38,12 @@ class ScanJourneyTest : EndToEndTest() {
 
     // The todo card leads to the Subscriptions tab, which starts empty.
     click(HomeScreenTestTags.NO_SUBSCRIPTION_TODO)
-    tag(SubscriptionScreenTestTags.EMPTY_MESSAGE).assertIsDisplayed()
+    tag(SubscriptionScreenTestTags.EMPTY_ADD_BUTTON).assertIsDisplayed()
 
-    // Add the PDF: the picker answers, the details dialog asks for entries and the price.
+    // Add the PDF: the picker answers, the details page asks for entries and the price.
     click(SubscriptionScreenTestTags.EMPTY_ADD_BUTTON)
     assertEquals(1, pickerLaunches)
-    tag(SubscriptionScreenTestTags.EXPIRATION_DIALOG).assertIsDisplayed()
+    tag(SubscriptionScreenTestTags.FORM_PAGE).assertIsDisplayed()
     click(SubscriptionScreenTestTags.EXPIRATION_ENTRIES_BUTTON)
     tag(SubscriptionScreenTestTags.EXPIRATION_ENTRIES_FIELD).performTextInput("10")
     tag(SubscriptionScreenTestTags.EXPIRATION_PRICE_FIELD).performTextInput("60")
@@ -173,6 +173,7 @@ class ScanJourneyTest : EndToEndTest() {
     assertEquals("content://documents/pass.pdf", pdfFiles.keptReadable.single())
 
     // Now the pass can be shown and accepted.
+    click(SubscriptionScreenTestTags.DETAIL_BACK_BUTTON)
     click(NavigationTestTags.HOME_TAB)
     click(HomeScreenTestTags.OPEN_SUBSCRIPTION_FAB)
     waitForTag(SubscriptionQuickViewScreenTestTags.PDF_IMAGE)
