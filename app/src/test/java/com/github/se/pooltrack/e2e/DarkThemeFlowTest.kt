@@ -28,6 +28,6 @@ class DarkThemeFlowTest : EndToEndTest() {
 
     click(NavigationTestTags.HISTORY_TAB)
     tag(NavigationTestTags.TOP_BAR_TITLE).assertTextEquals("History")
-    composeRule.onAllNodesWithText("400 m").onFirst().assertIsDisplayed()
+    composeRule.onAllNodesWithText("0.40 km").onFirst().assertIsDisplayed()
   }
 }

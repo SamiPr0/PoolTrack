@@ -88,8 +88,8 @@ class HistoryFlowTest : EndToEndTest() {
             hasTestTag(HistoryScreenTestTags.WEEK_HEADER) and hasAnyDescendant(hasText("1.5 km"))
         )
         .assertExists()
-    composeRule.onNodeWithText("1200 m").assertIsDisplayed()
-    composeRule.onNodeWithText("1h 12min", substring = true).assertIsDisplayed()
+    composeRule.onNodeWithText("1.20 km").assertIsDisplayed()
+    composeRule.onNodeWithText("1 h 12 min", substring = true).assertIsDisplayed()
   }
 
   // ---------- the calendar overview ----------
@@ -359,7 +359,7 @@ class HistoryFlowTest : EndToEndTest() {
 
     click(NavigationTestTags.GO_BACK_BUTTON)
     tag(HistoryScreenTestTags.ENTRY_LIST).assertIsDisplayed()
-    composeRule.onAllNodesWithText("750 m").onFirst().assertIsDisplayed()
+    composeRule.onAllNodesWithText("0.75 km").onFirst().assertIsDisplayed()
   }
 
   @Test

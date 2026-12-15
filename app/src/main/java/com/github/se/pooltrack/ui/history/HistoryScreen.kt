@@ -1,15 +1,19 @@
 package com.github.se.pooltrack.ui.history
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DateRange
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -29,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.github.se.pooltrack.model.entry.timestamp
@@ -38,9 +43,9 @@ import com.github.se.pooltrack.ui.history.heatmap.entryCountsByDay
 import com.github.se.pooltrack.ui.history.heatmap.entryMetersByDay
 import com.github.se.pooltrack.ui.navigation.BottomNavigationMenu
 import com.github.se.pooltrack.ui.navigation.NavigationActions
-import com.github.se.pooltrack.ui.navigation.Screen
+import com.github.se.pooltrack.ui.navigation.NavigationTestTags
 import com.github.se.pooltrack.ui.navigation.Tab
-import com.github.se.pooltrack.ui.navigation.TopNavigationMenu
+import com.github.se.pooltrack.ui.theme.spacing
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
@@ -91,6 +96,10 @@ fun HistoryScreen(
   val scope = rememberCoroutineScope()
   val linkSuggestions by viewModel.linkSuggestions.collectAsState()
   val listState = rememberLazyListState()
+  val spacing = MaterialTheme.spacing
+  val onAccountError: (String) -> Unit = { message ->
+    scope.launch { snackbarHostState.showSnackbar(message) }
+  }
 
   // On success the sheet closes and an Undo snackbar appears. The snackbar is launched in its own
   // scope: clearing the result below would otherwise cancel this effect, and the snackbar with it.
@@ -129,17 +138,12 @@ fun HistoryScreen(
   }
 
   Scaffold(
-      topBar = {
-        TopNavigationMenu(
-            Screen.History,
-            actions = {
-              AccountButton(
-                  onError = { message -> scope.launch { snackbarHostState.showSnackbar(message) } },
-              )
-            },
+      snackbarHost = {
+        HistorySnackbarHost(
+            snackbarHostState,
+            modifier = Modifier.padding(bottom = SNACKBAR_FAB_CLEARANCE),
         )
       },
-      snackbarHost = { HistorySnackbarHost(snackbarHostState) },
       floatingActionButton = {
         AddEntryFab(
             onClick = { showAddSheet = true },
@@ -156,27 +160,14 @@ fun HistoryScreen(
   ) { paddingValues ->
     if (entries.isEmpty()) {
       Column(
-          modifier = Modifier.fillMaxSize().padding(paddingValues).padding(32.dp),
-          verticalArrangement = Arrangement.Center,
-          horizontalAlignment = Alignment.CenterHorizontally,
+          modifier =
+              Modifier.fillMaxSize()
+                  .padding(paddingValues)
+                  .statusBarsPadding()
+                  .padding(horizontal = spacing.lg),
       ) {
-        Icon(
-            imageVector = Icons.Outlined.DateRange,
-            contentDescription = null,
-            modifier = Modifier.size(64.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            text = "No entries yet",
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(top = 16.dp).testTag(HistoryScreenTestTags.EMPTY_MESSAGE),
-        )
-        Text(
-            text = "Confirmed pool visits will show up here.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 4.dp),
-        )
+        HistoryHeader(onError = onAccountError)
+        EmptyHistory(modifier = Modifier.weight(1f))
       }
     } else {
       val today = LocalDate.now(ZONE)
@@ -186,8 +177,8 @@ fun HistoryScreen(
       val rows =
           remember(entries, firstDayOfWeek) { buildHistoryRows(entries, firstDayOfWeek, ZONE) }
       val headerClearance = with(LocalDensity.current) { STICKY_HEADER_CLEARANCE.roundToPx() }
-      // The overview, then the link banner when it shows, come before the rows.
-      val leadingItems = 1 + (if (linkSuggestions.isEmpty()) 0 else 1)
+      // The header and the overview, then the link banner when it shows, come before the rows.
+      val leadingItems = 2 + (if (linkSuggestions.isEmpty()) 0 else 1)
 
       // A picked day stays highlighted for a moment, so the eye can find its row.
       LaunchedEffect(highlightedDate) {
@@ -212,12 +203,20 @@ fun HistoryScreen(
 
       LazyColumn(
           state = listState,
+          verticalArrangement = Arrangement.spacedBy(spacing.lg),
           modifier =
               Modifier.fillMaxSize()
                   .padding(paddingValues)
                   .testTag(HistoryScreenTestTags.ENTRY_LIST),
-          contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 88.dp),
+          contentPadding =
+              PaddingValues(
+                  start = spacing.lg,
+                  end = spacing.lg,
+                  top = spacing.lg,
+                  bottom = LIST_BOTTOM_PADDING,
+              ),
       ) {
+        item(key = "header") { HistoryHeader(onError = onAccountError) }
         item(key = "overview") {
           HistoryOverview(
               countsByDay = countsByDay,
@@ -226,7 +225,6 @@ fun HistoryScreen(
               firstDayOfWeek = firstDayOfWeek,
               selectedDate = highlightedDate,
               onDayClick = onDayPicked,
-              modifier = Modifier.padding(vertical = 4.dp),
           )
         }
         if (linkSuggestions.isNotEmpty()) {
@@ -246,7 +244,6 @@ fun HistoryScreen(
                     if (outcome == SnackbarResult.ActionPerformed) viewModel.onUnlinkEntries(links)
                   }
                 },
-                modifier = Modifier.padding(vertical = 4.dp),
             )
           }
         }
@@ -298,3 +295,71 @@ private const val HIGHLIGHT_MILLIS = 2_500L
 
 /** How far below the top a scrolled-to row stops, so the sticky week header doesn't cover it. */
 private val STICKY_HEADER_CLEARANCE = 56.dp
+
+/** The page header of the Figma `History` frames: the title and the account avatar. */
+@Composable
+private fun HistoryHeader(onError: (String) -> Unit) {
+  Row(
+      modifier = Modifier.fillMaxWidth(),
+      verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Text(
+        text = "History",
+        style = MaterialTheme.typography.headlineMedium,
+        modifier = Modifier.weight(1f).testTag(NavigationTestTags.TOP_BAR_TITLE),
+    )
+    AccountButton(onError = onError)
+  }
+}
+
+/** The `Empty` view: a calendar mark, two lines of text and an arrow pointing at the add button. */
+@Composable
+private fun EmptyHistory(modifier: Modifier) {
+  val spacing = MaterialTheme.spacing
+  Box(modifier = modifier.fillMaxSize()) {
+    Column(
+        modifier = Modifier.align(Alignment.Center),
+        verticalArrangement = Arrangement.spacedBy(spacing.md),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+      Box(
+          contentAlignment = Alignment.Center,
+          modifier =
+              Modifier.size(EMPTY_MARK_SIZE)
+                  .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
+      ) {
+        Icon(
+            imageVector = CalendarTodayIcon,
+            contentDescription = null,
+            modifier = Modifier.size(44.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+      Text(
+          text = "No entries yet",
+          style = MaterialTheme.typography.titleLarge,
+          modifier = Modifier.testTag(HistoryScreenTestTags.EMPTY_MESSAGE),
+      )
+      Text(
+          text = "Confirmed pool visits will show up here.",
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          textAlign = TextAlign.Center,
+      )
+    }
+    Icon(
+        imageVector = ArrowDownwardIcon,
+        contentDescription = null,
+        modifier = Modifier.align(Alignment.BottomEnd).padding(end = spacing.xxxl).size(24.dp),
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+  }
+}
+
+private val EMPTY_MARK_SIZE = 96.dp
+
+/** Room under the list for the add button (56) and the bottom bar's overlap. */
+private val LIST_BOTTOM_PADDING = 88.dp
+
+/** The snackbar sits 12 above the 56-high add button. */
+private val SNACKBAR_FAB_CLEARANCE = 68.dp

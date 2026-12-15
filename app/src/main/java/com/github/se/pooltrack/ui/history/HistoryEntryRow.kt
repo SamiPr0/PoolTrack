@@ -1,11 +1,12 @@
 package com.github.se.pooltrack.ui.history
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -29,12 +30,12 @@ private fun DateBlock(day: LocalDate, isToday: Boolean) {
   Column(
       horizontalAlignment = Alignment.CenterHorizontally,
       modifier =
-          Modifier.width(48.dp)
+          Modifier.size(46.dp)
               .background(
                   if (isToday) scheme.primaryContainer else scheme.surfaceContainerHighest,
-                  MaterialTheme.shapes.small,
-              )
-              .padding(vertical = MaterialTheme.spacing.xs + MaterialTheme.spacing.xxs),
+                  MaterialTheme.shapes.medium,
+              ),
+      verticalArrangement = Arrangement.Center,
   ) {
     Text(
         text = day.format(DateTimeFormatter.ofPattern("EEE", locale)).uppercase(locale),
@@ -88,16 +89,19 @@ internal fun HistoryEntryRow(
           verticalAlignment = Alignment.CenterVertically,
       ) {
         DateBlock(day = day, isToday = isToday)
-        Column(modifier = Modifier.weight(1f).padding(horizontal = MaterialTheme.spacing.lg)) {
+        Column(
+            modifier = Modifier.weight(1f).padding(horizontal = MaterialTheme.spacing.md),
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xxs),
+        ) {
           Text(
               text = texts.primary,
-              style = MaterialTheme.typography.titleMedium,
+              style = MaterialTheme.typography.titleSmall,
               color = scheme.onSurface,
           )
           texts.secondary?.let {
             Text(
                 text = it,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = scheme.onSurfaceVariant,
             )
           }

@@ -194,7 +194,7 @@ class HistoryScreenRobolectricTest {
     show(FakeEntryRepository(listOf(reported, unreported)))
 
     composeTestRule.onNodeWithText(timeLabel(reported)).assertIsDisplayed()
-    composeTestRule.onNodeWithText("1h 12min").assertIsDisplayed()
+    composeTestRule.onNodeWithText("1 h 12 min").assertIsDisplayed()
     composeTestRule.onNodeWithText(timeLabel(unreported)).assertIsDisplayed()
   }
 
@@ -206,10 +206,10 @@ class HistoryScreenRobolectricTest {
             .copy(swimDurationMillis = 4_320_000L, swimDistanceMeters = 800)
     show(FakeEntryRepository(listOf(logged, both)))
 
-    composeTestRule.onNodeWithText("1200 m").assertIsDisplayed()
+    composeTestRule.onNodeWithText("1.20 km").assertIsDisplayed()
     composeTestRule.onNodeWithText(timeLabel(logged)).assertIsDisplayed()
-    composeTestRule.onNodeWithText("800 m").assertIsDisplayed()
-    composeTestRule.onNodeWithText("${timeLabel(both)} · 1h 12min").assertIsDisplayed()
+    composeTestRule.onNodeWithText("0.80 km").assertIsDisplayed()
+    composeTestRule.onNodeWithText("${timeLabel(both)} · 1 h 12 min").assertIsDisplayed()
   }
 
   @Test

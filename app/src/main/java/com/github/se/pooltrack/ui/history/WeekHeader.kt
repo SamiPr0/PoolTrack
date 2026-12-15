@@ -30,7 +30,7 @@ internal fun WeekHeader(label: String, meters: Int, modifier: Modifier = Modifie
         modifier =
             Modifier.fillMaxWidth()
                 .padding(top = MaterialTheme.spacing.lg, bottom = MaterialTheme.spacing.xs),
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
         verticalAlignment = Alignment.Bottom,
     ) {
       Text(

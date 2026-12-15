@@ -126,7 +126,7 @@ class ScanJourneyTest : EndToEndTest() {
     // History lists it with its distance, and the entry's page shows the same.
     click(NavigationTestTags.HISTORY_TAB)
     tag(HistoryScreenTestTags.ENTRY_ITEM).assertIsDisplayed()
-    composeRule.onAllNodesWithText("12 m").onFirst().assertIsDisplayed()
+    composeRule.onAllNodesWithText("0.01 km").onFirst().assertIsDisplayed()
     click(HistoryScreenTestTags.ENTRY_ITEM)
     tag(NavigationTestTags.TOP_BAR_TITLE).assertTextEquals("Swim")
     composeRule.onNodeWithText("12 m").assertIsDisplayed()

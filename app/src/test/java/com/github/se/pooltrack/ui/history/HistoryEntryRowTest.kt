@@ -27,7 +27,7 @@ class HistoryEntryRowTest {
   private val day = LocalDate.of(2026, 11, 16)
 
   private fun show(
-      texts: EntryRowTexts = EntryRowTexts("1250 m", "19:10 · 50min"),
+      texts: EntryRowTexts = EntryRowTexts("1250 m", "19:10 · 50 min"),
       isToday: Boolean = false,
       highlighted: Boolean = false,
       onClick: () -> Unit = {},
@@ -49,7 +49,7 @@ class HistoryEntryRowTest {
 
     composeTestRule.onNodeWithText("16").assertIsDisplayed()
     composeTestRule.onNodeWithText("1250 m").assertIsDisplayed()
-    composeTestRule.onNodeWithText("19:10 · 50min").assertIsDisplayed()
+    composeTestRule.onNodeWithText("19:10 · 50 min").assertIsDisplayed()
   }
 
   @Test
