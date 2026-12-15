@@ -2,6 +2,9 @@ package com.github.se.pooltrack.e2e
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import com.github.se.pooltrack.model.store.DocumentStore
 import com.github.se.pooltrack.model.store.StoredDocument
@@ -106,7 +109,7 @@ class AccessAndUpdateFlowTest : EndToEndTest() {
 
     click(AccountButtonTestTags.BUTTON)
     tag(AccountButtonTestTags.SIGN_OUT_DIALOG).assertIsDisplayed()
-    composeRule.onNodeWithText("Signed in as Swimmer.", substring = true).assertIsDisplayed()
+    inDialog("Swimmer").assertIsDisplayed()
     tag(AppVersionTextTestTags.VERSION).assertIsDisplayed()
 
     // Closing keeps the user signed in.
@@ -129,8 +132,13 @@ class AccessAndUpdateFlowTest : EndToEndTest() {
         )
     launchApp()
     click(AccountButtonTestTags.BUTTON)
-    composeRule.onNodeWithText("Signed in as a@b.c.", substring = true).assertIsDisplayed()
+    inDialog("a@b.c").assertIsDisplayed()
   }
+
+  private fun inDialog(text: String) =
+      composeRule.onNode(
+          hasText(text) and hasAnyAncestor(hasTestTag(AccountButtonTestTags.SIGN_OUT_DIALOG))
+      )
 
   // ---------- mandatory update ----------
 

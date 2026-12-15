@@ -1,12 +1,7 @@
 package com.github.se.pooltrack.ui.account
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -63,31 +58,13 @@ fun RowScope.AccountButton(onError: (String) -> Unit, viewModel: AccountViewMode
   )
 
   if (showAccountDialog && user != null) {
-    AlertDialog(
-        onDismissRequest = { showAccountDialog = false },
-        modifier = Modifier.testTag(AccountButtonTestTags.SIGN_OUT_DIALOG),
-        title = { Text("Signed in") },
-        text = {
-          Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(
-                "Signed in as ${user.displayName ?: user.email ?: "your Google account"}. " +
-                    "Subscriptions and entries are backed up to the cloud."
-            )
-            AppVersionText()
-          }
+    AccountDialog(
+        user = user,
+        onDismiss = { showAccountDialog = false },
+        onSignOut = {
+          viewModel.onSignOutClick()
+          showAccountDialog = false
         },
-        confirmButton = {
-          TextButton(
-              onClick = {
-                viewModel.onSignOutClick()
-                showAccountDialog = false
-              },
-              modifier = Modifier.testTag(AccountButtonTestTags.SIGN_OUT_BUTTON),
-          ) {
-            Text("Sign out")
-          }
-        },
-        dismissButton = { TextButton(onClick = { showAccountDialog = false }) { Text("Close") } },
     )
   }
 }
