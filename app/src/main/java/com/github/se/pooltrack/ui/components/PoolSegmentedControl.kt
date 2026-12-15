@@ -1,0 +1,75 @@
+package com.github.se.pooltrack.ui.components
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.theme.PillShape
+import com.github.se.pooltrack.ui.theme.spacing
+
+/**
+ * A row of mutually exclusive [options], one of them [selected]. Mirrors the `Segmented control`
+ * component of the v2 Figma file: a 48 dp pill, the selected segment filled with the ice-blue
+ * container. [label] names an option; [optionModifier] decorates one segment, e.g. with a test tag.
+ */
+@Composable
+fun <T> PoolSegmentedControl(
+    options: List<T>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    label: (T) -> String,
+    modifier: Modifier = Modifier,
+    optionModifier: (T) -> Modifier = { Modifier },
+) {
+  val scheme = MaterialTheme.colorScheme
+  Surface(
+      modifier = modifier.fillMaxWidth().height(48.dp),
+      shape = PillShape,
+      color = scheme.surfaceContainer,
+      border = BorderStroke(1.dp, scheme.outlineVariant),
+  ) {
+    Row(modifier = Modifier.padding(MaterialTheme.spacing.xxs)) {
+      options.forEach { option ->
+        val isSelected = option == selected
+        Box(
+            modifier =
+                Modifier.weight(1f)
+                    .height(44.dp)
+                    .then(optionModifier(option))
+                    .selectable(
+                        selected = isSelected,
+                        onClick = { onSelect(option) },
+                        role = Role.RadioButton,
+                    ),
+            contentAlignment = Alignment.Center,
+        ) {
+          Surface(
+              modifier = Modifier.fillMaxWidth().height(44.dp),
+              shape = PillShape,
+              color = if (isSelected) scheme.primaryContainer else scheme.surfaceContainer,
+          ) {
+            Box(contentAlignment = Alignment.Center) {
+              Text(
+                  text = label(option),
+                  style = MaterialTheme.typography.labelLarge,
+                  color = if (isSelected) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
+                  maxLines = 1,
+              )
+            }
+          }
+        }
+      }
+    }
+  }
+}
