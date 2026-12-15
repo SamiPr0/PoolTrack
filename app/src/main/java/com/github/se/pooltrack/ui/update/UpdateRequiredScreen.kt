@@ -1,28 +1,38 @@
 package com.github.se.pooltrack.ui.update
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.github.se.pooltrack.model.update.AppUpdate
+import com.github.se.pooltrack.ui.components.PoolButton
+import com.github.se.pooltrack.ui.components.PoolButtonStyle
+import com.github.se.pooltrack.ui.theme.spacing
 import java.util.Locale
 
 object UpdateRequiredScreenTestTags {
@@ -39,6 +49,9 @@ object UpdateRequiredScreenTestTags {
 
 private const val BYTES_PER_MB = 1024.0 * 1024.0
 private const val PERCENT = 100
+private val ICON_SIZE = 64.dp
+private val PROGRESS_HEIGHT = 8.dp
+private val NOTES_MAX_HEIGHT = 240.dp
 
 /**
  * Shown instead of the whole app while a newer release exists: the user must install it before
@@ -86,7 +99,12 @@ fun UpdateRequiredContent(
           Progress(state.progress)
         }
     is UpdateUiState.ReadyToInstall ->
-        Screen(title = "Ready to install", confirmText = "Install", onConfirm = onConfirm) {
+        Screen(
+            title = "Ready to install",
+            confirmText = "Install",
+            onConfirm = onConfirm,
+            icon = Icons.Filled.CheckCircle,
+        ) {
           Message(
               if (state.needsPermission) {
                 "Allow PoolTrack to install apps in the settings that just opened, then come " +
@@ -101,6 +119,8 @@ fun UpdateRequiredContent(
             title = "Update failed",
             confirmText = "Retry",
             onConfirm = onConfirm,
+            icon = Icons.Filled.Warning,
+            isError = true,
             cancelText = if (state.canSkip) "Continue without updating" else null,
             onCancel = onSkip,
             cancelTag = UpdateRequiredScreenTestTags.SKIP_BUTTON,
@@ -118,37 +138,57 @@ private fun Screen(
     title: String,
     confirmText: String?,
     onConfirm: () -> Unit,
+    icon: ImageVector = GiftIcon,
+    isError: Boolean = false,
     cancelText: String? = null,
     onCancel: () -> Unit = {},
     cancelTag: String = UpdateRequiredScreenTestTags.CANCEL_BUTTON,
     content: @Composable () -> Unit,
 ) {
+  val spacing = MaterialTheme.spacing
   Column(
-      modifier = Modifier.fillMaxSize().padding(32.dp).testTag(UpdateRequiredScreenTestTags.SCREEN),
-      verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+      modifier =
+          Modifier.fillMaxSize()
+              .background(MaterialTheme.colorScheme.background)
+              .padding(horizontal = spacing.xl, vertical = spacing.xl)
+              .testTag(UpdateRequiredScreenTestTags.SCREEN),
       horizontalAlignment = Alignment.CenterHorizontally,
   ) {
-    Text(
-        title,
-        style = MaterialTheme.typography.titleLarge,
-        modifier = Modifier.testTag(UpdateRequiredScreenTestTags.TITLE),
-    )
-    content()
+    Column(
+        modifier = Modifier.weight(1f).fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(spacing.lg, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+      Icon(
+          icon,
+          contentDescription = null,
+          modifier = Modifier.size(ICON_SIZE),
+          tint =
+              if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+      )
+      Text(
+          title,
+          style = MaterialTheme.typography.headlineMedium,
+          color = MaterialTheme.colorScheme.onSurface,
+          textAlign = TextAlign.Center,
+          modifier = Modifier.testTag(UpdateRequiredScreenTestTags.TITLE),
+      )
+      content()
+    }
     if (confirmText != null) {
-      Button(
+      PoolButton(
+          text = confirmText,
           onClick = onConfirm,
-          modifier = Modifier.testTag(UpdateRequiredScreenTestTags.CONFIRM_BUTTON),
-      ) {
-        Text(confirmText)
-      }
+          modifier = Modifier.fillMaxWidth().testTag(UpdateRequiredScreenTestTags.CONFIRM_BUTTON),
+      )
     }
     if (cancelText != null) {
-      TextButton(
+      PoolButton(
+          text = cancelText,
           onClick = onCancel,
-          modifier = Modifier.testTag(cancelTag),
-      ) {
-        Text(cancelText)
-      }
+          style = PoolButtonStyle.Text,
+          modifier = Modifier.fillMaxWidth().testTag(cancelTag),
+      )
     }
   }
 }
@@ -159,14 +199,18 @@ private fun VersionAndNotes(update: AppUpdate) {
   Text(
       "Version ${update.version}$size",
       style = MaterialTheme.typography.titleSmall,
+      color = MaterialTheme.colorScheme.onSurface,
       modifier = Modifier.testTag(UpdateRequiredScreenTestTags.VERSION),
   )
   val notes = update.notes.toPlainNotes()
   if (notes.isNotEmpty()) {
-    Column(modifier = Modifier.heightIn(max = 240.dp).verticalScroll(rememberScrollState())) {
+    Column(
+        modifier = Modifier.heightIn(max = NOTES_MAX_HEIGHT).verticalScroll(rememberScrollState())
+    ) {
       Text(
           notes,
           style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
           modifier = Modifier.testTag(UpdateRequiredScreenTestTags.NOTES),
       )
     }
@@ -175,20 +219,45 @@ private fun VersionAndNotes(update: AppUpdate) {
 
 @Composable
 private fun Progress(progress: Float?) {
-  val modifier = Modifier.fillMaxWidth().testTag(UpdateRequiredScreenTestTags.PROGRESS)
+  val modifier =
+      Modifier.fillMaxWidth().height(PROGRESS_HEIGHT).testTag(UpdateRequiredScreenTestTags.PROGRESS)
+  val color = MaterialTheme.colorScheme.primary
+  val track = MaterialTheme.colorScheme.outlineVariant
   if (progress == null) {
-    LinearProgressIndicator(modifier = modifier)
-    Text("Starting download…")
+    LinearProgressIndicator(
+        modifier = modifier,
+        color = color,
+        trackColor = track,
+        strokeCap = StrokeCap.Round,
+    )
+    ProgressLabel("Starting download…")
   } else {
-    LinearProgressIndicator(progress = { progress }, modifier = modifier)
-    Text("${(progress * PERCENT).toInt()}%")
+    LinearProgressIndicator(
+        progress = { progress },
+        modifier = modifier,
+        color = color,
+        trackColor = track,
+        strokeCap = StrokeCap.Round,
+    )
+    ProgressLabel("${(progress * PERCENT).toInt()}%")
   }
+}
+
+@Composable
+private fun ProgressLabel(text: String) {
+  Text(
+      text,
+      style = MaterialTheme.typography.bodyLarge,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+  )
 }
 
 @Composable
 private fun Message(text: String) {
   Text(
       text,
+      style = MaterialTheme.typography.bodyLarge,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
       textAlign = TextAlign.Center,
       modifier = Modifier.testTag(UpdateRequiredScreenTestTags.MESSAGE),
   )
