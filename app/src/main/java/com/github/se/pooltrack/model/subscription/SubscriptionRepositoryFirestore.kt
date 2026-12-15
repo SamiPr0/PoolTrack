@@ -43,7 +43,11 @@ class SubscriptionRepositoryFirestore(
 
   override fun getActiveSubscription(): Flow<Subscription?> =
       combine(getSubscriptions(), activeId()) { subscriptions, id ->
-        subscriptions.find { it.id == id }
+        val chosen = subscriptions.find { it.id == id }
+        // A restored pass has no PDF, so while the user has another pass that does, prefer it:
+        // Home can then show a pass right away instead of asking for the file first.
+        if (chosen != null && !chosen.hasPdf) subscriptions.firstOrNull { it.hasPdf } ?: chosen
+        else chosen
       }
 
   override suspend fun addSubscription(
