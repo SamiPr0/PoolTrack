@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.history.formatTotalDistance
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -59,6 +60,7 @@ object MonthCalendarTestTags {
  *
  * @param months The months that can be shown, oldest first; it opens on the last one.
  * @param countsByDay Entries per day, see [entryCountsByDay].
+ * @param metersByDay Distance per day in metres, see [entryMetersByDay].
  * @param today The current day, marked with a ring; later days can't be selected.
  * @param selectedDate The highlighted day, if any.
  * @param onDayClick Called with the tapped day.
@@ -71,6 +73,7 @@ object MonthCalendarTestTags {
 fun MonthCalendar(
     months: List<YearMonth>,
     countsByDay: Map<LocalDate, Int>,
+    metersByDay: Map<LocalDate, Int>,
     today: LocalDate,
     selectedDate: LocalDate?,
     onDayClick: (LocalDate) -> Unit,
@@ -121,14 +124,9 @@ fun MonthCalendar(
             fontWeight = FontWeight.Bold,
             modifier = Modifier.testTag(MonthCalendarTestTags.TITLE),
         )
-        val visits = countsByDay.filterKeys { YearMonth.from(it) == current }.values.sum()
+        val meters = metersByDay.filterKeys { YearMonth.from(it) == current }.values.sum()
         Text(
-            text =
-                when (visits) {
-                  0 -> "No visits"
-                  1 -> "1 visit"
-                  else -> "$visits visits"
-                },
+            text = if (meters > 0) formatTotalDistance(meters) else "No distance logged",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,7 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.theme.spacing
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -33,10 +32,12 @@ object HistoryOverviewTestTags {
 }
 
 /**
- * The card on top of the History list. By default it is compact: just the current week as seven
- * days. The bar along its bottom expands it to the month calendar, which zooms out to the year.
+ * The overview on top of the History list, sitting on the page without a card of its own. By
+ * default it is compact: just the current week as seven days. The bar along its bottom expands it
+ * to the month calendar, which zooms out to the year.
  *
  * @param countsByDay Entries per day, see [entryCountsByDay].
+ * @param metersByDay Distance per day in metres, see [entryMetersByDay].
  * @param today The current day.
  * @param firstDayOfWeek The weekday the week strip and calendar columns start on.
  * @param selectedDate The day to highlight, if any.
@@ -45,6 +46,7 @@ object HistoryOverviewTestTags {
 @Composable
 fun HistoryOverview(
     countsByDay: Map<LocalDate, Int>,
+    metersByDay: Map<LocalDate, Int>,
     today: LocalDate,
     firstDayOfWeek: DayOfWeek,
     selectedDate: LocalDate?,
@@ -57,16 +59,14 @@ fun HistoryOverview(
         monthsBetween(YearMonth.from(countsByDay.keys.minOrNull() ?: today), YearMonth.from(today))
       }
 
-  Card(modifier = modifier.fillMaxWidth().testTag(HistoryOverviewTestTags.CARD)) {
+  Column(modifier = modifier.fillMaxWidth().testTag(HistoryOverviewTestTags.CARD)) {
     Column {
-      Column(
-          modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
-          verticalArrangement = Arrangement.spacedBy(8.dp),
-      ) {
+      Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)) {
         if (expanded) {
           HistoryCalendar(
               months = months,
               countsByDay = countsByDay,
+              metersByDay = metersByDay,
               today = today,
               firstDayOfWeek = firstDayOfWeek,
               selectedDate = selectedDate,
@@ -88,7 +88,7 @@ fun HistoryOverview(
           modifier =
               Modifier.fillMaxWidth()
                   .clickable { expanded = !expanded }
-                  .padding(vertical = 12.dp)
+                  .padding(vertical = MaterialTheme.spacing.md)
                   .testTag(HistoryOverviewTestTags.TOGGLE),
           horizontalArrangement = Arrangement.Center,
           verticalAlignment = Alignment.CenterVertically,

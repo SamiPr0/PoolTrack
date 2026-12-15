@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.history.formatTotalDistance
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.TextStyle
@@ -57,6 +58,7 @@ private val TileShape = RoundedCornerShape(14.dp)
  *
  * @param years The years that can be shown, oldest first; it opens on [initialYear].
  * @param countsByDay Entries per day, see [entryCountsByDay].
+ * @param metersByDay Distance per day in metres, see [entryMetersByDay].
  * @param today The current day; months after it are dimmed and can't be opened.
  * @param onMonthClick Called with the tapped month.
  * @param onYearChanged Called with the year on screen, on opening and after every swipe.
@@ -65,6 +67,7 @@ private val TileShape = RoundedCornerShape(14.dp)
 fun YearCalendar(
     years: List<Int>,
     countsByDay: Map<LocalDate, Int>,
+    metersByDay: Map<LocalDate, Int>,
     today: LocalDate,
     onMonthClick: (YearMonth) -> Unit,
     modifier: Modifier = Modifier,
@@ -77,6 +80,7 @@ fun YearCalendar(
   val pagerState = rememberPagerState(initialPage = initialPage) { years.size }
   val scope = rememberCoroutineScope()
   val monthCounts = remember(countsByDay) { monthCounts(countsByDay) }
+  val monthMeters = remember(metersByDay) { monthMeters(metersByDay) }
   val maxCount = remember(monthCounts) { monthCounts.values.maxOrNull() ?: 0 }
   val year = years[pagerState.currentPage]
   LaunchedEffect(year) { onYearChanged(year) }
@@ -91,7 +95,7 @@ fun YearCalendar(
             modifier = Modifier.testTag(YearCalendarTestTags.TITLE),
         )
         Text(
-            text = visitsLabel(monthCounts.filterKeys { it.year == year }.values.sum()),
+            text = distanceOrNone(monthMeters.filterKeys { it.year == year }.values.sum()),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -126,6 +130,7 @@ fun YearCalendar(
             rowTiles.forEach { tile ->
               MonthTileCell(
                   tile = tile,
+                  meters = monthMeters[tile.month] ?: 0,
                   today = today,
                   locale = locale,
                   onClick = { onMonthClick(tile.month) },
@@ -142,6 +147,7 @@ fun YearCalendar(
 @Composable
 private fun MonthTileCell(
     tile: MonthTile,
+    meters: Int,
     today: LocalDate,
     locale: Locale,
     onClick: () -> Unit,
@@ -170,7 +176,7 @@ private fun MonthTileCell(
               )
               .then(if (tile.isFuture) Modifier else Modifier.clickable(onClick = onClick))
               .semantics {
-                contentDescription = "$name ${tile.month.year}: ${visitsLabel(tile.count)}"
+                contentDescription = "$name ${tile.month.year}: ${distanceOrNone(meters)}"
               }
               .testTag(YearCalendarTestTags.month(tile.month)),
   ) {
@@ -183,10 +189,13 @@ private fun MonthTileCell(
           textAlign = TextAlign.Center,
       )
       Text(
-          text = if (tile.isFuture) "" else tile.count.toString(),
+          text = if (tile.isFuture || meters == 0) "" else formatTotalDistance(meters),
           style = MaterialTheme.typography.labelMedium,
           color = textColor,
       )
     }
   }
 }
+
+private fun distanceOrNone(meters: Int): String =
+    if (meters > 0) formatTotalDistance(meters) else "No distance logged"

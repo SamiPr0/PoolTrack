@@ -3,26 +3,20 @@ package com.github.se.pooltrack.ui.history
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.DateRange
-import androidx.compose.material3.Card
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -38,8 +32,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.github.se.pooltrack.model.entry.timestamp
+import com.github.se.pooltrack.ui.account.AccountButton
 import com.github.se.pooltrack.ui.history.heatmap.HistoryOverview
 import com.github.se.pooltrack.ui.history.heatmap.entryCountsByDay
+import com.github.se.pooltrack.ui.history.heatmap.entryMetersByDay
 import com.github.se.pooltrack.ui.navigation.BottomNavigationMenu
 import com.github.se.pooltrack.ui.navigation.NavigationActions
 import com.github.se.pooltrack.ui.navigation.Screen
@@ -108,7 +104,7 @@ fun HistoryScreen(
           snackbarHostState.showSnackbar(
               message = "Entry added",
               actionLabel = HistoryScreenTestTags.UNDO_ADD_ACTION,
-              withDismissAction = true,
+              duration = SnackbarDuration.Long,
           )
       if (outcome == SnackbarResult.ActionPerformed) viewModel.onDeleteEntry(added.entry)
     }
@@ -133,13 +129,20 @@ fun HistoryScreen(
   }
 
   Scaffold(
-      topBar = { TopNavigationMenu(Screen.History) },
-      snackbarHost = { SnackbarHost(snackbarHostState) },
+      topBar = {
+        TopNavigationMenu(
+            Screen.History,
+            actions = {
+              AccountButton(
+                  onError = { message -> scope.launch { snackbarHostState.showSnackbar(message) } },
+              )
+            },
+        )
+      },
+      snackbarHost = { HistorySnackbarHost(snackbarHostState) },
       floatingActionButton = {
-        ExtendedFloatingActionButton(
+        AddEntryFab(
             onClick = { showAddSheet = true },
-            icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-            text = { Text("Add past entry") },
             expanded = listState.firstVisibleItemIndex == 0,
             modifier = Modifier.testTag(HistoryScreenTestTags.ADD_PAST_ENTRY_BUTTON),
         )
@@ -179,6 +182,7 @@ fun HistoryScreen(
       val today = LocalDate.now(ZONE)
       val firstDayOfWeek = HISTORY_FIRST_DAY_OF_WEEK
       val countsByDay = remember(entries) { entryCountsByDay(entries, ZONE) }
+      val metersByDay = remember(entries) { entryMetersByDay(entries, ZONE) }
       val rows =
           remember(entries, firstDayOfWeek) { buildHistoryRows(entries, firstDayOfWeek, ZONE) }
       val headerClearance = with(LocalDensity.current) { STICKY_HEADER_CLEARANCE.roundToPx() }
@@ -217,6 +221,7 @@ fun HistoryScreen(
         item(key = "overview") {
           HistoryOverview(
               countsByDay = countsByDay,
+              metersByDay = metersByDay,
               today = today,
               firstDayOfWeek = firstDayOfWeek,
               selectedDate = highlightedDate,
@@ -227,7 +232,6 @@ fun HistoryScreen(
         if (linkSuggestions.isNotEmpty()) {
           item(key = "link-banner") {
             LinkBanner(
-                count = linkSuggestions.size,
                 onLink = {
                   val links = linkSuggestions
                   viewModel.onLinkEntries(links)
@@ -235,11 +239,9 @@ fun HistoryScreen(
                     snackbarHostState.currentSnackbarData?.dismiss()
                     val outcome =
                         snackbarHostState.showSnackbar(
-                            message =
-                                if (links.size == 1) "1 entry linked"
-                                else "${links.size} entries linked",
+                            message = "Entries linked",
                             actionLabel = HistoryScreenTestTags.UNDO_ADD_ACTION,
-                            withDismissAction = true,
+                            duration = SnackbarDuration.Long,
                         )
                     if (outcome == SnackbarResult.ActionPerformed) viewModel.onUnlinkEntries(links)
                   }
@@ -254,14 +256,12 @@ fun HistoryScreen(
                 stickyHeader(key = row.key) {
                   WeekHeader(
                       label = weekLabel(row.start, today, firstDayOfWeek),
-                      visits = row.visits,
                       meters = row.meters,
-                      loggedVisits = row.loggedVisits,
                   )
                 }
             is HistoryRow.Item ->
                 item(key = row.key) {
-                  EntryRow(
+                  HistoryEntryRow(
                       day = row.day,
                       isToday = row.day == today,
                       texts =
@@ -277,32 +277,6 @@ fun HistoryScreen(
                 }
           }
         }
-      }
-    }
-  }
-}
-
-/** Offers to attach entries that belong to no subscription to the one that covers them. */
-@Composable
-private fun LinkBanner(count: Int, onLink: () -> Unit, modifier: Modifier = Modifier) {
-  Card(modifier = modifier.fillMaxWidth().testTag(HistoryScreenTestTags.LINK_BANNER)) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-      Text(
-          text =
-              if (count == 1) "1 entry isn't linked to a subscription"
-              else "$count entries aren't linked to a subscription",
-          style = MaterialTheme.typography.bodyMedium,
-          modifier = Modifier.weight(1f).padding(vertical = 12.dp),
-      )
-      TextButton(
-          onClick = onLink,
-          modifier = Modifier.testTag(HistoryScreenTestTags.LINK_BUTTON),
-      ) {
-        Text("Link")
       }
     }
   }

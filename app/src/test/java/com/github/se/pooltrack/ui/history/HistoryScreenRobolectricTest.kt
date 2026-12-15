@@ -1,5 +1,6 @@
 package com.github.se.pooltrack.ui.history
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyDescendant
@@ -14,10 +15,20 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
+import androidx.lifecycle.HasDefaultViewModelProviderFactory
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewmodel.CreationExtras
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.github.se.pooltrack.model.entry.Entry
 import com.github.se.pooltrack.model.entry.EntryRepositoryProvider
 import com.github.se.pooltrack.model.subscription.Subscription
 import com.github.se.pooltrack.model.subscription.SubscriptionRepositoryProvider
+import com.github.se.pooltrack.ui.account.AccountButtonTestTags
+import com.github.se.pooltrack.ui.account.AccountViewModel
 import com.github.se.pooltrack.ui.history.heatmap.HistoryOverviewTestTags
 import com.github.se.pooltrack.ui.history.heatmap.MonthCalendarTestTags
 import com.github.se.pooltrack.ui.history.heatmap.WeekStripTestTags
@@ -25,6 +36,7 @@ import com.github.se.pooltrack.ui.history.heatmap.YearCalendarTestTags
 import com.github.se.pooltrack.ui.navigation.NavigationActions
 import com.github.se.pooltrack.ui.navigation.NavigationTestTags
 import com.github.se.pooltrack.ui.navigation.Screen
+import com.github.se.pooltrack.utils.FakeAuthRepository
 import com.github.se.pooltrack.utils.FakeEntryRepository
 import com.github.se.pooltrack.utils.FakeSubscriptionRepository
 import com.github.se.pooltrack.utils.MainDispatcherRule
@@ -66,7 +78,22 @@ class HistoryScreenRobolectricTest {
 
   private fun show(repository: FakeEntryRepository, navigationActions: NavigationActions? = null) {
     val viewModel = HistoryViewModel(repository, FakeSubscriptionRepository())
-    composeTestRule.setContent { HistoryScreen(viewModel, navigationActions) }
+    composeTestRule.setContent {
+      CompositionLocalProvider(LocalViewModelStoreOwner provides TestViewModelOwner()) {
+        HistoryScreen(viewModel, navigationActions)
+      }
+    }
+  }
+
+  /** Gives the header's AccountButton an AccountViewModel on a fake, not on Firebase. */
+  private class TestViewModelOwner : ViewModelStoreOwner, HasDefaultViewModelProviderFactory {
+    override val viewModelStore = ViewModelStore()
+    override val defaultViewModelProviderFactory: ViewModelProvider.Factory = viewModelFactory {
+      initializer {
+        AccountViewModel(FakeAuthRepository(initialUser = FakeAuthRepository.GOOGLE_USER))
+      }
+    }
+    override val defaultViewModelCreationExtras: CreationExtras = CreationExtras.Empty
   }
 
   private fun timeLabel(entry: Entry): String =
@@ -86,7 +113,7 @@ class HistoryScreenRobolectricTest {
   }
 
   @Test
-  fun historyScreen_listsEntriesUnderWeekHeaders_withTheirVisitCounts() {
+  fun historyScreen_listsEntriesUnderWeekHeaders() {
     val thisWeekMorning = entryAt(today, hour = 8)
     val thisWeekEvening = entryAt(today, hour = 18)
     val older = entryAt(today.minusWeeks(3), hour = 9)
@@ -97,16 +124,7 @@ class HistoryScreenRobolectricTest {
     composeTestRule.onAllNodesWithTag(HistoryScreenTestTags.WEEK_HEADER).assertCountEquals(2)
     composeTestRule.onAllNodesWithTag(HistoryScreenTestTags.ENTRY_ITEM).assertCountEquals(3)
     composeTestRule.onNodeWithText("This week").assertIsDisplayed()
-    composeTestRule
-        .onNode(
-            hasTestTag(HistoryScreenTestTags.WEEK_HEADER) and hasAnyDescendant(hasText("2 visits"))
-        )
-        .assertExists()
-    composeTestRule
-        .onNode(
-            hasTestTag(HistoryScreenTestTags.WEEK_HEADER) and hasAnyDescendant(hasText("1 visit"))
-        )
-        .assertExists()
+    composeTestRule.onNodeWithText("2 visits").assertDoesNotExist()
     composeTestRule.onNodeWithText(timeLabel(thisWeekMorning)).assertIsDisplayed()
     composeTestRule.onNodeWithText(timeLabel(thisWeekEvening)).assertIsDisplayed()
     composeTestRule.onNodeWithText(timeLabel(older)).assertIsDisplayed()
@@ -202,14 +220,12 @@ class HistoryScreenRobolectricTest {
 
     composeTestRule
         .onNode(
-            hasTestTag(HistoryScreenTestTags.WEEK_HEADER) and
-                hasAnyDescendant(hasText("1 visit · 1.2 km"))
+            hasTestTag(HistoryScreenTestTags.WEEK_HEADER) and hasAnyDescendant(hasText("1.2 km"))
         )
         .assertExists()
     composeTestRule
         .onNode(
-            hasTestTag(HistoryScreenTestTags.WEEK_HEADER) and
-                hasAnyDescendant(hasText("1 visit · 800 m"))
+            hasTestTag(HistoryScreenTestTags.WEEK_HEADER) and hasAnyDescendant(hasText("800 m"))
         )
         .assertExists()
   }
@@ -351,7 +367,11 @@ class HistoryScreenRobolectricTest {
             repository,
             FakeSubscriptionRepository(listOf(expiredPass)),
         )
-    composeTestRule.setContent { HistoryScreen(viewModel) }
+    composeTestRule.setContent {
+      CompositionLocalProvider(LocalViewModelStoreOwner provides TestViewModelOwner()) {
+        HistoryScreen(viewModel)
+      }
+    }
 
     composeTestRule.onNodeWithTag(HistoryScreenTestTags.LINK_BANNER).assertIsDisplayed()
     composeTestRule.onNodeWithTag(HistoryScreenTestTags.LINK_BUTTON).performClick()
@@ -359,7 +379,7 @@ class HistoryScreenRobolectricTest {
 
     assertEquals("pass", repository.storedEntries.single().subscriptionId)
     composeTestRule.onAllNodesWithTag(HistoryScreenTestTags.LINK_BANNER).assertCountEquals(0)
-    composeTestRule.onNodeWithText("1 entry linked").assertIsDisplayed()
+    composeTestRule.onNodeWithText("Entries linked").assertIsDisplayed()
 
     composeTestRule.onNodeWithText(HistoryScreenTestTags.UNDO_ADD_ACTION).performClick()
     composeTestRule.waitForIdle()
@@ -459,16 +479,9 @@ class HistoryScreenRobolectricTest {
   }
 
   @Test
-  fun historyScreen_marksTheWeeksDistanceAsLogged_whenSomeVisitsHaveNone() {
-    val withDistance = entryAt(today, hour = 8).copy(swimDistanceMeters = 1200)
-    val without = entryAt(today, hour = 18)
-    show(FakeEntryRepository(listOf(withDistance, without)))
+  fun historyScreen_showsAccountAvatarInTheHeader() {
+    show(FakeEntryRepository())
 
-    composeTestRule
-        .onNode(
-            hasTestTag(HistoryScreenTestTags.WEEK_HEADER) and
-                hasAnyDescendant(hasText("2 visits · 1.2 km logged"))
-        )
-        .assertExists()
+    composeTestRule.onNodeWithTag(AccountButtonTestTags.BUTTON).assertIsDisplayed()
   }
 }

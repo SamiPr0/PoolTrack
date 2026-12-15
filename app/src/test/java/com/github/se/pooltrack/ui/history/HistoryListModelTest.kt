@@ -128,20 +128,4 @@ class HistoryListModelTest {
     assertEquals("1.0 km", formatTotalDistance(1000, Locale.ENGLISH))
     assertEquals("4.2 km", formatTotalDistance(4200, Locale.ENGLISH))
   }
-
-  @Test
-  fun weekTotals_listsVisitsAndDistance_whenEveryVisitHasOne() {
-    assertEquals("3 visits · 4.2 km", weekTotals(3, 4200, loggedVisits = 3))
-    assertEquals("1 visit · 600 m", weekTotals(1, 600, loggedVisits = 1))
-  }
-
-  @Test
-  fun weekTotals_saysLogged_whenOnlySomeVisitsHaveADistance() {
-    assertEquals("4 visits · 2.6 km logged", weekTotals(4, 2600, loggedVisits = 3))
-  }
-
-  @Test
-  fun weekTotals_leavesOutTheDistance_whenNoneWasLogged() {
-    assertEquals("2 visits", weekTotals(2, 0, loggedVisits = 0))
-  }
 }

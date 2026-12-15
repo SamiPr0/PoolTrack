@@ -1,0 +1,55 @@
+package com.github.se.pooltrack.ui.history
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.theme.spacing
+
+/**
+ * Offers to attach entries that belong to no pass to the one that covers them. Mirrors the `Link
+ * banner` component of the v2 Figma file; it doesn't say how many entries there are.
+ */
+@Composable
+internal fun LinkBanner(onLink: () -> Unit, modifier: Modifier = Modifier) {
+  val scheme = MaterialTheme.colorScheme
+  Surface(
+      modifier = modifier.fillMaxWidth().testTag(HistoryScreenTestTags.LINK_BANNER),
+      shape = MaterialTheme.shapes.large,
+      color = scheme.surfaceContainer,
+      border = BorderStroke(1.dp, scheme.outlineVariant),
+  ) {
+    Row(
+        modifier =
+            Modifier.padding(
+                start = MaterialTheme.spacing.lg,
+                end = MaterialTheme.spacing.sm,
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Text(
+          text = LINK_BANNER_TEXT,
+          style = MaterialTheme.typography.bodyMedium,
+          color = scheme.onSurface,
+          modifier = Modifier.weight(1f).padding(vertical = MaterialTheme.spacing.md),
+      )
+      TextButton(
+          onClick = onLink,
+          modifier = Modifier.testTag(HistoryScreenTestTags.LINK_BUTTON),
+      ) {
+        Text("Link", color = scheme.primary)
+      }
+    }
+  }
+}
+
+internal const val LINK_BANNER_TEXT = "Some entries aren't linked to a pass"
