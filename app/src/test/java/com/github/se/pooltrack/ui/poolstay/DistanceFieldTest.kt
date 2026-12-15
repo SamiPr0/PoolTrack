@@ -69,4 +69,11 @@ class DistanceFieldTest {
 
     composeTestRule.onNodeWithTag("custom-field").assertIsDisplayed()
   }
+
+  @Test
+  fun distanceField_tagsTheErrorMessage() {
+    composeTestRule.setContent { DistanceField("0", isDistanceValid = false, onValueChange = {}) }
+
+    composeTestRule.onNodeWithTag(PoolStayScreenTestTags.DISTANCE_ERROR).assertIsDisplayed()
+  }
 }

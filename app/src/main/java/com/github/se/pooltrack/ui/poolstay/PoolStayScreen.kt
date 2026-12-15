@@ -2,13 +2,13 @@ package com.github.se.pooltrack.ui.poolstay
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -17,12 +17,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.github.se.pooltrack.ui.components.PoolButton
 import com.github.se.pooltrack.ui.components.PoolButtonStyle
 import com.github.se.pooltrack.ui.theme.spacing
 import java.time.Duration
 import java.util.Locale
+
+/** How far the log title sits from the top of the screen. */
+private val LogTopPadding = 164.dp
+
+/** How far the Save button sits from the bottom of the screen. */
+private val SaveBottomPadding = 20.dp
 
 object PoolStayScreenTestTags {
   const val ENJOY_MESSAGE = "PoolStayScreenEnjoyMessage"
@@ -31,6 +38,7 @@ object PoolStayScreenTestTags {
   const val DUCK = "PoolStayScreenDuck"
   const val CANCEL_BUTTON = "PoolStayScreenCancelButton"
   const val LOG_TITLE = "PoolStayScreenLogTitle"
+  const val DISTANCE_ERROR = "PoolStayScreenDistanceError"
   const val DISTANCE_INPUT = "PoolStayScreenDistanceInput"
   const val SAVE_BUTTON = "PoolStayScreenSaveButton"
 }
@@ -64,7 +72,7 @@ fun PoolStayContent(
     onCancelEntry: () -> Unit,
     onSaveDistance: () -> Unit,
 ) {
-  Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+  PoolStayBackground {
     when (state) {
       is PoolStayState.CancelWindow -> CancelWindowContent(state.remaining, onCancelEntry)
       is PoolStayState.LogRequired ->
@@ -79,32 +87,36 @@ fun PoolStayContent(
 private fun CancelWindowContent(remaining: Duration, onCancelEntry: () -> Unit) {
   val spacing = MaterialTheme.spacing
   Column(
-      modifier = Modifier.fillMaxSize().padding(spacing.xxl),
-      verticalArrangement = Arrangement.Center,
+      modifier = Modifier.fillMaxSize().padding(horizontal = spacing.xl),
+      verticalArrangement = Arrangement.spacedBy(spacing.xl, Alignment.CenterVertically),
       horizontalAlignment = Alignment.CenterHorizontally,
   ) {
     CountdownRing(remaining)
-    Text(
-        text = "You're in. Enjoy your swim!",
-        style = MaterialTheme.typography.headlineMedium,
-        color = MaterialTheme.colorScheme.onSurface,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.padding(top = spacing.xl).testTag(PoolStayScreenTestTags.ENJOY_MESSAGE),
-    )
-    Text(
-        text = "Scanned by mistake? You can still cancel this entry.",
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        modifier =
-            Modifier.padding(top = spacing.md, bottom = spacing.xxl)
-                .testTag(PoolStayScreenTestTags.CANCEL_WINDOW_MESSAGE),
-    )
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(spacing.md),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+      Text(
+          text = "You're in. Enjoy your swim!",
+          style = MaterialTheme.typography.headlineMedium,
+          color = MaterialTheme.colorScheme.onSurface,
+          textAlign = TextAlign.Center,
+          modifier = Modifier.fillMaxWidth().testTag(PoolStayScreenTestTags.ENJOY_MESSAGE),
+      )
+      Text(
+          text = "Scanned by mistake? You can still cancel this entry.",
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          textAlign = TextAlign.Center,
+          modifier = Modifier.fillMaxWidth().testTag(PoolStayScreenTestTags.CANCEL_WINDOW_MESSAGE),
+      )
+    }
     PoolButton(
         text = "Cancel entry",
         onClick = onCancelEntry,
         style = PoolButtonStyle.Secondary,
-        modifier = Modifier.testTag(PoolStayScreenTestTags.CANCEL_BUTTON),
+        modifier = Modifier.fillMaxWidth().testTag(PoolStayScreenTestTags.CANCEL_BUTTON),
     )
   }
 }
@@ -119,21 +131,19 @@ private fun LogContent(
   // The user has to log a distance to get back to the app, so there is no way out with Back.
   BackHandler(enabled = true) {}
   val spacing = MaterialTheme.spacing
-  Column(
-      modifier = Modifier.fillMaxSize().imePadding().padding(spacing.xl),
-      horizontalAlignment = Alignment.CenterHorizontally,
-  ) {
+  Box(modifier = Modifier.fillMaxSize().imePadding()) {
     Column(
-        modifier = Modifier.weight(1f),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier =
+            Modifier.fillMaxSize()
+                .padding(top = LogTopPadding, start = spacing.xl, end = spacing.xl),
+        verticalArrangement = Arrangement.spacedBy(spacing.xl),
     ) {
       Text(
           text = "How far did you swim?",
           style = MaterialTheme.typography.headlineMedium,
           color = MaterialTheme.colorScheme.onSurface,
           textAlign = TextAlign.Center,
-          modifier = Modifier.testTag(PoolStayScreenTestTags.LOG_TITLE),
+          modifier = Modifier.fillMaxWidth().testTag(PoolStayScreenTestTags.LOG_TITLE),
       )
       DistanceField(distanceInput, isDistanceValid, onDistanceChanged)
     }
@@ -141,7 +151,11 @@ private fun LogContent(
         text = "Save",
         onClick = onSaveDistance,
         enabled = isDistanceValid,
-        modifier = Modifier.fillMaxWidth().testTag(PoolStayScreenTestTags.SAVE_BUTTON),
+        modifier =
+            Modifier.align(Alignment.BottomCenter)
+                .padding(start = spacing.lg, end = spacing.lg, bottom = SaveBottomPadding)
+                .fillMaxWidth()
+                .testTag(PoolStayScreenTestTags.SAVE_BUTTON),
     )
   }
 }
