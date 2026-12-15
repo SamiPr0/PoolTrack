@@ -7,9 +7,11 @@ import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.github.se.pooltrack.ui.theme.PoolTrackTheme
@@ -57,6 +59,24 @@ class PoolTopBarTest {
     composeRule.onNodeWithContentDescription("Close").performClick()
 
     assertEquals(1, closes)
+  }
+
+  @Test
+  fun leadingModifier_decoratesTheLeadingButton() {
+    var backs = 0
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = false) {
+        PoolTopBar(
+            title = "Tagged",
+            onLeadingClick = { backs++ },
+            leadingModifier = Modifier.testTag("leading"),
+        )
+      }
+    }
+
+    composeRule.onNodeWithTag("leading").performClick()
+
+    assertEquals(1, backs)
   }
 
   @Test

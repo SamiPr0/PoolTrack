@@ -153,9 +153,7 @@ class SubscriptionQuickViewScreenTest {
     show(subscriptions = FakeSubscriptionRepository(), awaitPass = false)
 
     composeTestRule.onNodeWithText("No active subscription").assertIsDisplayed()
-    composeTestRule
-        .onNodeWithText("Add or activate one from the Subscriptions tab.")
-        .assertIsDisplayed()
+    composeTestRule.onNodeWithText("Add or activate one from the Passes tab.").assertIsDisplayed()
     composeTestRule
         .onAllNodesWithTag(SubscriptionQuickViewScreenTestTags.ACCEPT_BUTTON)
         .assertCountEquals(0)
