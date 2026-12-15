@@ -1,10 +1,16 @@
 package com.github.se.pooltrack.ui.history
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -68,5 +74,37 @@ class HistoryEntryRowTest {
     composeTestRule.onNodeWithTag(HistoryScreenTestTags.ENTRY_ITEM).performClick()
 
     assertEquals(1, taps)
+  }
+
+  @Test
+  fun entryRow_followsEveryParameter_whenTheyChange() {
+    var currentDay by mutableStateOf(day)
+    var today by mutableStateOf(false)
+    var texts by mutableStateOf(EntryRowTexts("1250 m", "19:10"))
+    var highlighted by mutableStateOf(false)
+    var taps = 0
+    var onClick by mutableStateOf({ taps += 1 })
+    composeTestRule.setContent {
+      HistoryEntryRow(
+          day = currentDay,
+          isToday = today,
+          texts = texts,
+          highlighted = highlighted,
+          onClick = onClick,
+          modifier = Modifier.padding(1.dp),
+      )
+    }
+
+    currentDay = day.plusDays(1)
+    today = true
+    texts = EntryRowTexts("900 m", null)
+    highlighted = true
+    onClick = { taps += 10 }
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag(HistoryScreenTestTags.ENTRY_ITEM).performClick()
+
+    composeTestRule.onNodeWithText("17").assertIsDisplayed()
+    composeTestRule.onNodeWithText("900 m").assertIsDisplayed()
+    assertEquals(10, taps)
   }
 }
