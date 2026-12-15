@@ -110,11 +110,15 @@ class DeviceStorageFlowTest : EndToEndTest() {
     }
   }
 
-  private fun addPdf(name: String) {
+  private fun addPdf(name: String, first: Boolean = true) {
     pickedPdf = Uri.parse("content://documents/$name")
     click(NavigationTestTags.SUBSCRIPTION_TAB)
-    waitForTag(SubscriptionScreenTestTags.ADD_BUTTON)
-    click(SubscriptionScreenTestTags.ADD_BUTTON)
+    // The first pass is added from the empty state's card, the next ones from the button.
+    val addTag =
+        if (first) SubscriptionScreenTestTags.EMPTY_ADD_BUTTON
+        else SubscriptionScreenTestTags.ADD_BUTTON
+    waitForTag(addTag)
+    click(addTag)
     waitForTag(SubscriptionScreenTestTags.EXPIRATION_CONFIRM_BUTTON)
     click(SubscriptionScreenTestTags.EXPIRATION_CONFIRM_BUTTON)
   }
@@ -151,7 +155,12 @@ class DeviceStorageFlowTest : EndToEndTest() {
   @Test
   fun aPdfWhoseNameIsUnknown_isCalledSubscription() {
     launchApp()
-    listOf("anonymous.pdf", "columnless.pdf", "empty.pdf", "unknown.pdf").forEach { addPdf(it) }
+    listOf("anonymous.pdf", "columnless.pdf", "empty.pdf", "unknown.pdf").forEachIndexed {
+        index,
+        name ->
+      addPdf(name, first = index == 0)
+      awaitSubscriptions(index + 1)
+    }
 
     awaitSubscriptions(4)
     val names =
