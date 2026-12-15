@@ -3,11 +3,11 @@ package com.github.se.pooltrack.ui.account
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -24,6 +24,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.github.se.pooltrack.ui.components.PoolButton
+import com.github.se.pooltrack.ui.components.PoolSnackbar
+import com.github.se.pooltrack.ui.theme.spacing
 import kotlinx.coroutines.launch
 
 object SignInScreenTestTags {
@@ -41,9 +44,18 @@ fun SignInScreen(viewModel: AccountViewModel = viewModel()) {
   val snackbarHostState = remember { SnackbarHostState() }
   val coroutineScope = rememberCoroutineScope()
 
-  Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { paddingValues ->
+  Scaffold(
+      snackbarHost = {
+        SnackbarHost(snackbarHostState) { data ->
+          PoolSnackbar(
+              message = data.visuals.message,
+              modifier = Modifier.padding(horizontal = MaterialTheme.spacing.lg),
+          )
+        }
+      }
+  ) { paddingValues ->
     Column(
-        modifier = Modifier.fillMaxSize().padding(paddingValues).padding(32.dp),
+        modifier = Modifier.fillMaxSize().padding(paddingValues).padding(MaterialTheme.spacing.xxl),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -55,27 +67,30 @@ fun SignInScreen(viewModel: AccountViewModel = viewModel()) {
       )
       Text(
           text = "Sign in to continue",
-          style = MaterialTheme.typography.titleLarge,
-          modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),
+          style = MaterialTheme.typography.headlineSmall,
+          modifier =
+              Modifier.padding(
+                  top = MaterialTheme.spacing.lg,
+                  bottom = MaterialTheme.spacing.xs,
+              ),
       )
       Text(
           text = "PoolTrack backs up your subscriptions and entries to your Google account.",
           style = MaterialTheme.typography.bodyMedium,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
           textAlign = TextAlign.Center,
-          modifier = Modifier.padding(bottom = 24.dp),
+          modifier = Modifier.padding(bottom = MaterialTheme.spacing.xl),
       )
-      Button(
+      PoolButton(
+          text = "Sign in with Google",
           onClick = {
             viewModel.onSignInClick(context) { message ->
               coroutineScope.launch { snackbarHostState.showSnackbar(message) }
             }
           },
-          modifier = Modifier.testTag(SignInScreenTestTags.SIGN_IN_BUTTON),
-      ) {
-        Text("Sign in with Google")
-      }
-      AppVersionText(modifier = Modifier.padding(top = 32.dp))
+          modifier = Modifier.fillMaxWidth().testTag(SignInScreenTestTags.SIGN_IN_BUTTON),
+      )
+      AppVersionText(modifier = Modifier.padding(top = MaterialTheme.spacing.xxl))
     }
   }
 }
