@@ -1,5 +1,8 @@
 package com.github.se.pooltrack.ui.update
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -119,6 +122,20 @@ class UpdateRequiredScreenTest {
         .assertTextEquals("Cancel")
     composeTestRule.onNodeWithTag(UpdateRequiredScreenTestTags.CANCEL_BUTTON).performClick()
     assertEquals(1, cancelled)
+  }
+
+  @Test
+  fun screen_updatesThePercentage_whenTheDownloadProgresses() {
+    var state by mutableStateOf<UpdateUiState>(UpdateUiState.Downloading(UPDATE, 0.2f))
+    composeTestRule.setContent {
+      UpdateRequiredContent(state, onConfirm = {}, onCancelDownload = {})
+    }
+    composeTestRule.onNodeWithText("20%").assertIsDisplayed()
+
+    state = UpdateUiState.Downloading(UPDATE, 0.6f)
+    composeTestRule.waitForIdle()
+
+    composeTestRule.onNodeWithText("60%").assertIsDisplayed()
   }
 
   @Test

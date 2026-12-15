@@ -233,7 +233,7 @@ private fun Progress(progress: Float?) {
     ProgressLabel("Starting download…")
   } else {
     LinearProgressIndicator(
-        progress = { progress },
+        progress = fractionOf(progress),
         modifier = modifier,
         color = color,
         trackColor = track,
@@ -242,6 +242,9 @@ private fun Progress(progress: Float?) {
     ProgressLabel("${(progress * PERCENT).toInt()}%")
   }
 }
+
+/** The fraction as the lambda the progress bar reads while drawing. */
+private fun fractionOf(fraction: Float): () -> Float = { fraction }
 
 @Composable
 private fun ProgressLabel(text: String) {
