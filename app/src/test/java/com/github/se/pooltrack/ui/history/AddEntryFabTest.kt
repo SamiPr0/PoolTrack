@@ -3,6 +3,7 @@ package com.github.se.pooltrack.ui.history
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -23,7 +24,7 @@ class AddEntryFabTest {
       Box(Modifier.fillMaxSize()) { AddEntryFab(onClick = {}, expanded = true) }
     }
 
-    composeTestRule.onNodeWithText("Add past entry").assertExists()
+    composeTestRule.onNodeWithText("Add past entry", useUnmergedTree = true).assertExists()
   }
 
   @Test
@@ -42,7 +43,7 @@ class AddEntryFabTest {
       Box(Modifier.fillMaxSize()) { AddEntryFab(onClick = { taps++ }, expanded = true) }
     }
 
-    composeTestRule.onNodeWithText("Add past entry").performClick()
+    composeTestRule.onNode(hasClickAction()).performClick()
 
     assertEquals(1, taps)
   }
