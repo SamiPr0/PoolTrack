@@ -2,6 +2,8 @@ package com.github.se.pooltrack.ui.components
 
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Text
 import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.mutableIntStateOf
@@ -105,5 +107,19 @@ class PoolButtonTest {
 
     composeRule.onNodeWithText("tick 1").assertIsDisplayed()
     composeRule.onNodeWithText("Same").assertIsDisplayed()
+  }
+
+  @Test
+  fun withIcon_stillShowsItsTextAndHandlesClicks() {
+    var clicks = 0
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = false) {
+        PoolButton(text = "Accepted", onClick = { clicks++ }, icon = Icons.Filled.Check)
+      }
+    }
+
+    composeRule.onNodeWithText("Accepted").assertIsDisplayed().performClick()
+
+    assertEquals(1, clicks)
   }
 }

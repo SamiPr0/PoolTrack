@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -298,5 +299,34 @@ class SubscriptionQuickViewScreenTest {
     composeTestRule.onNodeWithTag(SubscriptionQuickViewScreenTestTags.ACCEPT_BUTTON).performClick()
 
     assertEquals(1, entries.storedEntries.size)
+  }
+
+  @Test
+  fun quickViewScreen_showsFigmaTitle_inTheTopBar() {
+    show()
+
+    composeTestRule.onNodeWithText("Your pass").assertIsDisplayed()
+  }
+
+  @Test
+  fun quickViewScreen_keepsAcceptedButtonShown_whilePassLoads() {
+    every { renderPassFirstPage(any(), any()) } returns null
+    show(awaitPass = false)
+    composeTestRule.waitForIdle()
+
+    composeTestRule
+        .onNodeWithTag(SubscriptionQuickViewScreenTestTags.LOADING_INDICATOR)
+        .assertIsDisplayed()
+    composeTestRule
+        .onNodeWithTag(SubscriptionQuickViewScreenTestTags.ACCEPT_BUTTON)
+        .assertIsDisplayed()
+  }
+
+  @Test
+  fun quickViewScreen_recomposes_whenPassArrives() {
+    show()
+
+    composeTestRule.onNodeWithTag(SubscriptionQuickViewScreenTestTags.PDF_IMAGE).assertIsDisplayed()
+    composeTestRule.onNodeWithContentDescription("Back").assertIsDisplayed()
   }
 }
