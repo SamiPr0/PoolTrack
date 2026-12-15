@@ -8,7 +8,6 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
@@ -51,8 +50,8 @@ class SubscriptionManagementFlowTest : EndToEndTest() {
     click(SubscriptionScreenTestTags.EMPTY_ADD_BUTTON)
 
     assertEquals(1, pickerLaunches)
-    tag(SubscriptionScreenTestTags.EXPIRATION_DIALOG).assertDoesNotExist()
-    tag(SubscriptionScreenTestTags.EMPTY_MESSAGE).assertIsDisplayed()
+    tag(SubscriptionScreenTestTags.FORM_PAGE).assertDoesNotExist()
+    tag(SubscriptionScreenTestTags.EMPTY_ADD_BUTTON).assertIsDisplayed()
   }
 
   @Test
@@ -61,9 +60,9 @@ class SubscriptionManagementFlowTest : EndToEndTest() {
     openSubscriptions()
 
     click(SubscriptionScreenTestTags.EMPTY_ADD_BUTTON)
-    clickText("Cancel")
+    click(SubscriptionScreenTestTags.FORM_CLOSE_BUTTON)
 
-    tag(SubscriptionScreenTestTags.EXPIRATION_DIALOG).assertDoesNotExist()
+    tag(SubscriptionScreenTestTags.FORM_PAGE).assertDoesNotExist()
     assertTrue(store.ids("subscriptions").isEmpty())
   }
 
@@ -90,7 +89,7 @@ class SubscriptionManagementFlowTest : EndToEndTest() {
     assertNotNull(stored["expiresAtEpochMilli"])
     assertEquals(12.5, (stored["price"] as Number).toDouble(), 0.0)
     unmerged(SubscriptionScreenTestTags.ACTIVE_BADGE).assertExists()
-    assertShowsAnywhere("Expires")
+    assertShowsAnywhere("months left")
 
     click(NavigationTestTags.HOME_TAB)
     assertShows(HomeScreenTestTags.EXPIRATION_BANNER, "Your active pass expires in")
@@ -119,12 +118,12 @@ class SubscriptionManagementFlowTest : EndToEndTest() {
     assertShows(HomeScreenTestTags.EXPIRATION_BANNER, "5 of 5 entries left")
 
     openSubscriptions()
-    // Most recently added first.
+    // The active pass is pinned first; the other one is below it.
     composeRule.onAllNodesWithTag(SubscriptionScreenTestTags.SUBSCRIPTION_ITEM).assertCountEquals(2)
-    openRow(0)
-    tag(SubscriptionScreenTestTags.DETAIL_DIALOG).assertIsDisplayed()
+    openRow(1)
+    tag(SubscriptionScreenTestTags.DETAIL_PAGE).assertIsDisplayed()
     click(SubscriptionScreenTestTags.SET_ACTIVE_BUTTON)
-    tag(SubscriptionScreenTestTags.DETAIL_DIALOG).assertDoesNotExist()
+    tag(SubscriptionScreenTestTags.DETAIL_PAGE).assertDoesNotExist()
 
     click(NavigationTestTags.HOME_TAB)
     assertShows(HomeScreenTestTags.EXPIRATION_BANNER, "20 of 20 entries left")
@@ -140,12 +139,12 @@ class SubscriptionManagementFlowTest : EndToEndTest() {
     launchApp()
     openSubscriptions()
 
-    assertShowsAnywhere("9 of 10 entries left · Price: 50.00")
+    assertShowsAnywhere("9 left")
+    assertShowsAnywhere("Price: 50.00")
     openRow(0)
-    assertShowsAnywhere("Price: 50.00  ·  5.00 / entry")
-    composeRule.onNodeWithContentDescription("Close").performClick()
-    composeRule.waitForIdle()
-    tag(SubscriptionScreenTestTags.DETAIL_DIALOG).assertDoesNotExist()
+    assertShowsAnywhere("5.00 / entry")
+    click(SubscriptionScreenTestTags.DETAIL_BACK_BUTTON)
+    tag(SubscriptionScreenTestTags.DETAIL_PAGE).assertDoesNotExist()
   }
 
   @Test
@@ -185,6 +184,7 @@ class SubscriptionManagementFlowTest : EndToEndTest() {
     assertEquals(45.5, (stored["price"] as Number).toDouble(), 0.0)
     assertShowsAnywhere("Gym card")
 
+    click(SubscriptionScreenTestTags.DETAIL_BACK_BUTTON)
     click(NavigationTestTags.HOME_TAB)
     assertShows(HomeScreenTestTags.EXPIRATION_BANNER, "25 of 25 entries left")
     assertShows(HomeScreenTestTags.TOTAL_SPENT_STAT, "45.50")
@@ -200,10 +200,9 @@ class SubscriptionManagementFlowTest : EndToEndTest() {
     click(SubscriptionScreenTestTags.EDIT_BUTTON)
     click(SubscriptionScreenTestTags.EXPIRATION_DATE_BUTTON)
     clickText("1 year")
-    clickTopmostText("Cancel")
+    click(SubscriptionScreenTestTags.FORM_CLOSE_BUTTON)
     assertEquals(10, (subscriptionDocument("sub-1")!!["maxEntries"] as Number).toInt())
 
-    openRow(0)
     click(SubscriptionScreenTestTags.EDIT_BUTTON)
     click(SubscriptionScreenTestTags.EXPIRATION_DATE_BUTTON)
     clickText("1 year")
@@ -261,14 +260,13 @@ class SubscriptionManagementFlowTest : EndToEndTest() {
     click(SubscriptionScreenTestTags.CANCEL_DELETE_BUTTON)
     assertEquals(1, store.ids("subscriptions").size)
 
-    openRow(0)
     click(SubscriptionScreenTestTags.DELETE_BUTTON)
     click(SubscriptionScreenTestTags.CONFIRM_DELETE_BUTTON)
 
     assertTrue(store.ids("subscriptions").isEmpty())
     assertEquals(2, store.ids("entries").size)
     assertTrue(pdfFiles.keptReadable.isEmpty())
-    tag(SubscriptionScreenTestTags.EMPTY_MESSAGE).assertIsDisplayed()
+    tag(SubscriptionScreenTestTags.EMPTY_ADD_BUTTON).assertIsDisplayed()
 
     click(NavigationTestTags.HOME_TAB)
     tag(HomeScreenTestTags.NO_SUBSCRIPTION_TODO).assertIsDisplayed()
@@ -288,7 +286,6 @@ class SubscriptionManagementFlowTest : EndToEndTest() {
 
     seedEntry(daysAgo = 1, subscriptionId = "sub-1")
     composeRule.waitForIdle()
-    openRow(0)
     click(SubscriptionScreenTestTags.DELETE_BUTTON)
     tag(SubscriptionScreenTestTags.DELETE_ENTRIES_NOTE)
         .assertTextContains("Its 1 entry stays in your history.")
@@ -300,10 +297,9 @@ class SubscriptionManagementFlowTest : EndToEndTest() {
     launchApp()
     openSubscriptions()
     openRow(0)
-    tag(SubscriptionScreenTestTags.DETAIL_DIALOG).assertIsDisplayed()
+    tag(SubscriptionScreenTestTags.DETAIL_PAGE).assertIsDisplayed()
 
-    composeRule.onNodeWithContentDescription("Close").performClick()
-    composeRule.waitForIdle()
+    click(SubscriptionScreenTestTags.DETAIL_BACK_BUTTON)
     click(SubscriptionScreenTestTags.ADD_BUTTON)
     click(SubscriptionScreenTestTags.EXPIRATION_CONFIRM_BUTTON)
 
