@@ -23,7 +23,8 @@ import java.util.Locale
 
 /** The weekday over the day of the month ("THU" over "8"); today's is tinted. */
 @Composable
-private fun DateBlock(day: LocalDate, isToday: Boolean, locale: Locale = Locale.getDefault()) {
+private fun DateBlock(day: LocalDate, isToday: Boolean) {
+  val locale = Locale.getDefault()
   val scheme = MaterialTheme.colorScheme
   Column(
       horizontalAlignment = Alignment.CenterHorizontally,

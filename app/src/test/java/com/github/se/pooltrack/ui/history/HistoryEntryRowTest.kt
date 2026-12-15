@@ -77,13 +77,14 @@ class HistoryEntryRowTest {
   }
 
   @Test
-  fun entryRow_followsEveryParameter_whenTheyChange() {
+  fun entryRow_followsEveryParameter_whenTheyChangeOneAtATime() {
     var currentDay by mutableStateOf(day)
     var today by mutableStateOf(false)
     var texts by mutableStateOf(EntryRowTexts("1250 m", "19:10"))
     var highlighted by mutableStateOf(false)
     var taps = 0
     var onClick by mutableStateOf({ taps += 1 })
+    var modifier by mutableStateOf<Modifier>(Modifier)
     composeTestRule.setContent {
       HistoryEntryRow(
           day = currentDay,
@@ -91,20 +92,60 @@ class HistoryEntryRowTest {
           texts = texts,
           highlighted = highlighted,
           onClick = onClick,
-          modifier = Modifier.padding(1.dp),
+          modifier = modifier,
       )
     }
 
-    currentDay = day.plusDays(1)
-    today = true
-    texts = EntryRowTexts("900 m", null)
-    highlighted = true
-    onClick = { taps += 10 }
-    composeTestRule.waitForIdle()
+    // Each change recomposes the row with every other parameter unchanged.
+    val changes =
+        listOf<() -> Unit>(
+            { currentDay = day.plusDays(1) },
+            { today = true },
+            { texts = EntryRowTexts("900 m", null) },
+            { highlighted = true },
+            { onClick = { taps += 10 } },
+            { modifier = Modifier.padding(1.dp) },
+        )
+    changes.forEach { change ->
+      change()
+      composeTestRule.waitForIdle()
+    }
     composeTestRule.onNodeWithTag(HistoryScreenTestTags.ENTRY_ITEM).performClick()
 
     composeTestRule.onNodeWithText("17").assertIsDisplayed()
     composeTestRule.onNodeWithText("900 m").assertIsDisplayed()
     assertEquals(10, taps)
+  }
+
+  @Test
+  fun entryRow_rendersWithLiteralArguments_andAllDefaults() {
+    // Literal arguments reach the composable as known-unchanged, the other path through it.
+    composeTestRule.setContent {
+      HistoryEntryRow(
+          day = LocalDate.of(2026, 11, 16),
+          isToday = true,
+          texts = EntryRowTexts("1250 m", null),
+          highlighted = false,
+          onClick = {},
+      )
+    }
+
+    composeTestRule.onNodeWithText("1250 m").assertIsDisplayed()
+  }
+
+  @Test
+  fun entryRow_rendersWithLiteralArguments_andAModifier() {
+    composeTestRule.setContent {
+      HistoryEntryRow(
+          day = LocalDate.of(2026, 11, 16),
+          isToday = false,
+          texts = EntryRowTexts("1250 m", null),
+          highlighted = true,
+          onClick = {},
+          modifier = Modifier.padding(1.dp),
+      )
+    }
+
+    composeTestRule.onNodeWithText("1250 m").assertIsDisplayed()
   }
 }
