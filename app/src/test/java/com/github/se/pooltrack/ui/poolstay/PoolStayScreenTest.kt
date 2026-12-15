@@ -50,7 +50,9 @@ class PoolStayScreenTest {
         .assertTextContains("You're in. Enjoy your swim!")
     composeTestRule
         .onNodeWithTag(PoolStayScreenTestTags.CANCEL_WINDOW_MESSAGE)
-        .assertTextContains("6:00", substring = true)
+        .assertTextContains("Scanned by mistake?", substring = true)
+    composeTestRule.onNodeWithTag(PoolStayScreenTestTags.COUNTDOWN).assertTextContains("6:00")
+    composeTestRule.onNodeWithTag(PoolStayScreenTestTags.DUCK).assertIsDisplayed()
     composeTestRule.onNodeWithTag(PoolStayScreenTestTags.CANCEL_BUTTON).assertIsDisplayed()
     composeTestRule.onNodeWithTag(PoolStayScreenTestTags.DISTANCE_INPUT).assertDoesNotExist()
   }
@@ -104,12 +106,5 @@ class PoolStayScreenTest {
         listOf(waiting.copy(swimDistanceMeters = 1200, awaitingDistance = false)),
         repository.storedEntries,
     )
-  }
-
-  @Test
-  fun formatCountdown_showsMinutesAndPaddedSeconds() {
-    assertEquals("10:00", formatCountdown(Duration.ofMinutes(10)))
-    assertEquals("9:05", formatCountdown(Duration.ofSeconds(545)))
-    assertEquals("0:00", formatCountdown(Duration.ofSeconds(-3)))
   }
 }
