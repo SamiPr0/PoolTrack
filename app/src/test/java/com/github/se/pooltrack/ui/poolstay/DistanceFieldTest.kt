@@ -1,5 +1,7 @@
 package com.github.se.pooltrack.ui.poolstay
 
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -57,5 +59,14 @@ class DistanceFieldTest {
     composeTestRule.onNodeWithTag(PoolStayScreenTestTags.DISTANCE_INPUT).performTextInput("75")
 
     assertEquals("75", typed)
+  }
+
+  @Test
+  fun distanceField_appliesTheModifierItIsGiven() {
+    composeTestRule.setContent {
+      DistanceField("5", true, onValueChange = {}, modifier = Modifier.testTag("custom-field"))
+    }
+
+    composeTestRule.onNodeWithTag("custom-field").assertIsDisplayed()
   }
 }

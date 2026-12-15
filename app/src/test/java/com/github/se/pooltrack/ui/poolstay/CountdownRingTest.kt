@@ -1,5 +1,7 @@
 package com.github.se.pooltrack.ui.poolstay
 
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -24,6 +26,15 @@ class CountdownRingTest {
     composeTestRule.onNodeWithTag(PoolStayScreenTestTags.COUNTDOWN).assertTextEquals("9:05")
     composeTestRule.onNodeWithText("to cancel").assertIsDisplayed()
     composeTestRule.onNodeWithTag(PoolStayScreenTestTags.DUCK).assertIsDisplayed()
+  }
+
+  @Test
+  fun countdownRing_appliesTheModifierItIsGiven() {
+    composeTestRule.setContent {
+      CountdownRing(Duration.ofMinutes(1), Modifier.testTag("custom-ring"))
+    }
+
+    composeTestRule.onNodeWithTag("custom-ring").assertIsDisplayed()
   }
 
   @Test

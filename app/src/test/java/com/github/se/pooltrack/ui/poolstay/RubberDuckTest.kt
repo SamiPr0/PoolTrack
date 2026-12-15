@@ -1,0 +1,31 @@
+package com.github.se.pooltrack.ui.poolstay
+
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class RubberDuckTest {
+
+  @get:Rule val composeTestRule = createComposeRule()
+
+  @Test
+  fun rubberDuck_isDrawn() {
+    composeTestRule.setContent { RubberDuck() }
+
+    composeTestRule.onNodeWithTag(PoolStayScreenTestTags.DUCK).assertIsDisplayed()
+  }
+
+  @Test
+  fun rubberDuck_appliesTheModifierItIsGiven() {
+    composeTestRule.setContent { RubberDuck(Modifier.testTag("custom-duck")) }
+
+    composeTestRule.onNodeWithTag("custom-duck").assertIsDisplayed()
+  }
+}
