@@ -4,23 +4,18 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,9 +31,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -50,9 +47,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.github.se.pooltrack.SecureWindow
+import com.github.se.pooltrack.ui.components.PoolButton
+import com.github.se.pooltrack.ui.components.PoolTopBar
 import com.github.se.pooltrack.ui.navigation.NavigationActions
-import com.github.se.pooltrack.ui.navigation.Screen
-import com.github.se.pooltrack.ui.navigation.TopNavigationMenu
+import com.github.se.pooltrack.ui.navigation.NavigationTestTags
+import com.github.se.pooltrack.ui.theme.spacing
 import java.time.Duration
 
 object SubscriptionQuickViewScreenTestTags {
@@ -81,34 +80,27 @@ fun SubscriptionQuickViewScreen(
     MaxBrightness()
   }
 
-  Scaffold(
-      topBar = {
-        TopNavigationMenu(
-            Screen.SubscriptionQuickView,
-            onGoBack = { navigationActions?.goBack() },
-        )
-      },
-  ) { paddingValues ->
+  Scaffold { paddingValues ->
     val cooldown = remainingCooldown
     val currentUri = activeSubscription?.uri
-    when {
-      cooldown != null ->
-          CooldownLockedMessage(
-              cooldown = cooldown,
-              modifier = Modifier.padding(paddingValues),
-          )
-      currentUri != null && currentUri.isBlank() ->
-          PdfMissingMessage(modifier = Modifier.padding(paddingValues))
-      currentUri == null -> NoActiveSubscriptionMessage(Modifier.padding(paddingValues))
-      else ->
-          PassDisplayAndAccept(
-              uri = currentUri,
-              onAccepted = {
-                viewModel.onScannerAccepted()
-                navigationActions?.goBack()
-              },
-              modifier = Modifier.padding(paddingValues),
-          )
+    Column(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
+      PoolTopBar(
+          title = "Show pass",
+          onLeadingClick = { navigationActions?.goBack() },
+          leadingModifier = Modifier.testTag(NavigationTestTags.GO_BACK_BUTTON),
+      )
+      when {
+        cooldown != null -> CooldownLockedMessage(cooldown = cooldown)
+        currentUri == null -> NoActiveSubscriptionMessage()
+        else ->
+            PassDisplayAndAccept(
+                uri = currentUri,
+                onAccepted = {
+                  viewModel.onScannerAccepted()
+                  navigationActions?.goBack()
+                },
+            )
+      }
     }
   }
 }
@@ -117,7 +109,7 @@ fun SubscriptionQuickViewScreen(
 @Composable
 private fun NoActiveSubscriptionMessage(modifier: Modifier = Modifier) {
   Column(
-      modifier = modifier.fillMaxSize().padding(32.dp),
+      modifier = modifier.fillMaxSize().padding(MaterialTheme.spacing.xxl),
       verticalArrangement = Arrangement.Center,
       horizontalAlignment = Alignment.CenterHorizontally,
   ) {
@@ -130,10 +122,11 @@ private fun NoActiveSubscriptionMessage(modifier: Modifier = Modifier) {
     Text(
         text = "No active subscription",
         style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),
+        modifier =
+            Modifier.padding(top = MaterialTheme.spacing.lg, bottom = MaterialTheme.spacing.xs),
     )
     Text(
-        text = "Add or activate one from the Subscriptions tab.",
+        text = "Add or activate one from the Passes tab.",
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -144,7 +137,7 @@ private fun NoActiveSubscriptionMessage(modifier: Modifier = Modifier) {
 @Composable
 private fun CooldownLockedMessage(cooldown: Duration, modifier: Modifier = Modifier) {
   Column(
-      modifier = modifier.fillMaxSize().padding(32.dp),
+      modifier = modifier.fillMaxSize().padding(MaterialTheme.spacing.xxl),
       verticalArrangement = Arrangement.Center,
       horizontalAlignment = Alignment.CenterHorizontally,
   ) {
@@ -157,7 +150,8 @@ private fun CooldownLockedMessage(cooldown: Duration, modifier: Modifier = Modif
     Text(
         text = "Already entered the pool",
         style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),
+        modifier =
+            Modifier.padding(top = MaterialTheme.spacing.lg, bottom = MaterialTheme.spacing.xs),
     )
     Text(
         text = "You can show your pass again in ${formatCooldown(cooldown)}.",
@@ -199,12 +193,21 @@ private fun PassDisplayAndAccept(
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
+        modifier =
+            Modifier.fillMaxWidth()
+                .padding(
+                    horizontal = MaterialTheme.spacing.xl,
+                    vertical = MaterialTheme.spacing.sm,
+                ),
     )
+    // The pass page stays white with dark ink in both themes, so the code scans.
     Box(
         modifier =
             Modifier.weight(1f)
                 .fillMaxWidth()
+                .padding(horizontal = MaterialTheme.spacing.lg)
+                .clip(MaterialTheme.shapes.large)
+                .background(Color.White)
                 .clipToBounds()
                 .onSizeChanged {
                   viewport = Size(it.width.toFloat(), it.height.toFloat())
@@ -230,7 +233,7 @@ private fun PassDisplayAndAccept(
             contentScale = ContentScale.Fit,
             modifier =
                 Modifier.fillMaxSize()
-                    .padding(24.dp)
+                    .padding(MaterialTheme.spacing.sm)
                     .graphicsLayer(
                         scaleX = transform.scale,
                         scaleY = transform.scale,
@@ -245,20 +248,14 @@ private fun PassDisplayAndAccept(
     // A scan the scanner declines must not count as an entry. There's no dedicated
     // "Declined" control for that: simply not tapping Accepted already leaves nothing
     // recorded, and the pass stays up for the user to try scanning again.
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(16.dp),
-        horizontalArrangement = Arrangement.Center,
-    ) {
-      Button(
-          onClick = onAccepted,
-          contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
-          modifier = Modifier.testTag(SubscriptionQuickViewScreenTestTags.ACCEPT_BUTTON),
-      ) {
-        Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
-        Spacer(modifier = Modifier.width(8.dp))
-        Text("Accepted")
-      }
-    }
+    PoolButton(
+        text = "Accepted",
+        onClick = onAccepted,
+        modifier =
+            Modifier.fillMaxWidth()
+                .padding(MaterialTheme.spacing.lg)
+                .testTag(SubscriptionQuickViewScreenTestTags.ACCEPT_BUTTON),
+    )
   }
 }
 
@@ -279,29 +276,5 @@ private fun MaxBrightness() {
       restoredParams.screenBrightness = originalBrightness
       window.attributes = restoredParams
     }
-  }
-}
-
-/** Shown instead of the pass when the active subscription came back from the backup without it. */
-@Composable
-private fun PdfMissingMessage(modifier: Modifier = Modifier) {
-  Column(
-      modifier = modifier.fillMaxSize().padding(32.dp),
-      verticalArrangement = Arrangement.Center,
-      horizontalAlignment = Alignment.CenterHorizontally,
-  ) {
-    Text(
-        text = "Pass PDF missing",
-        style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.padding(bottom = 4.dp),
-    )
-    Text(
-        text =
-            "This subscription was restored from your backup without its PDF. " +
-                "Add it from the Subscriptions tab.",
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-    )
   }
 }

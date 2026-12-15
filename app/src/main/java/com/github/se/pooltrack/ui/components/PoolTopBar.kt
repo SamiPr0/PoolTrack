@@ -28,6 +28,7 @@ enum class TopBarLeading {
 /**
  * The top bar of a page: a [leading] icon, the [title] and optional [actions] at the end. Mirrors
  * the `Top bar` component of the v2 Figma file. It has no container, so it blends into the page.
+ * [leadingModifier] decorates the leading icon button, e.g. with a test tag.
  */
 @Composable
 fun PoolTopBar(
@@ -35,13 +36,14 @@ fun PoolTopBar(
     onLeadingClick: () -> Unit,
     modifier: Modifier = Modifier,
     leading: TopBarLeading = TopBarLeading.Back,
+    leadingModifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
   Row(
       modifier = modifier.fillMaxWidth().height(48.dp),
       verticalAlignment = Alignment.CenterVertically,
   ) {
-    IconButton(onClick = onLeadingClick) {
+    IconButton(onClick = onLeadingClick, modifier = leadingModifier) {
       when (leading) {
         TopBarLeading.Back -> Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
         TopBarLeading.Close -> Icon(Icons.Filled.Close, contentDescription = "Close")
