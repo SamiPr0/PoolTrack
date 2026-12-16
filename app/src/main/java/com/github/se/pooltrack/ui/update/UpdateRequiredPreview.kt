@@ -27,31 +27,31 @@ private fun UpdatePreview(state: UpdateUiState, darkTheme: Boolean) {
 
 @Preview(name = "Available · Light", device = MEDIUM_PHONE, showBackground = true)
 @Composable
-private fun AvailableLightPreview() {
+internal fun AvailableLightPreview() {
   UpdatePreview(UpdateUiState.Available(PreviewUpdate), darkTheme = false)
 }
 
 @Preview(name = "Available · Dark", device = MEDIUM_PHONE, showBackground = true)
 @Composable
-private fun AvailableDarkPreview() {
+internal fun AvailableDarkPreview() {
   UpdatePreview(UpdateUiState.Available(PreviewUpdate), darkTheme = true)
 }
 
 @Preview(name = "Downloading · Light", device = MEDIUM_PHONE, showBackground = true)
 @Composable
-private fun DownloadingLightPreview() {
+internal fun DownloadingLightPreview() {
   UpdatePreview(UpdateUiState.Downloading(PreviewUpdate, 0.42f), darkTheme = false)
 }
 
 @Preview(name = "Downloading · Dark", device = MEDIUM_PHONE, showBackground = true)
 @Composable
-private fun DownloadingDarkPreview() {
+internal fun DownloadingDarkPreview() {
   UpdatePreview(UpdateUiState.Downloading(PreviewUpdate, 0.42f), darkTheme = true)
 }
 
 @Preview(name = "Ready to install · Light", device = MEDIUM_PHONE, showBackground = true)
 @Composable
-private fun ReadyToInstallLightPreview() {
+internal fun ReadyToInstallLightPreview() {
   UpdatePreview(
       UpdateUiState.ReadyToInstall(PreviewUpdate, File("PoolTrack.apk")),
       darkTheme = false,
@@ -60,7 +60,7 @@ private fun ReadyToInstallLightPreview() {
 
 @Preview(name = "Ready to install · Dark", device = MEDIUM_PHONE, showBackground = true)
 @Composable
-private fun ReadyToInstallDarkPreview() {
+internal fun ReadyToInstallDarkPreview() {
   UpdatePreview(
       UpdateUiState.ReadyToInstall(PreviewUpdate, File("PoolTrack.apk")),
       darkTheme = true,
@@ -69,7 +69,7 @@ private fun ReadyToInstallDarkPreview() {
 
 @Preview(name = "Ready · permission · Light", device = MEDIUM_PHONE, showBackground = true)
 @Composable
-private fun ReadyPermissionLightPreview() {
+internal fun ReadyPermissionLightPreview() {
   UpdatePreview(
       UpdateUiState.ReadyToInstall(PreviewUpdate, File("PoolTrack.apk"), needsPermission = true),
       darkTheme = false,
@@ -78,7 +78,7 @@ private fun ReadyPermissionLightPreview() {
 
 @Preview(name = "Ready · permission · Dark", device = MEDIUM_PHONE, showBackground = true)
 @Composable
-private fun ReadyPermissionDarkPreview() {
+internal fun ReadyPermissionDarkPreview() {
   UpdatePreview(
       UpdateUiState.ReadyToInstall(PreviewUpdate, File("PoolTrack.apk"), needsPermission = true),
       darkTheme = true,
@@ -87,19 +87,19 @@ private fun ReadyPermissionDarkPreview() {
 
 @Preview(name = "Failed · Light", device = MEDIUM_PHONE, showBackground = true)
 @Composable
-private fun FailedLightPreview() {
+internal fun FailedLightPreview() {
   UpdatePreview(UpdateUiState.Failed(PreviewUpdate, "Download failed"), darkTheme = false)
 }
 
 @Preview(name = "Failed · Dark", device = MEDIUM_PHONE, showBackground = true)
 @Composable
-private fun FailedDarkPreview() {
+internal fun FailedDarkPreview() {
   UpdatePreview(UpdateUiState.Failed(PreviewUpdate, "Download failed"), darkTheme = true)
 }
 
 @Preview(name = "Failed · can skip · Light", device = MEDIUM_PHONE, showBackground = true)
 @Composable
-private fun FailedCanSkipLightPreview() {
+internal fun FailedCanSkipLightPreview() {
   UpdatePreview(
       UpdateUiState.Failed(PreviewUpdate, "Download failed", failures = 3),
       darkTheme = false,
@@ -108,7 +108,7 @@ private fun FailedCanSkipLightPreview() {
 
 @Preview(name = "Failed · can skip · Dark", device = MEDIUM_PHONE, showBackground = true)
 @Composable
-private fun FailedCanSkipDarkPreview() {
+internal fun FailedCanSkipDarkPreview() {
   UpdatePreview(
       UpdateUiState.Failed(PreviewUpdate, "Download failed", failures = 3),
       darkTheme = true,
