@@ -60,16 +60,16 @@ private fun ShowPassPreview(darkTheme: Boolean, page: Bitmap?) {
 
 @Preview(name = "Default · Light", device = "id:pixel_7", showSystemUi = true)
 @Composable
-private fun DefaultLightPreview() = ShowPassPreview(darkTheme = false, page = previewPage())
+internal fun DefaultLightPreview() = ShowPassPreview(darkTheme = false, page = previewPage())
 
 @Preview(name = "Default · Dark", device = "id:pixel_7", showSystemUi = true)
 @Composable
-private fun DefaultDarkPreview() = ShowPassPreview(darkTheme = true, page = previewPage())
+internal fun DefaultDarkPreview() = ShowPassPreview(darkTheme = true, page = previewPage())
 
 @Preview(name = "Loading · Light", device = "id:pixel_7", showSystemUi = true)
 @Composable
-private fun LoadingLightPreview() = ShowPassPreview(darkTheme = false, page = null)
+internal fun LoadingLightPreview() = ShowPassPreview(darkTheme = false, page = null)
 
 @Preview(name = "Loading · Dark", device = "id:pixel_7", showSystemUi = true)
 @Composable
-private fun LoadingDarkPreview() = ShowPassPreview(darkTheme = true, page = null)
+internal fun LoadingDarkPreview() = ShowPassPreview(darkTheme = true, page = null)
