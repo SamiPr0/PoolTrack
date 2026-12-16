@@ -9,7 +9,12 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
@@ -17,7 +22,9 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.theme.DarkPoolColors
 import com.github.se.pooltrack.ui.theme.LightPoolColors
@@ -109,7 +116,7 @@ class PoolGlowBackgroundTest {
         ticks = remember { mutableIntStateOf(0) }
         Column {
           Text("tick ${ticks.intValue}")
-          PoolGlowBackground(modifier = Modifier, glows = poolPageGlows()) { Text("Same page") }
+          PoolGlowBackground(modifier = Modifier) { Text("Same page") }
         }
       }
     }
@@ -143,5 +150,33 @@ class PoolGlowBackgroundTest {
 
     composeRule.onNodeWithTag("second").assertIsDisplayed()
     composeRule.onRoot().captureToImage()
+  }
+
+  @Test
+  fun drawGlows_paintsOneCirclePerGlow() {
+    fun circlesDrawn(glows: List<PoolGlow>): List<Float> {
+      val radii = mutableListOf<Float>()
+      val canvas =
+          object : Canvas by Canvas(android.graphics.Canvas()) {
+            override fun drawCircle(center: Offset, radius: Float, paint: Paint) {
+              radii += radius
+            }
+          }
+      CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, canvas, Size(100f, 100f)) {
+        drawGlows(glows)
+      }
+      return radii
+    }
+
+    val two =
+        circlesDrawn(
+            listOf(
+                PoolGlow(Color.Red, DpOffset(50.dp, 50.dp), 40.dp),
+                PoolGlow(Color.Blue, DpOffset(0.dp, 0.dp), 10.dp),
+            )
+        )
+
+    assertEquals(listOf(40f, 10f), two)
+    assertEquals(emptyList<Float>(), circlesDrawn(emptyList()))
   }
 }

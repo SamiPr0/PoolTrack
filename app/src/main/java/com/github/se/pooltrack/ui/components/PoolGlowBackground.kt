@@ -11,6 +11,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -41,12 +42,17 @@ fun poolPageGlows(): List<PoolGlow> {
   )
 }
 
+/** Paints the two Figma page glows behind the content of this modifier. */
+@Composable fun Modifier.poolGlows(): Modifier = poolGlows(poolPageGlows())
+
 /**
- * Paints the [glows] behind the content of this modifier, the two Figma page glows by default. Use
- * it on a page that already has its own background, e.g. a `Scaffold`.
+ * Paints the [glows] behind the content of this modifier. Use it on a page that already has its own
+ * background, e.g. a `Scaffold`.
  */
-@Composable
-fun Modifier.poolGlows(glows: List<PoolGlow> = poolPageGlows()): Modifier = drawBehind {
+fun Modifier.poolGlows(glows: List<PoolGlow>): Modifier = drawBehind { drawGlows(glows) }
+
+/** Draws each of the [glows] as a radial gradient fading from its color to transparent. */
+internal fun DrawScope.drawGlows(glows: List<PoolGlow>) {
   glows.forEach { glow ->
     val center = Offset(glow.center.x.toPx(), glow.center.y.toPx())
     val radius = glow.radius.toPx()
@@ -64,13 +70,19 @@ fun Modifier.poolGlows(glows: List<PoolGlow> = poolPageGlows()): Modifier = draw
 }
 
 /**
- * A full page: the background color, the [glows] on it and the [content] on top. Mirrors the page
- * frames of the v2 Figma file.
+ * A full page with the two Figma page glows: the background color, the glows on it and the
+ * [content] on top. Mirrors the page frames of the v2 Figma file.
  */
 @Composable
+fun PoolGlowBackground(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+  PoolGlowBackground(modifier, poolPageGlows(), content)
+}
+
+/** A full page like the one above, with the [glows] of your choice instead of the page glows. */
+@Composable
 fun PoolGlowBackground(
-    modifier: Modifier = Modifier,
-    glows: List<PoolGlow> = poolPageGlows(),
+    modifier: Modifier,
+    glows: List<PoolGlow>,
     content: @Composable () -> Unit,
 ) {
   Box(
