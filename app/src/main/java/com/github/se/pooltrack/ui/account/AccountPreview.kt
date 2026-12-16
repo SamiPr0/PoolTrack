@@ -27,13 +27,16 @@ private object PreviewAuthRepository : AuthRepository {
 
 private val PreviewUser = AuthUser("uid", displayName = "Sami", email = null, isAnonymous = false)
 
+/** A view model on the signed-out [PreviewAuthRepository], made outside of the composition. */
+private fun previewViewModel() = AccountViewModel(PreviewAuthRepository)
+
 private const val PreviewDevice = "id:medium_phone"
 
 @Composable
 private fun SignInPreview(darkTheme: Boolean, withError: Boolean) {
   PoolTrackTheme(darkTheme = darkTheme) {
     Box {
-      SignInScreen(viewModel = AccountViewModel(PreviewAuthRepository))
+      SignInScreen(viewModel = previewViewModel())
       if (withError) {
         PoolSnackbar(
             message = "Sign-in failed",
