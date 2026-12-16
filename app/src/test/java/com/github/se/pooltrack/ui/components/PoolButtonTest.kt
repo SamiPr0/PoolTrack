@@ -83,6 +83,41 @@ class PoolButtonTest {
   }
 
   @Test
+  fun withAnIcon_stillShowsTheTextAndHandlesClicks() {
+    var clicks = 0
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = false) {
+        PoolButton(text = "Accepted", onClick = { clicks++ }, icon = Icons.Filled.Check)
+      }
+    }
+
+    composeRule.onNodeWithText("Accepted").assertIsDisplayed().performClick()
+
+    assertEquals(1, clicks)
+  }
+
+  @Test
+  fun halo_isOnForTheEnabledPrimary_andCanBeSetOnOrOffForAnyStyle() {
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = true) {
+        Column {
+          PoolButton(text = "Default", onClick = {})
+          PoolButton(text = "Off", onClick = {}, halo = false)
+          PoolButton(text = "Quiet", onClick = {}, style = PoolButtonStyle.Secondary)
+          PoolButton(text = "Forced", onClick = {}, style = PoolButtonStyle.Danger, halo = true)
+          PoolButton(text = "Gone", onClick = {}, enabled = false)
+        }
+      }
+    }
+
+    listOf("Default", "Off", "Quiet", "Forced", "Gone").forEach {
+      composeRule.onNodeWithText(it).assertIsDisplayed()
+    }
+    composeRule.onNodeWithText("Gone").assertIsNotEnabled()
+    assertEquals(9f, PoolButtonHaloElevation.value)
+  }
+
+  @Test
   fun skipsRecomposition_whenNothingChanges_andAcceptsEveryOptionalParameter() {
     lateinit var ticks: MutableIntState
     composeRule.setContent {
@@ -97,6 +132,8 @@ class PoolButtonTest {
               style = PoolButtonStyle.Primary,
               enabled = true,
               height = PoolButtonHeight,
+              icon = null,
+              halo = true,
           )
         }
       }
@@ -107,19 +144,5 @@ class PoolButtonTest {
 
     composeRule.onNodeWithText("tick 1").assertIsDisplayed()
     composeRule.onNodeWithText("Same").assertIsDisplayed()
-  }
-
-  @Test
-  fun withIcon_stillShowsItsTextAndHandlesClicks() {
-    var clicks = 0
-    composeRule.setContent {
-      PoolTrackTheme(darkTheme = false) {
-        PoolButton(text = "Accepted", onClick = { clicks++ }, icon = Icons.Filled.Check)
-      }
-    }
-
-    composeRule.onNodeWithText("Accepted").assertIsDisplayed().performClick()
-
-    assertEquals(1, clicks)
   }
 }

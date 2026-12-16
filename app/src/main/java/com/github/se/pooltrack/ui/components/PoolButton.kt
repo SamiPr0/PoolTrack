@@ -1,6 +1,7 @@
 package com.github.se.pooltrack.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -14,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
@@ -38,17 +40,17 @@ enum class PoolButtonStyle {
 /** The height of a button on a page; buttons in dialogs use [PoolButtonDialogHeight]. */
 val PoolButtonHeight: Dp = 56.dp
 
-/** The size of a button's leading icon, and its gap to the label. */
-private val PoolButtonIconSize: Dp = 18.dp
-private val PoolButtonIconGap: Dp = 10.dp
-
 /** The height of a button inside a dialog. */
 val PoolButtonDialogHeight: Dp = 48.dp
 
+/** The blur of the gold halo under a button (`color/glow/fab`: 6 down, 9 blur in Figma). */
+val PoolButtonHaloElevation: Dp = 9.dp
+
 /**
  * The app's button, a pill. Mirrors the `Button` component set of the v2 Figma file: one [style]
- * per variant, and `enabled = false` for the Disabled variant. An optional leading [icon] is drawn
- * before the label in the label's colour.
+ * per variant, and `enabled = false` for the Disabled variant. An optional [icon] comes before the
+ * text. [halo] draws the soft gold glow under the button; by default only the enabled
+ * [PoolButtonStyle.Primary] has it, as in Figma.
  */
 @Composable
 fun PoolButton(
@@ -59,14 +61,22 @@ fun PoolButton(
     enabled: Boolean = true,
     height: Dp = PoolButtonHeight,
     icon: ImageVector? = null,
+    halo: Boolean = style == PoolButtonStyle.Primary,
 ) {
   val scheme = MaterialTheme.colorScheme
   val pool = MaterialTheme.poolColors
-  val sized = modifier.height(height)
-  val label: @Composable () -> Unit = {
+  val glow = pool.glowFab
+  val haloed =
+      if (halo && enabled) {
+        modifier.shadow(PoolButtonHaloElevation, PillShape, ambientColor = glow, spotColor = glow)
+      } else {
+        modifier
+      }
+  val sized = haloed.height(height)
+  val label: @Composable RowScope.() -> Unit = {
     if (icon != null) {
-      Icon(icon, contentDescription = null, modifier = Modifier.size(PoolButtonIconSize))
-      Spacer(Modifier.width(PoolButtonIconGap))
+      Icon(icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+      Spacer(Modifier.width(ButtonDefaults.IconSpacing))
     }
     Text(text, style = MaterialTheme.typography.titleSmall)
   }
