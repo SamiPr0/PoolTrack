@@ -19,6 +19,7 @@ import com.github.se.pooltrack.model.update.UpdateRepositoryProvider
 import com.github.se.pooltrack.swim.InactivityReminderWorker
 import com.github.se.pooltrack.swim.UpdateCheckWorker
 import com.github.se.pooltrack.ui.account.SignInScreenTestTags
+import com.github.se.pooltrack.ui.home.HomeScreenTestTags
 import com.github.se.pooltrack.ui.navigation.NavigationTestTags
 import com.github.se.pooltrack.ui.poolstay.PoolStayScreenTestTags
 import com.github.se.pooltrack.ui.update.UpdateRequiredScreenTestTags
@@ -102,7 +103,7 @@ class MainActivityTest {
     AuthRepositoryProvider.repository = FakeAuthRepository(initialUser = GOOGLE_USER)
 
     ActivityScenario.launch(MainActivity::class.java).use {
-      composeRule.onNodeWithTag(NavigationTestTags.TOP_BAR_TITLE).assertTextEquals("Home")
+      composeRule.onNodeWithTag(HomeScreenTestTags.LAST_SWIM_HERO).assertIsDisplayed()
       composeRule.onNodeWithTag(NavigationTestTags.BOTTOM_NAVIGATION_MENU).assertIsDisplayed()
     }
   }
