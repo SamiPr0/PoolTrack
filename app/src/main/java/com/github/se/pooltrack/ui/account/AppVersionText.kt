@@ -5,6 +5,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
 import com.github.se.pooltrack.BuildConfig
 
 object AppVersionTextTestTags {
@@ -16,11 +17,16 @@ object AppVersionTextTestTags {
  * and whether an update went through.
  */
 @Composable
-fun AppVersionText(modifier: Modifier = Modifier, version: String = BuildConfig.VERSION_NAME) {
+fun AppVersionText(
+    modifier: Modifier = Modifier,
+    version: String = BuildConfig.VERSION_NAME,
+    textAlign: TextAlign? = null,
+) {
   Text(
       text = "Version $version",
       style = MaterialTheme.typography.labelMedium,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
+      textAlign = textAlign,
       modifier = modifier.testTag(AppVersionTextTestTags.VERSION),
   )
 }

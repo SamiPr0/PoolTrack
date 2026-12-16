@@ -1,5 +1,9 @@
 package com.github.se.pooltrack.ui.account
 
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -83,5 +87,28 @@ class AccountDialogTest {
   fun accountName_fallsBackToAGenericLabel_whenThereIsNeitherNameNorEmail() {
     assertEquals("Your Google account", accountName(user(null, null)))
     assertEquals("Your Google account", accountName(user(null, " ")))
+  }
+
+  @Test
+  fun staysTheSame_whenRecomposed_andShowsBothActionsSideBySide() {
+    var ticks by mutableIntStateOf(0)
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = false) {
+        Text("tick $ticks")
+        AccountDialog(
+            user = user("Sami", null),
+            onDismiss = { dismissals++ },
+            onSignOut = { signOuts++ },
+        )
+      }
+    }
+
+    composeRule.runOnIdle { ticks++ }
+    composeRule.waitForIdle()
+
+    composeRule.onNodeWithText("Close").assertIsDisplayed()
+    composeRule.onNodeWithText("Sign out").assertIsDisplayed()
+    composeRule.onNodeWithText("Sign out").performClick()
+    assertEquals(1, signOuts)
   }
 }

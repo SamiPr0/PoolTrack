@@ -37,19 +37,20 @@ fun AccountDialog(user: AuthUser, onDismiss: () -> Unit, onSignOut: () -> Unit) 
         PoolButton(
             text = "Close",
             onClick = onDismiss,
+            modifier = Modifier.weight(1f),
             style = PoolButtonStyle.Text,
             height = PoolButtonDialogHeight,
         )
         PoolButton(
             text = "Sign out",
             onClick = onSignOut,
-            modifier = Modifier.testTag(AccountButtonTestTags.SIGN_OUT_BUTTON),
-            style = PoolButtonStyle.Text,
+            modifier = Modifier.weight(1f).testTag(AccountButtonTestTags.SIGN_OUT_BUTTON),
+            style = PoolButtonStyle.Confirm,
             height = PoolButtonDialogHeight,
         )
       },
   ) {
-    Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md)) {
+    Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.lg)) {
       Row(
           horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
           verticalAlignment = Alignment.CenterVertically,

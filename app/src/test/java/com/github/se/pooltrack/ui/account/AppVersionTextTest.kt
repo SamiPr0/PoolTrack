@@ -1,8 +1,10 @@
 package com.github.se.pooltrack.ui.account
 
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.text.style.TextAlign
 import com.github.se.pooltrack.BuildConfig
 import org.junit.Rule
 import org.junit.Test
@@ -28,5 +30,12 @@ class AppVersionTextTest {
     composeRule
         .onNodeWithTag(AppVersionTextTestTags.VERSION)
         .assertTextEquals("Version ${BuildConfig.VERSION_NAME}")
+  }
+
+  @Test
+  fun appVersionText_acceptsATextAlignment() {
+    composeRule.setContent { AppVersionText(textAlign = TextAlign.Center) }
+
+    composeRule.onNodeWithTag(AppVersionTextTestTags.VERSION).assertIsDisplayed()
   }
 }
