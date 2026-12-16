@@ -63,6 +63,3 @@ internal val NAV_ICON_SIZE = 24.dp
 
 /** How faded the text of a day or month that hasn't come yet is. */
 internal const val FUTURE_ALPHA = 0.3f
-
-/** The outline of the current day or month. */
-internal val TODAY_BORDER_WIDTH = 1.5.dp

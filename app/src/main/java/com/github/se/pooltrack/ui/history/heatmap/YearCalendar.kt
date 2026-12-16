@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -33,6 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.history.formatTotalDistance
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.poolColors
 import com.github.se.pooltrack.ui.theme.spacing
 import java.time.LocalDate
@@ -51,7 +51,6 @@ object YearCalendarTestTags {
 }
 
 private const val COLUMNS = 3
-private val TileShape = RoundedCornerShape(16.dp)
 private val TILE_HEIGHT = 56.dp
 
 /**
@@ -179,9 +178,17 @@ private fun MonthTileCell(
           modifier
               .fillMaxWidth()
               .height(TILE_HEIGHT)
-              .background(pool.heatmapLevel(if (tile.isFuture) 0 else tile.level), TileShape)
+              .background(
+                  pool.heatmapLevel(if (tile.isFuture) 0 else tile.level),
+                  MaterialTheme.shapes.large,
+              )
               .then(
-                  if (isThisMonth) Modifier.border(TODAY_BORDER_WIDTH, scheme.primary, TileShape)
+                  if (isThisMonth)
+                      Modifier.border(
+                          PoolDimens.BorderStrong,
+                          scheme.primary,
+                          MaterialTheme.shapes.large,
+                      )
                   else Modifier
               )
               .then(if (tile.isFuture) Modifier else Modifier.clickable(onClick = onClick))

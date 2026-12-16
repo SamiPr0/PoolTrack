@@ -24,7 +24,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.poolColors
+import com.github.se.pooltrack.ui.theme.spacing
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
@@ -92,7 +94,7 @@ private fun WeekStripDay(day: MonthDay, selected: Boolean, letter: String, onCli
       }
   Column(
       horizontalAlignment = Alignment.CenterHorizontally,
-      verticalArrangement = Arrangement.spacedBy(DOT_LETTER_GAP),
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.s6),
       modifier =
           Modifier.then(if (day.isFuture) Modifier else Modifier.clickable(onClick = onClick))
               .semantics { contentDescription = description }
@@ -107,7 +109,11 @@ private fun WeekStripDay(day: MonthDay, selected: Boolean, letter: String, onCli
                     when {
                       done -> Modifier.background(scheme.primary)
                       day.isFuture ->
-                          Modifier.border(FUTURE_RING_WIDTH, scheme.outlineVariant, CircleShape)
+                          Modifier.border(
+                              PoolDimens.BorderStrong,
+                              scheme.outlineVariant,
+                              CircleShape,
+                          )
                       else -> Modifier.background(scheme.surfaceContainerHigh)
                     }
                 )
@@ -140,12 +146,6 @@ private fun WeekStripDay(day: MonthDay, selected: Boolean, letter: String, onCli
 }
 
 private val DOT_SIZE = 34.dp
-
-/** The gap between a day's dot and its weekday letter. */
-private val DOT_LETTER_GAP = 6.dp
-
-/** The outline of a day that hasn't come yet. */
-private val FUTURE_RING_WIDTH = 1.5.dp
 
 /** The outline of today and of the picked day. */
 private val RING_WIDTH = 2.dp

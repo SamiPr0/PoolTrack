@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.history.formatTotalDistance
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.poolColors
 import com.github.se.pooltrack.ui.theme.spacing
 import java.time.DayOfWeek
@@ -231,7 +232,7 @@ internal fun DayCell(
   val ring =
       when {
         selected -> BorderStroke(SELECTED_BORDER_WIDTH, scheme.onSurface)
-        day.isToday -> BorderStroke(TODAY_BORDER_WIDTH, scheme.primary)
+        day.isToday -> BorderStroke(PoolDimens.BorderStrong, scheme.primary)
         else -> null
       }
   val description =

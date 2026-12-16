@@ -13,7 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.spacing
 
 /**
@@ -27,7 +27,7 @@ internal fun LinkBanner(onLink: () -> Unit, modifier: Modifier = Modifier) {
       modifier = modifier.fillMaxWidth().testTag(HistoryScreenTestTags.LINK_BANNER),
       shape = MaterialTheme.shapes.large,
       color = scheme.surfaceContainer,
-      border = BorderStroke(BORDER_WIDTH, scheme.outlineVariant),
+      border = BorderStroke(PoolDimens.BorderHairline, scheme.outlineVariant),
   ) {
     Row(
         modifier =
@@ -63,6 +63,3 @@ internal fun LinkBanner(onLink: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 internal const val LINK_BANNER_TEXT = "Some entries aren't linked to a pass"
-
-/** The width of the banner's outline. */
-private val BORDER_WIDTH = 1.dp

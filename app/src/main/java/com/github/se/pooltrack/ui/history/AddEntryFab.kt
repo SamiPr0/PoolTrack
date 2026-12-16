@@ -16,9 +16,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.components.PoolButtonHeight
 import com.github.se.pooltrack.ui.components.poolButtonHalo
 import com.github.se.pooltrack.ui.theme.PillShape
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.poolColors
+import com.github.se.pooltrack.ui.theme.spacing
 
 /**
  * The gold button that opens "Add past entry": its label while the list is at the top, only the
@@ -30,33 +33,35 @@ internal fun AddEntryFab(onClick: () -> Unit, expanded: Boolean, modifier: Modif
   val pool = MaterialTheme.poolColors
   Surface(
       onClick = onClick,
-      modifier = modifier.poolButtonHalo().defaultMinSize(minWidth = FAB_SIZE).height(FAB_SIZE),
+      modifier =
+          modifier
+              .poolButtonHalo()
+              .defaultMinSize(minWidth = PoolButtonHeight)
+              .height(PoolButtonHeight),
       shape = PillShape,
       color = pool.highlight,
       contentColor = pool.onHighlight,
   ) {
     Row(
         modifier =
-            Modifier.padding(horizontal = if (expanded) EXPANDED_PADDING else COLLAPSED_PADDING),
-        horizontalArrangement = Arrangement.spacedBy(ICON_LABEL_GAP, Alignment.CenterHorizontally),
+            Modifier.padding(
+                horizontal = if (expanded) MaterialTheme.spacing.xl else COLLAPSED_PADDING
+            ),
+        horizontalArrangement =
+            Arrangement.spacedBy(MaterialTheme.spacing.s10, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-      Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(ICON_SIZE))
+      Icon(
+          Icons.Filled.Add,
+          contentDescription = null,
+          modifier = Modifier.size(PoolDimens.IconInButton),
+      )
       if (expanded) Text(ADD_ENTRY_LABEL, style = MaterialTheme.typography.titleSmall)
     }
   }
 }
 
-private val FAB_SIZE = 56.dp
-private val EXPANDED_PADDING = 24.dp
-
 internal const val ADD_ENTRY_LABEL = "Add past entry"
 
 /** No side padding when only the icon shows. */
 private val COLLAPSED_PADDING = 0.dp
-
-/** The gap between the add icon and its label (`Add FAB` in Figma). */
-private val ICON_LABEL_GAP = 10.dp
-
-/** The size of the add icon. */
-private val ICON_SIZE = 22.dp
