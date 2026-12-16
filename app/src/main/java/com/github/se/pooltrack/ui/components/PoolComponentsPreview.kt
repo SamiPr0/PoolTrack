@@ -4,7 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -46,4 +49,64 @@ private fun ComponentsLightPreview() {
 @Composable
 private fun ComponentsDarkPreview() {
   PoolTrackTheme(darkTheme = true) { ComponentsSheet() }
+}
+
+/** The shared page pieces: glows, centred top bar, halo and icon buttons, snackbar. */
+@Composable
+private fun GlowPageSheet() {
+  PoolGlowBackground {
+    Column(
+        modifier = Modifier.padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+      PoolTopBar(title = "Your pass", onLeadingClick = {}, centered = true)
+      PoolTopBar(title = "Passes", onLeadingClick = {}, centered = true) {
+        PoolTopBarAction(Icons.Filled.Check, "Done", onClick = {})
+      }
+      PoolButton(text = "Update", onClick = {})
+      PoolButton(text = "Accepted", onClick = {}, icon = Icons.Filled.Check)
+      PoolButton(text = "No halo", onClick = {}, halo = false)
+      PoolButton(text = "Disabled", onClick = {}, icon = Icons.Filled.Check, enabled = false)
+      PoolSnackbar(message = "Entry added", actionLabel = "Undo")
+      PoolSnackbar(message = "Signed out")
+    }
+  }
+}
+
+@Preview(name = "Glow page Light", showBackground = true, heightDp = 640)
+@Composable
+private fun GlowPageLightPreview() {
+  PoolTrackTheme(darkTheme = false) { GlowPageSheet() }
+}
+
+@Preview(name = "Glow page Dark", showBackground = true, heightDp = 640)
+@Composable
+private fun GlowPageDarkPreview() {
+  PoolTrackTheme(darkTheme = true) { GlowPageSheet() }
+}
+
+@Composable
+private fun DialogSheet() {
+  PoolDialog(
+      title = "Delete entry?",
+      onDismissRequest = {},
+      actions = {
+        PoolButton("Cancel", {}, style = PoolButtonStyle.Text, height = PoolButtonDialogHeight)
+        PoolButton("Delete", {}, style = PoolButtonStyle.Danger, height = PoolButtonDialogHeight)
+      },
+  ) {
+    Text("This cannot be undone.")
+  }
+}
+
+@Preview(name = "Dialog Light", showBackground = true)
+@Composable
+private fun DialogLightPreview() {
+  PoolTrackTheme(darkTheme = false) { DialogSheet() }
+}
+
+@Preview(name = "Dialog Dark", showBackground = true)
+@Composable
+private fun DialogDarkPreview() {
+  PoolTrackTheme(darkTheme = true) { DialogSheet() }
 }
