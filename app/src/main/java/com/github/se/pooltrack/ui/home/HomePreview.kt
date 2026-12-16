@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,6 +20,7 @@ import com.github.se.pooltrack.ui.navigation.BottomNavigationMenu
 import com.github.se.pooltrack.ui.navigation.Tab
 import com.github.se.pooltrack.ui.theme.PoolTrackTheme
 import com.github.se.pooltrack.ui.theme.WaterDepth
+import com.github.se.pooltrack.ui.theme.spacing
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -39,7 +41,6 @@ import java.time.ZoneId
 )
 private annotation class HomePreviews
 
-private val PagePadding = 16.dp
 private val PageTop = 48.dp
 private val PageBottom = 164.dp
 private val FabBottom = 72.dp
@@ -134,12 +135,12 @@ internal fun HomePage(state: HomeUiState, depth: WaterDepth, scrolled: Int) {
               Modifier.fillMaxSize()
                   .verticalScroll(rememberScrollState(initial = scrolled))
                   .padding(
-                      start = PagePadding,
-                      end = PagePadding,
+                      start = MaterialTheme.spacing.lg,
+                      end = MaterialTheme.spacing.lg,
                       top = PageTop,
                       bottom = PageBottom,
                   ),
-          verticalArrangement = Arrangement.spacedBy(PagePadding),
+          verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.lg),
       ) {
         HomeHeader(greeting = greetingFor(PREVIEW_HOUR, state.userName))
         if (state.isLoading) HomeSkeleton()
@@ -149,7 +150,8 @@ internal fun HomePage(state: HomeUiState, depth: WaterDepth, scrolled: Int) {
           expanded = scrolled == 0,
           onClick = {},
           modifier =
-              Modifier.align(Alignment.BottomEnd).padding(end = PagePadding, bottom = FabBottom),
+              Modifier.align(Alignment.BottomEnd)
+                  .padding(end = MaterialTheme.spacing.lg, bottom = FabBottom),
       )
       BottomNavigationMenu(
           selectedTab = Tab.Home,

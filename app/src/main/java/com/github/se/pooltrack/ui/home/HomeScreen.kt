@@ -39,6 +39,7 @@ import com.github.se.pooltrack.ui.subscription.PASS_MIME_TYPES
 import com.github.se.pooltrack.ui.subscription.formatCooldown
 import com.github.se.pooltrack.ui.subscription.rememberRemainingCooldown
 import com.github.se.pooltrack.ui.theme.WaterDepth
+import com.github.se.pooltrack.ui.theme.spacing
 import java.time.LocalDate
 import java.time.LocalTime
 import kotlinx.coroutines.launch
@@ -73,7 +74,6 @@ fun waterDepthFor(scrolled: Int, max: Int): WaterDepth {
   }
 }
 
-private val ContentPadding = 16.dp
 private val BottomClearance = 96.dp
 
 /**
@@ -149,12 +149,12 @@ fun HomeScreen(
                   .verticalScroll(scrollState)
                   .windowInsetsPadding(WindowInsets.statusBars)
                   .padding(
-                      start = ContentPadding,
-                      end = ContentPadding,
-                      top = ContentPadding,
+                      start = MaterialTheme.spacing.lg,
+                      end = MaterialTheme.spacing.lg,
+                      top = MaterialTheme.spacing.lg,
                       bottom = paddingValues.calculateBottomPadding() + BottomClearance,
                   ),
-          verticalArrangement = Arrangement.spacedBy(ContentPadding),
+          verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.lg),
       ) {
         HomeHeader(
             greeting = greetingFor(LocalTime.now().hour, state.userName),

@@ -9,6 +9,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.spacing
 import java.time.Month
 import java.time.format.TextStyle
@@ -46,11 +47,14 @@ fun DistanceCard(
       modifier = modifier.fillMaxWidth(),
       shape = MaterialTheme.shapes.large,
       color = MaterialTheme.colorScheme.surfaceContainer,
-      border = BorderStroke(HairlineWidth, MaterialTheme.colorScheme.outlineVariant),
+      border = BorderStroke(PoolDimens.BorderHairline, MaterialTheme.colorScheme.outlineVariant),
   ) {
     Column(
         modifier =
-            Modifier.padding(horizontal = CardPaddingHorizontal, vertical = CardPaddingVertical),
+            Modifier.padding(
+                horizontal = MaterialTheme.spacing.s20,
+                vertical = CardPaddingVertical,
+            ),
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.lg),
     ) {
       DistanceFigure(

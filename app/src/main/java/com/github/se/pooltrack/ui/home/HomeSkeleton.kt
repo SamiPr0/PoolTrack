@@ -19,9 +19,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.theme.PoolDimens
+import com.github.se.pooltrack.ui.theme.spacing
 
-private val SectionGap = 16.dp
-private val LineGap = 12.dp
 private val LineHeight = 10.dp
 private val TitleHeight = 14.dp
 private val HeroCardHeight = 216.dp
@@ -51,7 +51,7 @@ fun HomeSkeleton(modifier: Modifier = Modifier) {
   val large = MaterialTheme.shapes.large
   Column(
       modifier = modifier.fillMaxWidth(),
-      verticalArrangement = Arrangement.spacedBy(SectionGap),
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.lg),
   ) {
     SkeletonCard(height = HeroCardHeight, shape = MaterialTheme.shapes.extraLarge) {
       Bar(HeroKickerWidth, LineHeight, small)
@@ -86,11 +86,11 @@ private fun SkeletonCard(
       modifier = Modifier.fillMaxWidth().height(height),
       shape = shape,
       color = scheme.surfaceContainer.copy(alpha = DIM),
-      border = BorderStroke(HairlineWidth, scheme.outlineVariant),
+      border = BorderStroke(PoolDimens.BorderHairline, scheme.outlineVariant),
   ) {
     Column(
-        modifier = Modifier.padding(CardPaddingHorizontal),
-        verticalArrangement = Arrangement.spacedBy(LineGap),
+        modifier = Modifier.padding(MaterialTheme.spacing.s20),
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
     ) {
       content()
     }

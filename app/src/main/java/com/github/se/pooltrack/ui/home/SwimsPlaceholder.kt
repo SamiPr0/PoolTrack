@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.components.SectionHeader
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.spacing
 
 private const val PLACEHOLDER_ROWS = 2
@@ -48,7 +49,7 @@ fun SwimsPlaceholder(modifier: Modifier = Modifier) {
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         color = scheme.surfaceContainer.copy(alpha = PLACEHOLDER_ALPHA),
-        border = BorderStroke(HairlineWidth, scheme.outlineVariant),
+        border = BorderStroke(PoolDimens.BorderHairline, scheme.outlineVariant),
     ) {
       Column(
           modifier = Modifier.padding(spacing.lg),

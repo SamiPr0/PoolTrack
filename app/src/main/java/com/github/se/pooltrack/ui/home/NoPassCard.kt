@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.components.PoolButton
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.spacing
 
 private val DashedCorner = 16.dp
@@ -74,7 +75,7 @@ fun NoPassCard(onImport: () -> Unit, modifier: Modifier = Modifier) {
                     cornerRadius = CornerRadius(DashedCorner.toPx()),
                     style =
                         Stroke(
-                            width = HairlineWidth.toPx(),
+                            width = PoolDimens.BorderHairline.toPx(),
                             pathEffect =
                                 PathEffect.dashPathEffect(
                                     floatArrayOf(DashLength.toPx(), DashLength.toPx())
@@ -82,7 +83,7 @@ fun NoPassCard(onImport: () -> Unit, modifier: Modifier = Modifier) {
                         ),
                 )
               }
-              .padding(horizontal = CardPaddingHorizontal, vertical = CardPaddingVertical),
+              .padding(horizontal = MaterialTheme.spacing.s20, vertical = CardPaddingVertical),
       horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
       verticalAlignment = Alignment.CenterVertically,
   ) {

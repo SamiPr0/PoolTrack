@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.poolColors
 import com.github.se.pooltrack.ui.theme.spacing
 import java.time.Duration
@@ -37,7 +38,6 @@ import java.util.Locale
 
 private val HeroHeight = 216.dp
 private val HeroTopPadding = 52.dp
-private val HeroPadding = 20.dp
 private val BackWaveTop = 175.dp
 private val BackWaveAmplitude = 5.dp
 private val FrontWaveTop = 185.dp
@@ -116,7 +116,7 @@ fun LastSwimHero(
   Surface(
       modifier = modifier.fillMaxWidth().height(HeroHeight),
       shape = MaterialTheme.shapes.extraLarge,
-      border = BorderStroke(HairlineWidth, scheme.outlineVariant),
+      border = BorderStroke(PoolDimens.BorderHairline, scheme.outlineVariant),
       color = Color.Transparent,
   ) {
     Box(
@@ -134,7 +134,11 @@ fun LastSwimHero(
       HeroArt()
       Column(
           modifier =
-              Modifier.padding(start = HeroPadding, top = HeroTopPadding, bottom = HeroPadding),
+              Modifier.padding(
+                  start = MaterialTheme.spacing.s20,
+                  top = HeroTopPadding,
+                  bottom = MaterialTheme.spacing.s20,
+              ),
           verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xxs),
       ) {
         Text(
@@ -241,7 +245,7 @@ private fun DrawScope.drawWire(wire: Color, bulbColors: List<Color>) {
         moveTo(0f, wireTop)
         quadraticTo(size.width / 2, sag + wireTop, size.width, wireTop)
       }
-  drawPath(path, wire, style = Stroke(HairlineWidth.toPx()))
+  drawPath(path, wire, style = Stroke(PoolDimens.BorderHairline.toPx()))
   val bulb = Size(BulbWidth.toPx(), BulbHeight.toPx())
   for (i in 0 until BULB_COUNT) {
     val t = (i + HALF) / BULB_COUNT

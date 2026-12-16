@@ -52,9 +52,6 @@ private val BorderWidth = 1.dp
 private val TextStart = 23.dp
 private val TextTop = 57.dp
 private val TextWidth = 188.dp
-private val TextGap = 6.dp
-private val ButtonTopGap = 6.dp
-private val ButtonStartPadding = 14.dp
 private val ButtonEndPadding = 18.dp
 private val ButtonVerticalPadding = 9.dp
 private val ButtonIconSize = 16.dp
@@ -120,7 +117,7 @@ fun DeepEndFooter(onSwimBackUp: () -> Unit, modifier: Modifier = Modifier) {
       }
       Column(
           modifier = Modifier.padding(start = TextStart, top = TextTop).width(TextWidth),
-          verticalArrangement = Arrangement.spacedBy(TextGap),
+          verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.s6),
       ) {
         Text(
             text = "The deep end",
@@ -135,13 +132,13 @@ fun DeepEndFooter(onSwimBackUp: () -> Unit, modifier: Modifier = Modifier) {
         )
         Row(
             modifier =
-                Modifier.padding(top = ButtonTopGap)
+                Modifier.padding(top = MaterialTheme.spacing.s6)
                     .clip(PillShape)
                     .background(scheme.surfaceContainerHigh)
                     .border(BorderStroke(BorderWidth, scheme.outlineVariant), PillShape)
                     .clickable(onClick = onSwimBackUp)
                     .padding(
-                        start = ButtonStartPadding,
+                        start = MaterialTheme.spacing.s14,
                         end = ButtonEndPadding,
                         top = ButtonVerticalPadding,
                         bottom = ButtonVerticalPadding,

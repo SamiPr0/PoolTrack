@@ -12,13 +12,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.theme.PillShape
 import com.github.se.pooltrack.ui.theme.spacing
 import java.util.Locale
-
-private val UnitGap = 6.dp
-private val ChipHorizontalPadding = 10.dp
 
 /** "7.4": [km] with one decimal. */
 fun formatKm(km: Double, locale: Locale = Locale.getDefault()): String =
@@ -49,7 +45,7 @@ fun DistanceFigure(
     Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs)) {
       Text(text = label, style = MaterialTheme.typography.labelMedium, color = scheme.tertiary)
       Row(
-          horizontalArrangement = Arrangement.spacedBy(UnitGap),
+          horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.s6),
           verticalAlignment = Alignment.Bottom,
       ) {
         Text(text = value, style = MaterialTheme.typography.displaySmall, color = scheme.onSurface)
@@ -68,7 +64,10 @@ fun DistanceFigure(
           modifier =
               Modifier.clip(PillShape)
                   .background(scheme.primaryContainer)
-                  .padding(horizontal = ChipHorizontalPadding, vertical = MaterialTheme.spacing.xs),
+                  .padding(
+                      horizontal = MaterialTheme.spacing.s10,
+                      vertical = MaterialTheme.spacing.xs,
+                  ),
       )
     }
   }

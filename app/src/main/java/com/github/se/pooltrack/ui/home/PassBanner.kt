@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.components.PoolButton
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.poolColors
 import com.github.se.pooltrack.ui.theme.spacing
 
@@ -64,7 +65,7 @@ fun PassBanner(text: PassBannerText, onAddPass: () -> Unit, modifier: Modifier =
       modifier = modifier.fillMaxWidth(),
       shape = MaterialTheme.shapes.large,
       color = scheme.surfaceContainerHigh,
-      border = BorderStroke(HairlineWidth, scheme.outlineVariant),
+      border = BorderStroke(PoolDimens.BorderHairline, scheme.outlineVariant),
   ) {
     Row(
         modifier = Modifier.padding(MaterialTheme.spacing.lg),

@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.poolColors
 import com.github.se.pooltrack.ui.theme.spacing
 import java.time.LocalDate
@@ -30,7 +31,6 @@ import kotlin.math.ceil
 const val PASS_SEGMENTS = 12
 private val SegmentGap = 3.dp
 private val SegmentHeight = 8.dp
-private val SegmentCorner = 2.dp
 private val CandyStripe = 15.dp
 private val CandyHeight = 4.dp
 private const val CANDY_ALPHA = 0.9f
@@ -90,12 +90,15 @@ fun PassTicket(
       modifier = modifier.fillMaxWidth(),
       shape = MaterialTheme.shapes.large,
       color = scheme.surfaceContainerHigh,
-      border = BorderStroke(HairlineWidth, scheme.outlineVariant),
+      border = BorderStroke(PoolDimens.BorderHairline, scheme.outlineVariant),
   ) {
     Box {
       Column(
           modifier =
-              Modifier.padding(horizontal = CardPaddingHorizontal, vertical = CardPaddingVertical),
+              Modifier.padding(
+                  horizontal = MaterialTheme.spacing.s20,
+                  vertical = CardPaddingVertical,
+              ),
           verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
       ) {
         Text(
@@ -136,7 +139,7 @@ private fun PassSegments(left: Int) {
               Modifier.weight(1f)
                   .height(SegmentHeight)
                   .then(if (isLeft) Modifier else Modifier.alpha(USED_ALPHA))
-                  .clip(RoundedCornerShape(SegmentCorner))
+                  .clip(RoundedCornerShape(MaterialTheme.spacing.xxs))
                   .background(if (isLeft) scheme.primary else scheme.outlineVariant)
       )
     }

@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.theme.poolColors
+import com.github.se.pooltrack.ui.theme.spacing
 import java.util.Locale
 
 private val LaneHeight = 44.dp
@@ -27,7 +28,6 @@ private val TileWidth = 72.dp
 private const val ROPE_ALPHA = 0.85f
 private const val TILE_LINE_ALPHA = 0.12f
 private const val BACKGROUND_ALPHA = 0.65f
-private val LabelGap = 8.dp
 private val LineWidth = 1.dp
 private val SwimmerBodyWidth = 26.dp
 private val SwimmerBodyHeight = 8.dp
@@ -55,7 +55,10 @@ fun LaneProgress(
   val pool = MaterialTheme.poolColors
   val scheme = MaterialTheme.colorScheme
   val clamped = fraction.coerceIn(0f, 1f)
-  Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LabelGap)) {
+  Column(
+      modifier = modifier.fillMaxWidth(),
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
+  ) {
     Canvas(modifier = Modifier.fillMaxWidth().height(LaneHeight)) {
       val radius = CornerRadius(size.height / 2)
       drawRoundRect(scheme.background.copy(alpha = BACKGROUND_ALPHA), cornerRadius = radius)

@@ -23,18 +23,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.theme.PillShape
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.poolColors
 import com.github.se.pooltrack.ui.theme.spacing
 
 private val DotSize = 34.dp
 private val TodayDotSize = 8.dp
-private val RingWidth = 1.5.dp
-private val SectionGap = 14.dp
-private val ChipStartPadding = 10.dp
 private val ChipVerticalPadding = 5.dp
-private val ChipGap = 6.dp
 private val StarSize = 12.dp
-private val DayGap = 6.dp
 private val CheckSize = 18.dp
 private const val CHIP_ALPHA = 0.16f
 private val DAY_LABELS = listOf("M", "T", "W", "T", "F", "S", "S")
@@ -50,7 +46,7 @@ fun streakLabel(weeks: Int): String = "$weeks-week streak"
 fun WeekStrip(week: List<WeekDay>, streakWeeks: Int, modifier: Modifier = Modifier) {
   Column(
       modifier = modifier.fillMaxWidth(),
-      verticalArrangement = Arrangement.spacedBy(SectionGap),
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.s14),
   ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -78,12 +74,12 @@ private fun StreakChip(weeks: Int) {
           Modifier.clip(PillShape)
               .background(gold.copy(alpha = CHIP_ALPHA))
               .padding(
-                  start = ChipStartPadding,
+                  start = MaterialTheme.spacing.s10,
                   end = MaterialTheme.spacing.md,
                   top = ChipVerticalPadding,
                   bottom = ChipVerticalPadding,
               ),
-      horizontalArrangement = Arrangement.spacedBy(ChipGap),
+      horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.s6),
       verticalAlignment = Alignment.CenterVertically,
   ) {
     Icon(
@@ -102,7 +98,7 @@ private fun DayDot(label: String, day: WeekDay) {
   val gold = MaterialTheme.poolColors.highlightStrong
   Column(
       horizontalAlignment = Alignment.CenterHorizontally,
-      verticalArrangement = Arrangement.spacedBy(DayGap),
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.s6),
   ) {
     Box(
         modifier =
@@ -112,10 +108,11 @@ private fun DayDot(label: String, day: WeekDay) {
                     when (day.status) {
                       DayStatus.Done -> Modifier.background(scheme.primary)
                       DayStatus.Missed -> Modifier.background(scheme.surfaceContainerHigh)
-                      DayStatus.Today -> Modifier.border(BorderStroke(RingWidth, gold), CircleShape)
+                      DayStatus.Today ->
+                          Modifier.border(BorderStroke(PoolDimens.BorderStrong, gold), CircleShape)
                       DayStatus.Future ->
                           Modifier.border(
-                              BorderStroke(RingWidth, scheme.outlineVariant),
+                              BorderStroke(PoolDimens.BorderStrong, scheme.outlineVariant),
                               CircleShape,
                           )
                     }

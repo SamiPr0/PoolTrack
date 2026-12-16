@@ -7,6 +7,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.github.se.pooltrack.ui.theme.PoolDimens
+import com.github.se.pooltrack.ui.theme.spacing
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -27,14 +29,17 @@ fun LifetimeCard(
       modifier = modifier.fillMaxWidth(),
       shape = MaterialTheme.shapes.large,
       color = MaterialTheme.colorScheme.surfaceContainer,
-      border = BorderStroke(HairlineWidth, MaterialTheme.colorScheme.outlineVariant),
+      border = BorderStroke(PoolDimens.BorderHairline, MaterialTheme.colorScheme.outlineVariant),
   ) {
     DistanceFigure(
         label = "ALL TIME",
         value = formatKm(lifetimeKm, locale),
         chip = since?.let { sinceLabel(it, locale) },
         modifier =
-            Modifier.padding(horizontal = CardPaddingHorizontal, vertical = CardPaddingVertical),
+            Modifier.padding(
+                horizontal = MaterialTheme.spacing.s20,
+                vertical = CardPaddingVertical,
+            ),
     )
   }
 }
