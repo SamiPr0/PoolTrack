@@ -14,8 +14,8 @@ private val PreviewEntry = Entry(timestampEpochMilli = 0L, awaitingDistance = tr
 private fun PoolStayPreviewScreen(
     darkTheme: Boolean,
     state: PoolStayState,
-    distanceInput: String = "",
-    isDistanceValid: Boolean = false,
+    distanceInput: String,
+    isDistanceValid: Boolean,
 ) {
   PoolTrackTheme(darkTheme = darkTheme) {
     PoolStayContent(state, distanceInput, isDistanceValid, {}, {}, {})
@@ -28,19 +28,19 @@ private val LogDistance = PoolStayState.LogRequired(PreviewEntry)
 
 @Preview(name = "In the pool · Light", device = MEDIUM_PHONE, showBackground = true)
 @Composable
-private fun InThePoolLightPreview() = PoolStayPreviewScreen(false, InThePool)
+private fun InThePoolLightPreview() = PoolStayPreviewScreen(false, InThePool, "", false)
 
 @Preview(name = "In the pool · Dark", device = MEDIUM_PHONE, showBackground = true)
 @Composable
-private fun InThePoolDarkPreview() = PoolStayPreviewScreen(true, InThePool)
+private fun InThePoolDarkPreview() = PoolStayPreviewScreen(true, InThePool, "", false)
 
 @Preview(name = "Log distance · Light", device = MEDIUM_PHONE, showBackground = true)
 @Composable
-private fun LogDistanceLightPreview() = PoolStayPreviewScreen(false, LogDistance)
+private fun LogDistanceLightPreview() = PoolStayPreviewScreen(false, LogDistance, "", false)
 
 @Preview(name = "Log distance · Dark", device = MEDIUM_PHONE, showBackground = true)
 @Composable
-private fun LogDistanceDarkPreview() = PoolStayPreviewScreen(true, LogDistance)
+private fun LogDistanceDarkPreview() = PoolStayPreviewScreen(true, LogDistance, "", false)
 
 @Preview(name = "Log distance typed · Light", device = MEDIUM_PHONE, showBackground = true)
 @Composable
