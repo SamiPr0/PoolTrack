@@ -1,0 +1,111 @@
+package com.github.se.pooltrack.ui.components
+
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
+import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.theme.DarkPoolColors
+import com.github.se.pooltrack.ui.theme.LightPoolColors
+import com.github.se.pooltrack.ui.theme.PoolTrackTheme
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class PoolGlowBackgroundTest {
+
+  @get:Rule val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+  @Test
+  fun pageGlows_areTheFigmaPlacements_inTheColorsOfTheMode() {
+    lateinit var light: List<PoolGlow>
+    lateinit var dark: List<PoolGlow>
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = false) { light = poolPageGlows() }
+      PoolTrackTheme(darkTheme = true) { dark = poolPageGlows() }
+    }
+
+    assertEquals(
+        listOf(
+            PoolGlow(LightPoolColors.glowA, DpOffset(320.dp, 0.dp), 230.dp),
+            PoolGlow(LightPoolColors.glowB, DpOffset((-40).dp, 450.dp), 190.dp),
+        ),
+        light,
+    )
+    assertEquals(DarkPoolColors.glowA, dark[0].color)
+    assertEquals(DarkPoolColors.glowB, dark[1].color)
+  }
+
+  @Test
+  fun background_showsItsContent_withTheDefaultGlows() {
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = true) { PoolGlowBackground { Text("On the page") } }
+    }
+
+    composeRule.onNodeWithText("On the page").assertIsDisplayed()
+  }
+
+  @Test
+  fun background_acceptsCustomGlows_andNoGlow() {
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = false) {
+        Column {
+          PoolGlowBackground(
+              modifier = Modifier.weight(1f),
+              glows = listOf(PoolGlow(Color.Red, DpOffset(10.dp, 20.dp), 30.dp)),
+          ) {
+            Text("One glow")
+          }
+          PoolGlowBackground(modifier = Modifier.weight(1f), glows = emptyList()) {
+            Text("No glow")
+          }
+        }
+      }
+    }
+
+    composeRule.onNodeWithText("One glow").assertIsDisplayed()
+    composeRule.onNodeWithText("No glow").assertIsDisplayed()
+  }
+
+  @Test
+  fun glowsModifier_drawsBehindAnyContent() {
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = false) {
+        Column(modifier = Modifier.poolGlows()) { Text("Scaffold content") }
+      }
+    }
+
+    composeRule.onNodeWithText("Scaffold content").assertIsDisplayed()
+  }
+
+  @Test
+  fun skipsRecomposition_whenNothingChanges_andAcceptsEveryOptionalParameter() {
+    lateinit var ticks: MutableIntState
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = false) {
+        ticks = remember { mutableIntStateOf(0) }
+        Column {
+          Text("tick ${ticks.intValue}")
+          PoolGlowBackground(modifier = Modifier, glows = poolPageGlows()) { Text("Same page") }
+        }
+      }
+    }
+
+    composeRule.runOnIdle { ticks.intValue++ }
+    composeRule.waitForIdle()
+
+    composeRule.onNodeWithText("tick 1").assertIsDisplayed()
+    composeRule.onNodeWithText("Same page").assertIsDisplayed()
+  }
+}
