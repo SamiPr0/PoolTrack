@@ -181,7 +181,7 @@ class UpdateRequiredScreenTest {
         .assertTextEquals("Update failed")
     composeTestRule
         .onNodeWithTag(UpdateRequiredScreenTestTags.MESSAGE)
-        .assertTextEquals("Checksum mismatch")
+        .assertTextEquals("Couldn't download the update. Check your connection and try again.")
     composeTestRule
         .onNodeWithTag(UpdateRequiredScreenTestTags.CONFIRM_BUTTON)
         .assertTextEquals("Retry")
@@ -243,5 +243,46 @@ class UpdateRequiredScreenTest {
     composeTestRule.onNodeWithTag(UpdateRequiredScreenTestTags.SKIP_BUTTON).performClick()
 
     assertEquals(1, skipped)
+  }
+
+  @Test
+  fun screen_explainsTheUpdateIsOfferedAgain_whenTheUserCanSkip() {
+    show(UpdateUiState.Failed(UPDATE, "Checksum mismatch", failures = 3))
+
+    composeTestRule
+        .onNodeWithText(
+            "You can use PoolTrack now. The update is offered again next time you open it."
+        )
+        .assertIsDisplayed()
+  }
+
+  @Test
+  fun screen_recomposes_fromFailedToAvailable() {
+    var state by mutableStateOf<UpdateUiState>(UpdateUiState.Failed(UPDATE, "x", failures = 3))
+    composeTestRule.setContent {
+      UpdateRequiredContent(state, onConfirm = {}, onCancelDownload = {})
+    }
+    composeTestRule.onNodeWithText("Update failed").assertIsDisplayed()
+
+    state = UpdateUiState.Available(UPDATE)
+    composeTestRule.waitForIdle()
+
+    composeTestRule.onNodeWithText("Update required").assertIsDisplayed()
+    assertTagIsGone(UpdateRequiredScreenTestTags.SKIP_BUTTON)
+  }
+
+  @Test
+  fun screen_showsOnlyTheRetry_withoutTheSkipCallback() {
+    composeTestRule.setContent {
+      UpdateRequiredContent(
+          UpdateUiState.Failed(UPDATE, "x"),
+          onConfirm = { confirmed++ },
+          onCancelDownload = {},
+      )
+    }
+
+    composeTestRule.onNodeWithTag(UpdateRequiredScreenTestTags.CONFIRM_BUTTON).performClick()
+    assertEquals(1, confirmed)
+    assertTagIsGone(UpdateRequiredScreenTestTags.SKIP_BUTTON)
   }
 }
