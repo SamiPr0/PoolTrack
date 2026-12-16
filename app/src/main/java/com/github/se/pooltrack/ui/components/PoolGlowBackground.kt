@@ -11,6 +11,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -28,6 +29,15 @@ val PoolGlowTopRadius = 230.dp
 /** The radius of the lower glow (a 380 dp circle in the v2 Figma file). */
 val PoolGlowLowerRadius = 190.dp
 
+/** The top glow's centre: this far from the left edge, on the top edge, of a 360 dp frame. */
+private val PoolGlowTopCenter = DpOffset(320.dp, 0.dp)
+
+/** The lower glow's centre: left of the left edge, below the top edge. */
+private val PoolGlowLowerCenter = DpOffset((-40).dp, 450.dp)
+
+/** The alpha of a glow at its outer edge: fully faded out. */
+private const val GLOW_EDGE_ALPHA = 0f
+
 /**
  * The two glows of the Figma pages (`Glow / A` at the top right, `Glow / B` at the left, on a 360
  * dp wide frame), in the colors of the current mode.
@@ -36,24 +46,29 @@ val PoolGlowLowerRadius = 190.dp
 fun poolPageGlows(): List<PoolGlow> {
   val pool = MaterialTheme.poolColors
   return listOf(
-      PoolGlow(pool.glowA, DpOffset(320.dp, 0.dp), PoolGlowTopRadius),
-      PoolGlow(pool.glowB, DpOffset((-40).dp, 450.dp), PoolGlowLowerRadius),
+      PoolGlow(pool.glowA, PoolGlowTopCenter, PoolGlowTopRadius),
+      PoolGlow(pool.glowB, PoolGlowLowerCenter, PoolGlowLowerRadius),
   )
 }
 
+/** Paints the two Figma page glows behind the content of this modifier. */
+@Composable fun Modifier.poolGlows(): Modifier = poolGlows(poolPageGlows())
+
 /**
- * Paints the [glows] behind the content of this modifier, the two Figma page glows by default. Use
- * it on a page that already has its own background, e.g. a `Scaffold`.
+ * Paints the [glows] behind the content of this modifier. Use it on a page that already has its own
+ * background, e.g. a `Scaffold`.
  */
-@Composable
-fun Modifier.poolGlows(glows: List<PoolGlow> = poolPageGlows()): Modifier = drawBehind {
+fun Modifier.poolGlows(glows: List<PoolGlow>): Modifier = drawBehind { drawGlows(glows) }
+
+/** Draws each of the [glows] as a radial gradient fading from its color to transparent. */
+internal fun DrawScope.drawGlows(glows: List<PoolGlow>) {
   glows.forEach { glow ->
     val center = Offset(glow.center.x.toPx(), glow.center.y.toPx())
     val radius = glow.radius.toPx()
     drawCircle(
         brush =
             Brush.radialGradient(
-                listOf(glow.color, glow.color.copy(alpha = 0f)),
+                listOf(glow.color, glow.color.copy(alpha = GLOW_EDGE_ALPHA)),
                 center = center,
                 radius = radius,
             ),
@@ -64,13 +79,19 @@ fun Modifier.poolGlows(glows: List<PoolGlow> = poolPageGlows()): Modifier = draw
 }
 
 /**
- * A full page: the background color, the [glows] on it and the [content] on top. Mirrors the page
- * frames of the v2 Figma file.
+ * A full page with the two Figma page glows: the background color, the glows on it and the
+ * [content] on top. Mirrors the page frames of the v2 Figma file.
  */
 @Composable
+fun PoolGlowBackground(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+  PoolGlowBackground(modifier, poolPageGlows(), content)
+}
+
+/** A full page like the one above, with the [glows] of your choice instead of the page glows. */
+@Composable
 fun PoolGlowBackground(
-    modifier: Modifier = Modifier,
-    glows: List<PoolGlow> = poolPageGlows(),
+    modifier: Modifier,
+    glows: List<PoolGlow>,
     content: @Composable () -> Unit,
 ) {
   Box(

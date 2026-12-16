@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.theme.Elevation
 import com.github.se.pooltrack.ui.theme.spacing
 
@@ -37,7 +36,7 @@ fun PoolSnackbar(
       shadowElevation = Elevation.Overlay,
   ) {
     Row(
-        modifier = Modifier.padding(horizontal = spacing.md, vertical = SnackbarVerticalPadding),
+        modifier = Modifier.padding(horizontal = spacing.md, vertical = spacing.s14),
         horizontalArrangement = Arrangement.spacedBy(spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -57,6 +56,3 @@ fun PoolSnackbar(
     }
   }
 }
-
-/** The vertical padding of a snackbar (`space/14` in the v2 Figma file). */
-private val SnackbarVerticalPadding = 14.dp
