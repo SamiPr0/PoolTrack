@@ -59,8 +59,6 @@ private val ICON_SIZE = 64.dp
 private val PROGRESS_HEIGHT = 8.dp
 /** The release notes scroll beyond this height. */
 private val NOTES_MAX_HEIGHT = 240.dp
-/** The gap between the buttons and the bottom edge of the screen. */
-private val BUTTONS_BOTTOM_PADDING = 20.dp
 /** A Markdown heading marker, `#` to `######`, with the space after it. */
 private val HEADING_MARKER = Regex("^#{1,6}\\s*")
 /** A Markdown list marker, `-` or `*`, at the start of a line. */
@@ -197,7 +195,7 @@ private fun Screen(
             Modifier.align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(start = spacing.lg, end = spacing.lg, bottom = BUTTONS_BOTTOM_PADDING),
+                .padding(start = spacing.lg, end = spacing.lg, bottom = spacing.s20),
         verticalArrangement = Arrangement.spacedBy(spacing.sm),
     ) {
       if (confirmText != null) {
