@@ -1,6 +1,7 @@
 package com.github.se.pooltrack.ui.home
 
 import com.github.se.pooltrack.model.subscription.Subscription
+import com.github.se.pooltrack.utils.FakeAuthRepository
 import com.github.se.pooltrack.utils.FakeEntryRepository
 import com.github.se.pooltrack.utils.FakeSubscriptionRepository
 import com.github.se.pooltrack.utils.MainDispatcherRule
@@ -20,7 +21,7 @@ class HomeViewModelShowPassTest {
   private val restored = Subscription(id = "r", uri = "", displayName = "R", addedAtEpochMilli = 2L)
 
   private fun viewModel(repository: FakeSubscriptionRepository) =
-      HomeViewModel(FakeEntryRepository(), repository)
+      HomeViewModel(FakeEntryRepository(), repository, FakeAuthRepository())
 
   @Test
   fun needsPdf_isTrue_whenTheActivePassHasNoPdf() {

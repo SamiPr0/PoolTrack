@@ -84,7 +84,7 @@ class HomeScreenShowPassTest {
         object : ActivityResultRegistryOwner {
           override val activityResultRegistry = registry
         }
-    val viewModel = HomeViewModel(FakeEntryRepository(), subscriptions)
+    val viewModel = HomeViewModel(FakeEntryRepository(), subscriptions, FakeAuthRepository())
     composeRule.setContent {
       CompositionLocalProvider(
           LocalViewModelStoreOwner provides TestOwner(),

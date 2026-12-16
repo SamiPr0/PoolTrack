@@ -2,7 +2,8 @@ package com.github.se.pooltrack.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.github.se.pooltrack.model.entry.Entry
+import com.github.se.pooltrack.model.auth.AuthRepository
+import com.github.se.pooltrack.model.auth.AuthRepositoryProvider
 import com.github.se.pooltrack.model.entry.EntryRepository
 import com.github.se.pooltrack.model.entry.EntryRepositoryProvider
 import com.github.se.pooltrack.model.subscription.Subscription
@@ -13,52 +14,43 @@ import java.time.Instant
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * ViewModel for the Home screen. Exposes stats derived from the confirmed entries, when the user
- * last entered the pool (so Home can gray out its "open subscription" shortcut during the reopen
- * cooldown, same rule the Subscription screen itself enforces), and money/expiration stats derived
- * from the subscriptions themselves.
+ * ViewModel for the Home screen. Exposes exactly what the screen shows ([uiState]), plus when the
+ * user last entered the pool (so Home can gray out "Show pass" during the reopen cooldown, same
+ * rule the Subscription screen itself enforces).
  *
  * @property entryRepository The repository used to read the confirmed entries.
- * @property subscriptionRepository The repository used to read the subscriptions.
+ * @property subscriptionRepository The repository used to read the passes.
+ * @property authRepository The repository used to read who is signed in, for the greeting.
  */
 class HomeViewModel(
     private val entryRepository: EntryRepository = EntryRepositoryProvider.repository,
     private val subscriptionRepository: SubscriptionRepository =
         SubscriptionRepositoryProvider.repository,
+    authRepository: AuthRepository = AuthRepositoryProvider.repository,
 ) : ViewModel() {
 
-  val stats: StateFlow<HomeStats> =
-      entryRepository
-          .getEntries()
-          .map { entries: List<Entry> -> computeHomeStats(entries) }
-          .stateIn(viewModelScope, SharingStarted.Eagerly, computeHomeStats(emptyList()))
-
-  val lastEntryTimestamp: StateFlow<Instant?> =
-      entryRepository.getLastEntryTimestamp().stateIn(viewModelScope, SharingStarted.Eagerly, null)
-
-  val activeSubscription: StateFlow<Subscription?> =
+  private val activeSubscription: StateFlow<Subscription?> =
       subscriptionRepository
           .getActiveSubscription()
           .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-  /** The sum of every recorded subscription price, ignoring those with no price recorded. */
-  val totalSpent: StateFlow<Double> =
-      subscriptionRepository
-          .getSubscriptions()
-          .map { subscriptions -> subscriptions.sumOf { it.price ?: 0.0 } }
-          .stateIn(viewModelScope, SharingStarted.Eagerly, 0.0)
-
-  /** How many confirmed entries were recorded against the currently active subscription. */
-  val activeSubscriptionUsedEntries: StateFlow<Int> =
-      combine(entryRepository.getEntries(), activeSubscription) { entries, active ->
-            if (active == null) 0 else entries.count { it.subscriptionId == active.id }
+  /** The state of the screen; [HomeUiState.isLoading] until the entries are read. */
+  val uiState: StateFlow<HomeUiState> =
+      combine(
+              entryRepository.getEntries(),
+              subscriptionRepository.getActiveSubscription(),
+              authRepository.getCurrentUser(),
+          ) { entries, pass, user ->
+            computeHomeUiState(entries, pass, user?.displayName?.trim()?.substringBefore(' '))
           }
-          .stateIn(viewModelScope, SharingStarted.Eagerly, 0)
+          .stateIn(viewModelScope, SharingStarted.Eagerly, HomeUiState())
+
+  val lastEntryTimestamp: StateFlow<Instant?> =
+      entryRepository.getLastEntryTimestamp().stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
   /**
    * Whether "Show pass" must first ask for the PDF: the active pass has none (a pass restored from

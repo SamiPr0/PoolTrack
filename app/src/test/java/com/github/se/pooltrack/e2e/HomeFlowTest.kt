@@ -2,154 +2,129 @@ package com.github.se.pooltrack.e2e
 
 import androidx.compose.ui.test.assertIsDisplayed
 import com.github.se.pooltrack.ui.home.HomeScreenTestTags
-import java.time.temporal.ChronoUnit
-import java.util.Locale
-import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Home: what the statistics and the expiration banner say about the data in the account. */
-class HomeStatsFlowTest : EndToEndTest() {
-
-  private fun daysFromToday(untilDay: java.time.LocalDate): Long =
-      ChronoUnit.DAYS.between(today, untilDay)
+/** Home: what the hero, the pass ticket, its banner and the distances say about the account. */
+class HomeFlowTest : EndToEndTest() {
 
   @Test
-  fun emptyAccount_showsNoEntriesYet_andDashesInsteadOfStatistics() {
+  fun emptyAccount_welcomesTheUser_andAsksForAPass() {
     launchApp()
 
-    assertShows(HomeScreenTestTags.LAST_SWIM_HERO, "No entries yet")
-    assertShows(HomeScreenTestTags.AVERAGE_PER_WEEK_STAT, "-")
-    assertShows(HomeScreenTestTags.STREAK_STAT, "-")
-    assertShows(HomeScreenTestTags.BEST_WEEK_STAT, "-")
-    assertShows(HomeScreenTestTags.TOTAL_SPENT_STAT, "-")
-    assertShows(HomeScreenTestTags.COST_PER_ENTRY_STAT, "-")
-    tag(HomeScreenTestTags.FAVORITE_DAY_BANNER).assertDoesNotExist()
+    assertShows(HomeScreenTestTags.LAST_SWIM_HERO, "swims yet")
     tag(HomeScreenTestTags.NO_SUBSCRIPTION_TODO).assertIsDisplayed()
+    tag(HomeScreenTestTags.SWIMS_PLACEHOLDER).assertExists()
+    tag(HomeScreenTestTags.DISTANCE_CARD).assertDoesNotExist()
   }
 
   @Test
-  fun weeklySwimmer_seesTheirStreak_favoriteDay_averageAndCosts() {
-    seedSubscription(id = "old", name = "Old pass", price = 40.0, active = false)
+  fun weeklySwimmer_seesTheirStreak_andTheirDistances() {
     seedSubscription(id = "sub-1", price = 60.0, maxEntries = 20)
-    // The same weekday for four weeks in a row, the latest one today.
-    listOf(0L, 7L, 14L, 21L).forEach { seedEntry(daysAgo = it, subscriptionId = "sub-1") }
+    listOf(0L, 7L, 14L, 21L).forEach {
+      seedEntry(daysAgo = it, subscriptionId = "sub-1", distance = 1000)
+    }
     launchApp()
 
     assertShows(HomeScreenTestTags.LAST_SWIM_HERO, "Today")
-    assertShows(HomeScreenTestTags.TOTAL_ENTRIES_STAT, "4")
-    assertShows(HomeScreenTestTags.STREAK_STAT, "4 weeks")
-    assertShows(HomeScreenTestTags.BEST_WEEK_STAT, "1")
-    assertShows(HomeScreenTestTags.AVERAGE_PER_WEEK_STAT, "1.0")
-    assertShows(HomeScreenTestTags.TOTAL_SPENT_STAT, "100.00")
-    assertShows(HomeScreenTestTags.COST_PER_ENTRY_STAT, "25.00")
-    val weekday =
-        today.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, Locale.getDefault())
-    assertShows(HomeScreenTestTags.FAVORITE_DAY_BANNER, "You usually swim on $weekday")
-    assertShows(HomeScreenTestTags.EXPIRATION_BANNER, "16 of 20 entries left")
-    tag(HomeScreenTestTags.WEEKLY_CHART).assertIsDisplayed()
+    assertShows(HomeScreenTestTags.WEEK_STRIP, "4-week streak")
+    assertShows(HomeScreenTestTags.PASS_TICKET, "16 left")
+    tag(HomeScreenTestTags.DISTANCE_CARD).assertExists()
+    assertShows(HomeScreenTestTags.LIFETIME_CARD, "4.0")
+    assertShows(HomeScreenTestTags.RECENT_SWIMS, "1.00 km")
   }
 
   @Test
   fun lastSwimYesterday_isWordedAsOneDay() {
     seedEntry(daysAgo = 1)
     launchApp()
-    assertShows(HomeScreenTestTags.LAST_SWIM_HERO, "1 day")
+    assertShows(HomeScreenTestTags.LAST_SWIM_HERO, "day ago")
   }
 
   @Test
-  fun lastSwimAWeekAgo_isWordedInDays_andTheStreakIsOneWeekOrBroken() {
+  fun lastSwimNineDaysAgo_isWordedInDays() {
     seedEntry(daysAgo = 9)
     seedEntry(daysAgo = 10)
     launchApp()
 
-    assertShows(HomeScreenTestTags.LAST_SWIM_HERO, "9 days")
-    assertShows(HomeScreenTestTags.TOTAL_ENTRIES_STAT, "2")
+    assertShows(HomeScreenTestTags.LAST_SWIM_HERO, "9")
+    assertShows(HomeScreenTestTags.LAST_SWIM_HERO, "days ago")
   }
 
-  // ---------- the expiration banner ----------
-
-  private fun bannerFor(expiresInDays: Long?, maxEntries: Int? = null, used: Int = 0) {
+  private fun passWith(expiresInDays: Long?, maxEntries: Int? = null, used: Int = 0) {
     seedSubscription(id = "sub-1", expiresInDays = expiresInDays, maxEntries = maxEntries)
     repeat(used) { seedEntry(daysAgo = (it + 1).toLong(), subscriptionId = "sub-1") }
     launchApp()
   }
 
   @Test
-  fun banner_saysThePassHasNoExpiration() {
-    bannerFor(expiresInDays = null)
-    assertShows(HomeScreenTestTags.EXPIRATION_BANNER, "Your active pass has no expiration")
+  fun passWithoutExpiry_saysSo_andHasNoBanner() {
+    passWith(expiresInDays = null)
+
+    assertShows(HomeScreenTestTags.PASS_TICKET, "No expiry")
+    tag(HomeScreenTestTags.EXPIRATION_BANNER).assertDoesNotExist()
   }
 
   @Test
-  fun banner_saysThePassExpiresToday() {
-    bannerFor(expiresInDays = 0)
-    assertShows(HomeScreenTestTags.EXPIRATION_BANNER, "Your active pass expires today")
+  fun passExpiringTomorrow_warnsInABanner() {
+    passWith(expiresInDays = 1)
+
+    assertShows(HomeScreenTestTags.EXPIRATION_BANNER, "Expires tomorrow")
   }
 
   @Test
-  fun banner_saysThePassExpiresTomorrow() {
-    bannerFor(expiresInDays = 1)
-    assertShows(HomeScreenTestTags.EXPIRATION_BANNER, "Your active pass expires tomorrow")
+  fun passExpiringInAFewDays_warnsInABanner() {
+    passWith(expiresInDays = 3)
+
+    assertShows(HomeScreenTestTags.EXPIRATION_BANNER, "Expires in 3 days")
+    assertShows(HomeScreenTestTags.PASS_TICKET, "3 days left")
   }
 
   @Test
-  fun banner_countsTheDaysOfAPassAboutToExpire() {
-    bannerFor(expiresInDays = 3)
-    assertShows(HomeScreenTestTags.EXPIRATION_BANNER, "Your active pass expires in 3 days")
+  fun passExpiringLater_hasNoBanner() {
+    passWith(expiresInDays = 90)
+
+    tag(HomeScreenTestTags.EXPIRATION_BANNER).assertDoesNotExist()
+    assertShows(HomeScreenTestTags.PASS_TICKET, "left")
   }
 
   @Test
-  fun banner_roundsAPassExpiringLaterToMonths() {
-    bannerFor(expiresInDays = daysFromToday(today.plusMonths(5).plusDays(2)))
-    assertShows(HomeScreenTestTags.EXPIRATION_BANNER, "Your active pass expires in 5 months")
+  fun expiredPass_asksForANewOne() {
+    passWith(expiresInDays = -1)
+
+    assertShows(HomeScreenTestTags.EXPIRATION_BANNER, "Add a new pass")
+    assertShows(HomeScreenTestTags.PASS_TICKET, "EXPIRED")
   }
 
   @Test
-  fun banner_roundsAPassExpiringMuchLaterToYears() {
-    bannerFor(expiresInDays = daysFromToday(today.plusYears(1).plusDays(3)))
-    assertShows(HomeScreenTestTags.EXPIRATION_BANNER, "Your active pass expires in 1 year")
+  fun passWithEntries_countsTheOnesLeft() {
+    passWith(expiresInDays = null, maxEntries = 10, used = 3)
+
+    assertShows(HomeScreenTestTags.PASS_TICKET, "7 left")
   }
 
   @Test
-  fun banner_saysHowLongAgoAPassExpired() {
-    bannerFor(expiresInDays = daysFromToday(today.minusMonths(3).minusDays(2)))
-    assertShows(HomeScreenTestTags.EXPIRATION_BANNER, "Your active pass expired 3 months ago")
+  fun passWithTheLastEntries_warnsInABanner() {
+    passWith(expiresInDays = null, maxEntries = 3, used = 2)
+
+    assertShows(HomeScreenTestTags.EXPIRATION_BANNER, "1 entry left")
   }
 
   @Test
-  fun banner_saysAPassExpiredADayAgo() {
-    bannerFor(expiresInDays = -1)
-    assertShows(HomeScreenTestTags.EXPIRATION_BANNER, "Your active pass expired 1 day ago")
+  fun usedUpPass_asksForANewOne() {
+    passWith(expiresInDays = null, maxEntries = 2, used = 3)
+
+    assertShows(HomeScreenTestTags.PASS_TICKET, "No entries left")
+    assertShows(HomeScreenTestTags.EXPIRATION_BANNER, "Add a new pass")
   }
 
   @Test
-  fun banner_countsTheEntriesLeftOfALimitedPass() {
-    bannerFor(expiresInDays = null, maxEntries = 10, used = 3)
-    assertShows(HomeScreenTestTags.EXPIRATION_BANNER, "7 of 10 entries left")
-  }
-
-  @Test
-  fun banner_isSingularForTheLastEntry_andNeverNegative() {
-    bannerFor(expiresInDays = null, maxEntries = 1, used = 0)
-    assertShows(HomeScreenTestTags.EXPIRATION_BANNER, "1 of 1 entry left")
-  }
-
-  @Test
-  fun banner_saysNoEntriesAreLeft_onceTheLimitIsUsedUp() {
-    bannerFor(expiresInDays = null, maxEntries = 2, used = 3)
-    assertShows(HomeScreenTestTags.EXPIRATION_BANNER, "0 of 2 entries left")
-  }
-
-  @Test
-  fun stats_countOnlyTheEntriesOfTheActiveSubscriptionAgainstItsLimit() {
+  fun onlyTheEntriesOfTheActivePassCountAgainstItsLimit() {
     seedSubscription(id = "sub-1", maxEntries = 5)
     seedEntry(daysAgo = 2, subscriptionId = "sub-1")
     seedEntry(daysAgo = 3, subscriptionId = "other")
     seedEntry(daysAgo = 4)
     launchApp()
 
-    assertEquals(3, store.ids("entries").size)
-    assertShows(HomeScreenTestTags.TOTAL_ENTRIES_STAT, "3")
-    assertShows(HomeScreenTestTags.EXPIRATION_BANNER, "4 of 5 entries left")
+    assertShows(HomeScreenTestTags.PASS_TICKET, "4 left")
   }
 }

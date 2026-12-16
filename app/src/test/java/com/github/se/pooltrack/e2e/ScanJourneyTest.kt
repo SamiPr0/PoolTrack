@@ -30,12 +30,12 @@ class ScanJourneyTest : EndToEndTest() {
     launchApp()
 
     // Home before anything: no entries, no subscription.
-    tag(NavigationTestTags.TOP_BAR_TITLE).assertTextEquals("Home")
+    tag(HomeScreenTestTags.LAST_SWIM_HERO).assertIsDisplayed()
     tag(HomeScreenTestTags.NO_SUBSCRIPTION_TODO).assertIsDisplayed()
-    assertShows(HomeScreenTestTags.TOTAL_ENTRIES_STAT, "0")
+    tag(HomeScreenTestTags.SWIMS_PLACEHOLDER).assertExists()
 
     // The todo card leads to the Subscriptions tab, which starts empty.
-    click(HomeScreenTestTags.NO_SUBSCRIPTION_TODO)
+    clickText("Import PDF")
     tag(SubscriptionScreenTestTags.EMPTY_ADD_BUTTON).assertIsDisplayed()
 
     // Add the PDF: the picker answers, the details page asks for entries and the price.
@@ -54,15 +54,14 @@ class ScanJourneyTest : EndToEndTest() {
 
     // Home now knows the pass and that 10 entries are left.
     click(NavigationTestTags.HOME_TAB)
-    assertShows(HomeScreenTestTags.EXPIRATION_BANNER, "10 of 10 entries left")
-    assertShows(HomeScreenTestTags.TOTAL_SPENT_STAT, "60")
+    assertShows(HomeScreenTestTags.PASS_TICKET, "10 left")
 
     // Show the pass; a scan the scanner declines is simply not accepted: nothing is recorded.
     click(HomeScreenTestTags.OPEN_SUBSCRIPTION_FAB)
     waitForTag(SubscriptionQuickViewScreenTestTags.PDF_IMAGE)
     tag(SubscriptionQuickViewScreenTestTags.ACCEPT_BUTTON).assertIsDisplayed()
     click(NavigationTestTags.GO_BACK_BUTTON)
-    tag(HomeScreenTestTags.TOTAL_ENTRIES_STAT).assertIsDisplayed()
+    tag(HomeScreenTestTags.LAST_SWIM_HERO).assertIsDisplayed()
     assertTrue(store.ids("entries").isEmpty())
 
     // Show it again and accept: the pool stay screen takes over the whole app.
@@ -111,9 +110,7 @@ class ScanJourneyTest : EndToEndTest() {
 
     // Back in the app: Home counts the swim, which used one of the 10 entries.
     tag(NavigationTestTags.BOTTOM_NAVIGATION_MENU).assertIsDisplayed()
-    assertShows(HomeScreenTestTags.TOTAL_ENTRIES_STAT, "1")
-    assertShows(HomeScreenTestTags.EXPIRATION_BANNER, "9 of 10 entries left")
-    assertShows(HomeScreenTestTags.COST_PER_ENTRY_STAT, "50")
+    assertShows(HomeScreenTestTags.PASS_TICKET, "9 left")
     assertShows(HomeScreenTestTags.LAST_SWIM_HERO, "Today")
 
     // The pass is locked for a while after an entry: the FAB explains instead of opening it.

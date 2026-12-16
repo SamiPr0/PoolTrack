@@ -1,0 +1,152 @@
+package com.github.se.pooltrack.ui.home
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.theme.poolColors
+import com.github.se.pooltrack.ui.theme.spacing
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import kotlin.math.ceil
+
+/** How many segments the ticket's progress bar has. */
+const val PASS_SEGMENTS = 12
+private val CandyStripe = 15.dp
+private val CandyHeight = 4.dp
+private const val CANDY_ALPHA = 0.9f
+private const val USED_ALPHA = 0.35f
+
+private fun LocalDate.format(locale: Locale): String =
+    format(DateTimeFormatter.ofPattern("d MMM yyyy", locale))
+
+/** "UNLIMITED PASS", or "UNLIMITED PASS · EXPIRED". */
+fun passLabel(pass: PassSummary, locale: Locale): String =
+    pass.name.uppercase(locale) + if (pass.isExpired) " · EXPIRED" else ""
+
+/** The big line of the ticket: what is left, or when the pass expired. */
+fun passHeadline(pass: PassSummary, locale: Locale): String =
+    when (pass.kind) {
+      PassKind.Dated ->
+          when {
+            pass.isExpired -> "Expired ${pass.expiryDate?.format(locale)}"
+            (pass.monthsLeft ?: 0) >= 1 ->
+                "${pass.monthsLeft} ${if (pass.monthsLeft == 1) "month" else "months"} left"
+            pass.daysLeft == 0L -> "Last day"
+            else -> "${pass.daysLeft} ${if (pass.daysLeft == 1L) "day" else "days"} left"
+          }
+      PassKind.Limited -> if (pass.isExpired) "No entries left" else "${pass.entriesLeft} left"
+      PassKind.Open -> "No expiry"
+    }
+
+/** The small line of the ticket, or `null` when there is none (an expired date). */
+fun passFootnote(pass: PassSummary, locale: Locale): String? =
+    when {
+      pass.kind == PassKind.Dated && pass.isExpired -> null
+      pass.kind == PassKind.Dated -> "Valid until ${pass.expiryDate?.format(locale)}"
+      else -> "Added ${pass.addedDate.format(locale)}"
+    }
+
+/** How many of the [PASS_SEGMENTS] are still left for [fractionLeft], or `null` for no bar. */
+fun segmentsLeft(fractionLeft: Float?): Int? = fractionLeft?.let {
+  ceil(it * PASS_SEGMENTS).toInt().coerceIn(0, PASS_SEGMENTS)
+}
+
+/**
+ * The ticket of the active pass (`Pass ticket` of the Figma file): information only, the QR code is
+ * never shown on Home.
+ */
+@Composable
+fun PassTicket(
+    pass: PassSummary,
+    modifier: Modifier = Modifier,
+    locale: Locale = Locale.getDefault(),
+) {
+  val scheme = MaterialTheme.colorScheme
+  val left = segmentsLeft(pass.fractionLeft)
+  Surface(
+      modifier = modifier.fillMaxWidth(),
+      shape = MaterialTheme.shapes.large,
+      color = scheme.surfaceContainerHigh,
+      border = BorderStroke(1.dp, scheme.outlineVariant),
+  ) {
+    Box {
+      Column(
+          modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp),
+          verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
+      ) {
+        Text(
+            text = passLabel(pass, locale),
+            style = MaterialTheme.typography.labelMedium,
+            color = if (pass.isExpired) scheme.secondary else scheme.tertiary,
+        )
+        Text(
+            text = passHeadline(pass, locale),
+            style = MaterialTheme.typography.titleMedium,
+            color = scheme.onSurface,
+        )
+        if (left != null) PassSegments(left)
+        passFootnote(pass, locale)?.let {
+          Text(
+              text = it,
+              style = MaterialTheme.typography.bodySmall,
+              color = scheme.onSurfaceVariant,
+          )
+        }
+      }
+      CandyEdge()
+    }
+  }
+}
+
+@Composable
+private fun PassSegments(left: Int) {
+  val scheme = MaterialTheme.colorScheme
+  Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+    repeat(PASS_SEGMENTS) { index ->
+      val isLeft = index >= PASS_SEGMENTS - left
+      Box(
+          modifier =
+              Modifier.weight(1f)
+                  .height(8.dp)
+                  .then(if (isLeft) Modifier else Modifier.alpha(USED_ALPHA))
+                  .clip(RoundedCornerShape(2.dp))
+                  .background(if (isLeft) scheme.primary else scheme.outlineVariant)
+      )
+    }
+  }
+}
+
+/** The red and white stripe along the top edge of the ticket. */
+@Composable
+private fun CandyEdge() {
+  val pool = MaterialTheme.poolColors
+  Row(modifier = Modifier.fillMaxWidth().height(CandyHeight)) {
+    repeat(CANDY_STRIPES) { index ->
+      Box(
+          Modifier.width(CandyStripe)
+              .height(CandyHeight)
+              .alpha(CANDY_ALPHA)
+              .background(if (index % 2 == 0) pool.accentRed else pool.laneWhite)
+      )
+    }
+  }
+}
+
+private const val CANDY_STRIPES = 26
