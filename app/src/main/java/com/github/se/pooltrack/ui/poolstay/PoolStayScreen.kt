@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.github.se.pooltrack.ui.components.PoolButton
 import com.github.se.pooltrack.ui.components.PoolButtonStyle
+import com.github.se.pooltrack.ui.components.PoolGlowBackground
 import com.github.se.pooltrack.ui.theme.spacing
 import java.time.Duration
 import java.util.Locale
@@ -72,7 +73,7 @@ fun PoolStayContent(
     onCancelEntry: () -> Unit,
     onSaveDistance: () -> Unit,
 ) {
-  PoolStayBackground {
+  PoolGlowBackground {
     when (state) {
       is PoolStayState.CancelWindow -> CancelWindowContent(state.remaining, onCancelEntry)
       is PoolStayState.LogRequired ->
