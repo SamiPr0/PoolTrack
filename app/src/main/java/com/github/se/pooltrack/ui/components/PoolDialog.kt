@@ -47,8 +47,9 @@ fun PoolDialog(
       onDismissRequest = onDismissRequest,
       properties = DialogProperties(usePlatformDefaultWidth = false),
   ) {
-    val window = (LocalView.current.parent as? DialogWindowProvider)?.window
-    SideEffect { window?.setDimAmount(PoolDialogScrimAlpha) }
+    // A Dialog's content always sits in a DialogWindowProvider.
+    val window = (LocalView.current.parent as DialogWindowProvider).window
+    SideEffect { window.setDimAmount(PoolDialogScrimAlpha) }
     Surface(
         modifier = modifier.padding(MaterialTheme.spacing.lg).widthIn(max = PoolDialogWidth),
         shape = MaterialTheme.shapes.extraLarge,

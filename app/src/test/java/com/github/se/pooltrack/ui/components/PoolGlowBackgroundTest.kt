@@ -4,13 +4,17 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.DpOffset
@@ -86,7 +90,10 @@ class PoolGlowBackgroundTest {
   fun glowsModifier_drawsBehindAnyContent() {
     composeRule.setContent {
       PoolTrackTheme(darkTheme = false) {
-        Column(modifier = Modifier.poolGlows()) { Text("Scaffold content") }
+        Column {
+          Column(modifier = Modifier.poolGlows()) { Text("Scaffold content") }
+          Column(modifier = Modifier.poolGlows(emptyList())) { Text("Explicit glows") }
+        }
       }
     }
 
@@ -112,5 +119,29 @@ class PoolGlowBackgroundTest {
 
     composeRule.onNodeWithText("tick 1").assertIsDisplayed()
     composeRule.onNodeWithText("Same page").assertIsDisplayed()
+  }
+
+  @Test
+  fun background_followsTheGlowsAndModifierItIsGiven() {
+    lateinit var glows: MutableState<List<PoolGlow>>
+    lateinit var tag: MutableState<String>
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = false) {
+        glows = remember { mutableStateOf(emptyList()) }
+        tag = remember { mutableStateOf("first") }
+        PoolGlowBackground(modifier = Modifier.testTag(tag.value), glows = glows.value) {
+          Text("Moving glows")
+        }
+      }
+    }
+
+    composeRule.runOnIdle {
+      glows.value = listOf(PoolGlow(Color.Blue, DpOffset(0.dp, 0.dp), 10.dp))
+      tag.value = "second"
+    }
+    composeRule.waitForIdle()
+
+    composeRule.onNodeWithTag("second").assertIsDisplayed()
+    composeRule.onRoot().captureToImage()
   }
 }
