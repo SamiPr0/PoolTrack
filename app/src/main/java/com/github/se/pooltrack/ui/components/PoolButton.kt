@@ -46,6 +46,13 @@ val PoolButtonDialogHeight: Dp = 48.dp
 /** The blur of the gold halo under a button (`color/glow/fab`: 6 down, 9 blur in Figma). */
 val PoolButtonHaloElevation: Dp = 9.dp
 
+/** The soft gold glow under a pill button or the add button (`color/glow/fab` in Figma). */
+@Composable
+fun Modifier.poolButtonHalo(): Modifier {
+  val glow = MaterialTheme.poolColors.glowFab
+  return shadow(PoolButtonHaloElevation, PillShape, ambientColor = glow, spotColor = glow)
+}
+
 /**
  * The app's button, a pill. Mirrors the `Button` component set of the v2 Figma file: one [style]
  * per variant, and `enabled = false` for the Disabled variant. An optional [icon] comes before the
@@ -65,13 +72,7 @@ fun PoolButton(
 ) {
   val scheme = MaterialTheme.colorScheme
   val pool = MaterialTheme.poolColors
-  val glow = pool.glowFab
-  val haloed =
-      if (halo && enabled) {
-        modifier.shadow(PoolButtonHaloElevation, PillShape, ambientColor = glow, spotColor = glow)
-      } else {
-        modifier
-      }
+  val haloed = if (halo && enabled) modifier.poolButtonHalo() else modifier
   val sized = haloed.height(height)
   val label: @Composable RowScope.() -> Unit = {
     if (icon != null) {

@@ -75,13 +75,13 @@ private fun GlowPageSheet() {
 
 @Preview(name = "Glow page Light", showBackground = true, heightDp = 640)
 @Composable
-private fun GlowPageLightPreview() {
+internal fun GlowPageLightPreview() {
   PoolTrackTheme(darkTheme = false) { GlowPageSheet() }
 }
 
 @Preview(name = "Glow page Dark", showBackground = true, heightDp = 640)
 @Composable
-private fun GlowPageDarkPreview() {
+internal fun GlowPageDarkPreview() {
   PoolTrackTheme(darkTheme = true) { GlowPageSheet() }
 }
 
@@ -101,12 +101,12 @@ private fun DialogSheet() {
 
 @Preview(name = "Dialog Light", showBackground = true)
 @Composable
-private fun DialogLightPreview() {
+internal fun DialogLightPreview() {
   PoolTrackTheme(darkTheme = false) { DialogSheet() }
 }
 
 @Preview(name = "Dialog Dark", showBackground = true)
 @Composable
-private fun DialogDarkPreview() {
+internal fun DialogDarkPreview() {
   PoolTrackTheme(darkTheme = true) { DialogSheet() }
 }

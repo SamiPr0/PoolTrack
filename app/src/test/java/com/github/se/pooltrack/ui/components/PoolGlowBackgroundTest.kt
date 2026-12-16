@@ -9,8 +9,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.theme.DarkPoolColors
@@ -54,6 +56,7 @@ class PoolGlowBackgroundTest {
     }
 
     composeRule.onNodeWithText("On the page").assertIsDisplayed()
+    composeRule.onRoot().captureToImage()
   }
 
   @Test
@@ -76,6 +79,7 @@ class PoolGlowBackgroundTest {
 
     composeRule.onNodeWithText("One glow").assertIsDisplayed()
     composeRule.onNodeWithText("No glow").assertIsDisplayed()
+    composeRule.onRoot().captureToImage()
   }
 
   @Test
@@ -87,6 +91,7 @@ class PoolGlowBackgroundTest {
     }
 
     composeRule.onNodeWithText("Scaffold content").assertIsDisplayed()
+    composeRule.onRoot().captureToImage()
   }
 
   @Test
