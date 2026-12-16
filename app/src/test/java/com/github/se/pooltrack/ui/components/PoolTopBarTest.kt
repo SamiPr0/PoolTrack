@@ -3,7 +3,7 @@ package com.github.se.pooltrack.ui.components
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Text
 import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.mutableIntStateOf
@@ -64,31 +64,6 @@ class PoolTopBarTest {
   }
 
   @Test
-  fun action_showsItsIconAndCallsItsClick() {
-    var clicks = 0
-    composeRule.setContent {
-      PoolTrackTheme(darkTheme = false) {
-        PoolTopBar(
-            title = "Pass",
-            onLeadingClick = {},
-            actions = {
-              PoolTopBarAction(
-                  icon = Icons.Filled.Edit,
-                  description = "Edit pass",
-                  onClick = { clicks++ },
-                  modifier = Modifier,
-              )
-            },
-        )
-      }
-    }
-
-    composeRule.onNodeWithContentDescription("Edit pass").performClick()
-
-    assertEquals(1, clicks)
-  }
-
-  @Test
   fun leadingModifier_decoratesTheLeadingButton() {
     var backs = 0
     composeRule.setContent {
@@ -107,6 +82,49 @@ class PoolTopBarTest {
   }
 
   @Test
+  fun centered_showsTheTitleLeadingButtonAndActions() {
+    var backs = 0
+    var actions = 0
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = false) {
+        PoolTopBar(
+            title = "Your pass",
+            onLeadingClick = { backs++ },
+            leadingModifier = Modifier.testTag("leading"),
+            centered = true,
+            actions = { PoolTopBarAction(Icons.Filled.Check, "Done", onClick = { actions++ }) },
+        )
+      }
+    }
+
+    composeRule.onNodeWithText("Your pass").assertIsDisplayed()
+    composeRule.onNodeWithTag("leading").performClick()
+    composeRule.onNodeWithContentDescription("Done").performClick()
+
+    assertEquals(1, backs)
+    assertEquals(1, actions)
+  }
+
+  @Test
+  fun centered_worksWithoutActions_andWithTheCloseIcon() {
+    var closes = 0
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = true) {
+        PoolTopBar(
+            title = "Plain",
+            onLeadingClick = { closes++ },
+            leading = TopBarLeading.Close,
+            centered = true,
+        )
+      }
+    }
+
+    composeRule.onNodeWithContentDescription("Close").performClick()
+
+    assertEquals(1, closes)
+  }
+
+  @Test
   fun skipsRecomposition_whenNothingChanges_andAcceptsEveryOptionalParameter() {
     lateinit var ticks: MutableIntState
     composeRule.setContent {
@@ -119,6 +137,8 @@ class PoolTopBarTest {
               onLeadingClick = {},
               modifier = Modifier,
               leading = TopBarLeading.Back,
+              leadingModifier = Modifier,
+              centered = false,
               actions = {},
           )
         }

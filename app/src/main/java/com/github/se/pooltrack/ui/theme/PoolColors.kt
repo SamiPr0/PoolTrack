@@ -26,6 +26,9 @@ import androidx.compose.ui.graphics.Color
  * @property water The bottom bar's water, one color per [WaterDepth], darker the deeper (never
  *   red).
  * @property onWater The labels and icons on the [water].
+ * @property glowA The big soft glow at the top of a full-page screen (`color/glow-a`).
+ * @property glowB The second glow, lower on the page (`color/glow-b`).
+ * @property glowFab The soft halo under a main gold action (`color/glow/fab`).
  */
 @Immutable
 data class PoolColors(
@@ -43,6 +46,9 @@ data class PoolColors(
     val onHeatmapBusiest: Color,
     val water: List<Color>,
     val onWater: Color,
+    val glowA: Color,
+    val glowB: Color,
+    val glowFab: Color,
 ) {
   /** The fill for [level] (0 to 4), clamped to the scale. */
   fun heatmapLevel(level: Int): Color = heatmap[level.coerceIn(0, heatmap.lastIndex)]
@@ -88,6 +94,9 @@ val LightPoolColors =
                 Color(0xFF8FBBD2),
             ),
         onWater = Color(0xFF0B2540),
+        glowA = Color(0x597FBFE6),
+        glowB = Color(0x4DA9D3EC),
+        glowFab = Color(0x59F2C94D),
     )
 
 val DarkPoolColors =
@@ -119,6 +128,9 @@ val DarkPoolColors =
                 Color(0xFF121D27),
             ),
         onWater = Color(0xFFF7FBFD),
+        glowA = Color(0x388FD0EE),
+        glowB = Color(0x29D13347),
+        glowFab = Color(0x59F2C94D),
     )
 
 val LocalPoolColors = staticCompositionLocalOf { LightPoolColors }

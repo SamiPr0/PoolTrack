@@ -134,6 +134,7 @@ fun PassFormPage(
         title = if (isEditing) "Edit pass" else "Pass details",
         onLeadingClick = onClose,
         leading = TopBarLeading.Close,
+        centered = true,
         leadingModifier = Modifier.testTag(SubscriptionScreenTestTags.FORM_CLOSE_BUTTON),
     )
     Column(

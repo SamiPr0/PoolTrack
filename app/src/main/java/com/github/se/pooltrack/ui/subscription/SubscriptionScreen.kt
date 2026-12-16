@@ -328,7 +328,7 @@ private fun PassesList(
 
 /** What the list says when no pass is active: how to make one so. */
 @Composable
-private fun NoActivePass(modifier: Modifier = Modifier) {
+internal fun NoActivePass(modifier: Modifier = Modifier) {
   Column(
       modifier = modifier,
       verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
@@ -348,7 +348,7 @@ private fun NoActivePass(modifier: Modifier = Modifier) {
 
 /** The empty state: a dashed card that says there are no passes and offers to add the first. */
 @Composable
-private fun EmptyAddCard(onAdd: () -> Unit, modifier: Modifier = Modifier) {
+internal fun EmptyAddCard(onAdd: () -> Unit, modifier: Modifier = Modifier) {
   val color = MaterialTheme.colorScheme.outline
   val shape = MaterialTheme.shapes.large
   val spacing = MaterialTheme.spacing

@@ -69,6 +69,7 @@ fun PassDetailPage(
       PoolTopBar(
           title = "Pass",
           onLeadingClick = onBack,
+          centered = true,
           leadingModifier = Modifier.testTag(SubscriptionScreenTestTags.DETAIL_BACK_BUTTON),
       ) {
         PoolTopBarAction(

@@ -109,4 +109,14 @@ class PoolColorsTest {
     assertEquals(4.dp, Elevation.Raised)
     assertEquals(10.dp, Elevation.Overlay)
   }
+
+  @Test
+  fun glows_differPerMode_andTheFabGlowDoesNot() {
+    assertEquals(Color(0x597FBFE6), LightPoolColors.glowA)
+    assertEquals(Color(0x4DA9D3EC), LightPoolColors.glowB)
+    assertEquals(Color(0x388FD0EE), DarkPoolColors.glowA)
+    assertEquals(Color(0x29D13347), DarkPoolColors.glowB)
+    assertEquals(Color(0x59F2C94D), LightPoolColors.glowFab)
+    assertEquals(LightPoolColors.glowFab, DarkPoolColors.glowFab)
+  }
 }
