@@ -54,15 +54,15 @@ class PassFormattingTest {
   fun priceLabels_showThePrice_andThePricePerEntry() {
     val pass = base.copy(price = 20.0, maxEntries = 40)
 
-    assertEquals("Price: 20.00", priceLabel(pass))
-    assertEquals("0.50 / entry", pricePerEntryLabel(pass))
+    assertEquals("20.00", priceLabel(pass))
+    assertEquals("0.50", pricePerEntryLabel(pass))
   }
 
   @Test
-  fun footerLabel_isTheAddedDate_andThePriceWhenThereIsOne() {
-    assertTrue(footerLabel(base).startsWith("Added "))
-    assertFalse(footerLabel(base).contains("·"))
-    assertTrue(footerLabel(base.copy(price = 5.5)).endsWith(" · Price: 5.50"))
+  fun addedLabel_usesTheDayMonthYearFormatOfTheDesign() {
+    val pass = base.copy(addedAtEpochMilli = Instant.parse("2026-03-02T12:00:00Z").toEpochMilli())
+
+    assertEquals("Added 2 Mar 2026", addedLabel(pass))
   }
 
   @Test
@@ -80,6 +80,7 @@ class PassFormattingTest {
         passValidity(base.copy(expiresAtEpochMilli = now.toEpochMilli() + 1_000), 0, now, zone)!!
 
     assertEquals("8 months left", months.label)
+    assertEquals("Valid until 19 Jul 2027", months.subtitle)
     assertEquals("59 days left", days.label)
     assertEquals("1 day left", oneDay.label)
     assertEquals("Expires today", today.label)
@@ -110,6 +111,7 @@ class PassFormattingTest {
     val validity = passValidity(expiringIn(-3), 0, now, zone)!!
 
     assertEquals(EXPIRED_LABEL, validity.label)
+    assertTrue(validity.subtitle.startsWith("Valid until "))
     assertTrue(validity.isOver)
     assertEquals(0, validity.filled)
   }
@@ -121,6 +123,7 @@ class PassFormattingTest {
     val validity = passValidity(pass, usedCount = 6, now = now, zone = zone)!!
 
     assertEquals("4 left", validity.label)
+    assertEquals(ENTRY_PASS_LABEL, validity.subtitle)
     assertEquals(ENTRY_BAR_SEGMENTS, validity.segments)
     assertEquals(4, validity.filled)
     assertFalse(validity.isOver)
@@ -138,8 +141,7 @@ class PassFormattingTest {
   }
 
   @Test
-  fun deletionEntriesNote_pluralizes() {
-    assertEquals("Its 1 entry stays in your history.", deletionEntriesNote(1))
-    assertEquals("Its 4 entries stay in your history.", deletionEntriesNote(4))
+  fun deletionEntriesNote_saysTheSwimsStayInTheHistory() {
+    assertEquals("Its swims stay in your history.", DELETION_ENTRIES_NOTE)
   }
 }

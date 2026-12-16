@@ -4,16 +4,14 @@ import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -45,12 +43,15 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.github.se.pooltrack.SecureWindow
 import com.github.se.pooltrack.model.subscription.Subscription
 import com.github.se.pooltrack.ui.account.AccountButton
+import com.github.se.pooltrack.ui.components.PoolButton
 import com.github.se.pooltrack.ui.components.SectionHeader
 import com.github.se.pooltrack.ui.navigation.BottomNavigationMenu
 import com.github.se.pooltrack.ui.navigation.NavigationActions
 import com.github.se.pooltrack.ui.navigation.Screen
 import com.github.se.pooltrack.ui.navigation.Tab
 import com.github.se.pooltrack.ui.navigation.TopNavigationMenu
+import com.github.se.pooltrack.ui.theme.PillShape
+import com.github.se.pooltrack.ui.theme.poolColors
 import com.github.se.pooltrack.ui.theme.spacing
 import kotlinx.coroutines.launch
 
@@ -60,7 +61,7 @@ object SubscriptionScreenTestTags {
   const val SUBSCRIPTION_ITEM = "SubscriptionScreenItem"
   const val OTHER_PASSES_HEADER = "SubscriptionScreenOtherPassesHeader"
   const val THUMBNAIL = "SubscriptionScreenThumbnail"
-  const val ACTIVE_BADGE = "SubscriptionScreenActiveBadge"
+  const val PREVIEW = "SubscriptionScreenPreview"
   const val CANDY_EDGE = "SubscriptionScreenCandyEdge"
   const val VALIDITY_LABEL = "SubscriptionScreenValidityLabel"
   const val VALIDITY_BAR = "SubscriptionScreenValidityBar"
@@ -86,7 +87,6 @@ object SubscriptionScreenTestTags {
   const val EXPIRATION_PURCHASE_DATE_BUTTON = "SubscriptionScreenExpirationPurchaseDateButton"
   const val EXPIRES_LINE = "SubscriptionScreenExpiresLine"
   const val EXPIRATION_PRICE_FIELD = "SubscriptionScreenExpirationPriceField"
-  const val EXPIRATION_KEEP_BUTTON = "SubscriptionScreenExpirationKeepButton"
   const val EXPIRATION_CONFIRM_BUTTON = "SubscriptionScreenExpirationConfirmButton"
 }
 
@@ -269,8 +269,11 @@ private fun PassesList(
         if (subscriptions.isNotEmpty()) {
           ExtendedFloatingActionButton(
               onClick = onAdd,
-              icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-              text = { Text("Add pass") },
+              icon = { Icon(Icons.Filled.Add, contentDescription = null, Modifier.size(22.dp)) },
+              text = { Text("Add pass", style = MaterialTheme.typography.titleSmall) },
+              shape = PillShape,
+              containerColor = MaterialTheme.poolColors.highlight,
+              contentColor = MaterialTheme.poolColors.onHighlight,
               modifier = Modifier.testTag(SubscriptionScreenTestTags.ADD_BUTTON),
           )
         }
@@ -284,7 +287,9 @@ private fun PassesList(
       Column(
           modifier = Modifier.fillMaxSize().padding(paddingValues).padding(horizontal = spacing.lg)
       ) {
-        if (active != null) {
+        if (active == null) {
+          NoActivePass(modifier = Modifier.padding(top = spacing.sm))
+        } else {
           WalletCard(
               subscription = active,
               isActive = true,
@@ -301,7 +306,7 @@ private fun PassesList(
           if (others.isNotEmpty()) {
             item {
               SectionHeader(
-                  title = if (active != null) "Other passes" else "Passes",
+                  title = if (active != null) OTHER_PASSES_TITLE else PASSES_TITLE,
                   modifier = Modifier.testTag(SubscriptionScreenTestTags.OTHER_PASSES_HEADER),
               )
             }
@@ -321,44 +326,77 @@ private fun PassesList(
   }
 }
 
-/** The empty state: one dashed ghost card that adds the first pass. */
+/** What the list says when no pass is active: how to make one so. */
+@Composable
+private fun NoActivePass(modifier: Modifier = Modifier) {
+  Column(
+      modifier = modifier,
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
+  ) {
+    Text(
+        text = "No active pass",
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.onSurface,
+    )
+    Text(
+        text = "Open a pass and tap Set active to use it.",
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+  }
+}
+
+/** The empty state: a dashed card that says there are no passes and offers to add the first. */
 @Composable
 private fun EmptyAddCard(onAdd: () -> Unit, modifier: Modifier = Modifier) {
   val color = MaterialTheme.colorScheme.outline
   val shape = MaterialTheme.shapes.large
-  Box(
+  val spacing = MaterialTheme.spacing
+  Column(
       modifier =
           modifier
               .fillMaxWidth()
-              .height(96.dp)
               .clip(shape)
-              .clickable(onClick = onAdd)
               .drawBehind {
                 drawRoundRect(
                     color = color,
                     cornerRadius = CornerRadius(16.dp.toPx()),
                     style =
                         Stroke(
-                            width = 1.5.dp.toPx(),
-                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(16f, 12f)),
+                            width = 1.dp.toPx(),
+                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f)),
                         ),
                 )
               }
-              .testTag(SubscriptionScreenTestTags.EMPTY_ADD_BUTTON),
-      contentAlignment = Alignment.Center,
+              .padding(spacing.xl),
+      horizontalAlignment = Alignment.CenterHorizontally,
+      verticalArrangement = Arrangement.spacedBy(spacing.md),
   ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-      Icon(
-          Icons.Filled.Add,
-          contentDescription = null,
-          tint = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-      Text(
-          text = "Add pass",
-          style = MaterialTheme.typography.titleMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          modifier = Modifier.padding(start = MaterialTheme.spacing.sm),
-      )
-    }
+    Icon(
+        Icons.Filled.Add,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.size(32.dp),
+    )
+    Text(
+        text = "No passes yet",
+        style = MaterialTheme.typography.titleLarge,
+        color = MaterialTheme.colorScheme.onSurface,
+    )
+    Text(
+        text = "Passes you add will show up here.",
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    PoolButton(
+        text = "Add pass",
+        onClick = onAdd,
+        modifier =
+            Modifier.width(EMPTY_BUTTON_WIDTH).testTag(SubscriptionScreenTestTags.EMPTY_ADD_BUTTON),
+    )
   }
 }
+
+private val EMPTY_BUTTON_WIDTH = 220.dp
+private const val OTHER_PASSES_TITLE = "Other passes"
+private const val PASSES_TITLE = "Passes"

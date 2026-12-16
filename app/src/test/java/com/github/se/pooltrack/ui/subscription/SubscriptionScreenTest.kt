@@ -222,9 +222,6 @@ class SubscriptionScreenTest {
 
     composeRule.onAllNodesWithTag(SubscriptionScreenTestTags.SUBSCRIPTION_ITEM).assertCountEquals(2)
     composeRule
-        .onAllNodesWithTag(SubscriptionScreenTestTags.ACTIVE_BADGE, useUnmergedTree = true)
-        .assertCountEquals(1)
-    composeRule
         .onAllNodesWithTag(SubscriptionScreenTestTags.CANDY_EDGE, useUnmergedTree = true)
         .assertCountEquals(1)
     tag(SubscriptionScreenTestTags.OTHER_PASSES_HEADER).assertIsDisplayed()
@@ -239,8 +236,9 @@ class SubscriptionScreenTest {
 
     composeRule.onAllNodesWithTag(SubscriptionScreenTestTags.SUBSCRIPTION_ITEM).assertCountEquals(2)
     composeRule
-        .onAllNodesWithTag(SubscriptionScreenTestTags.ACTIVE_BADGE, useUnmergedTree = true)
+        .onAllNodesWithTag(SubscriptionScreenTestTags.CANDY_EDGE, useUnmergedTree = true)
         .assertCountEquals(0)
+    composeRule.onNodeWithText("No active pass").assertIsDisplayed()
     composeRule
         .onNode(
             hasText("Passes") and

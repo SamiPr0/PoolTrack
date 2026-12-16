@@ -16,6 +16,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.theme.poolColors
 
 /**
  * The `Pass thumbnail` of the v2 Figma file: the first page of the pass at [uri] (a PDF page or an
@@ -35,7 +36,7 @@ fun PassThumbnail(
           modifier
               .size(width = width, height = height)
               .clip(shape)
-              .background(MaterialTheme.colorScheme.surfaceVariant)
+              .background(MaterialTheme.poolColors.qrPaper)
               .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), shape)
               .testTag(SubscriptionScreenTestTags.THUMBNAIL),
   ) {
