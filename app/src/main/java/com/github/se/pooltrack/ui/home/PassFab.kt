@@ -8,7 +8,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.components.PoolButtonHaloElevation
 import com.github.se.pooltrack.ui.theme.PillShape
 import com.github.se.pooltrack.ui.theme.poolColors
 
@@ -32,7 +34,15 @@ fun PassFab(
         Icon(QrCodeIcon, contentDescription = "Show pass", modifier = Modifier.size(22.dp))
       },
       text = { Text("Show pass", style = MaterialTheme.typography.titleSmall) },
-      modifier = modifier,
+      modifier =
+          if (locked) modifier
+          else
+              modifier.shadow(
+                  PoolButtonHaloElevation,
+                  PillShape,
+                  ambientColor = pool.glowFab,
+                  spotColor = pool.glowFab,
+              ),
       shape = PillShape,
       containerColor = if (locked) pool.disabledContainer else pool.highlight,
       contentColor = if (locked) pool.onDisabled else pool.onHighlight,

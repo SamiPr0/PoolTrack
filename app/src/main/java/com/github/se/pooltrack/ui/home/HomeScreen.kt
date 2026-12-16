@@ -30,6 +30,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.github.se.pooltrack.ui.account.AccountButton
 import com.github.se.pooltrack.ui.components.PoolSnackbar
 import com.github.se.pooltrack.ui.components.SectionHeader
+import com.github.se.pooltrack.ui.components.poolGlows
 import com.github.se.pooltrack.ui.navigation.BottomNavigationMenu
 import com.github.se.pooltrack.ui.navigation.NavigationActions
 import com.github.se.pooltrack.ui.navigation.Screen
@@ -141,8 +142,7 @@ fun HomeScreen(
         )
       },
   ) { paddingValues ->
-    Box(modifier = Modifier.fillMaxSize()) {
-      HomeBackdrop()
+    Box(modifier = Modifier.fillMaxSize().poolGlows()) {
       Column(
           modifier =
               Modifier.fillMaxSize()

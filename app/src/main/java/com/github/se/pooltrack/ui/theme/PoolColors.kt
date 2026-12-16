@@ -25,13 +25,14 @@ import androidx.compose.ui.graphics.Color
  * @property onWater The labels and icons on the [water].
  * @property heroTop The top of the Home hero's gradient.
  * @property heroBottom The bottom of the Home hero's gradient.
- * @property glowA `glow-a`: the glow behind the top of Home.
- * @property glowB `glow-b`: the cranberry glow behind the middle of Home.
  * @property heroDriftBack The back wave of the Home hero.
  * @property heroDriftFront The front wave of the Home hero.
  * @property lane The pool water of a lane progress bar.
  * @property laneBright The outline of a lane progress bar.
  * @property laneWhite The white stripe of a lane rope.
+ * @property glowA The big soft glow at the top of a full-page screen (`color/glow-a`).
+ * @property glowB The second glow, lower on the page (`color/glow-b`).
+ * @property glowFab The soft halo under a main gold action (`color/glow/fab`).
  */
 @Immutable
 data class PoolColors(
@@ -48,13 +49,14 @@ data class PoolColors(
     val onWater: Color,
     val heroTop: Color,
     val heroBottom: Color,
-    val glowA: Color,
-    val glowB: Color,
     val heroDriftBack: Color,
     val heroDriftFront: Color,
     val lane: Color,
     val laneBright: Color,
     val laneWhite: Color,
+    val glowA: Color,
+    val glowB: Color,
+    val glowFab: Color,
 ) {
   /** The fill for [level] (0 to 4), clamped to the scale. */
   fun heatmapLevel(level: Int): Color = heatmap[level.coerceIn(0, heatmap.lastIndex)]
@@ -99,13 +101,14 @@ val LightPoolColors =
         onWater = Color(0xFF0B2540),
         heroTop = Color(0xFFC3E7FF),
         heroBottom = Color(0xFFEAF4F9),
-        glowA = Color(0x38F2C94C),
-        glowB = Color(0x1FB3263A),
         heroDriftBack = Color(0xFF8FBBD2),
         heroDriftFront = Color(0xFFA9CFE2),
         lane = Color(0xFF8FBBD2),
         laneBright = Color(0xFF4FB3E0),
         laneWhite = Color(0xFFFFFFFF),
+        glowA = Color(0x597FBFE6),
+        glowB = Color(0x4DA9D3EC),
+        glowFab = Color(0x59F2C94D),
     )
 
 val DarkPoolColors =
@@ -136,13 +139,14 @@ val DarkPoolColors =
         onWater = Color(0xFFF7FBFD),
         heroTop = Color(0xFF1F4666),
         heroBottom = Color(0xFF08121F),
-        glowA = Color(0x388FD0EE),
-        glowB = Color(0x29D13347),
         heroDriftBack = Color(0xFF7790A0),
         heroDriftFront = Color(0xFF41627A),
         lane = Color(0xFF476B82),
         laneBright = Color(0xFF9DB8C8),
         laneWhite = Color(0xFFF7FBFD),
+        glowA = Color(0x388FD0EE),
+        glowB = Color(0x29D13347),
+        glowFab = Color(0x59F2C94D),
     )
 
 val LocalPoolColors = staticCompositionLocalOf { LightPoolColors }
