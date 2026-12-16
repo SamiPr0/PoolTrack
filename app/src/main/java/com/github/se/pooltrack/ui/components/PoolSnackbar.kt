@@ -1,18 +1,22 @@
 package com.github.se.pooltrack.ui.components
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.theme.Elevation
 import com.github.se.pooltrack.ui.theme.spacing
+
+/** The vertical padding of a snackbar that has no action (`space/14` in the v2 Figma file). */
+private val MessageOnlyVerticalPadding = 14.dp
 
 /**
  * A short message at the bottom of a screen, with an optional action (e.g. "Undo"). Mirrors the
@@ -25,35 +29,36 @@ fun PoolSnackbar(
     actionLabel: String? = null,
     onAction: () -> Unit = {},
 ) {
+  val spacing = MaterialTheme.spacing
   Surface(
-      modifier = modifier.fillMaxWidth(),
-      shadowElevation = 6.dp,
+      modifier =
+          modifier
+              .fillMaxWidth()
+              .then(if (actionLabel == null) Modifier else Modifier.heightIn(min = 48.dp)),
       shape = MaterialTheme.shapes.small,
       color = MaterialTheme.colorScheme.inverseSurface,
       contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+      shadowElevation = Elevation.Overlay,
   ) {
     Row(
-        modifier =
-            Modifier.padding(horizontal = MaterialTheme.spacing.md, vertical = SNACKBAR_PADDING),
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
+        modifier = Modifier.padding(start = if (actionLabel == null) spacing.md else spacing.lg),
         verticalAlignment = Alignment.CenterVertically,
     ) {
       Text(
           text = message,
           style = MaterialTheme.typography.bodySmall,
-          modifier = Modifier.weight(1f),
+          modifier =
+              Modifier.weight(1f)
+                  .padding(
+                      vertical =
+                          if (actionLabel == null) MessageOnlyVerticalPadding else spacing.md,
+                  ),
       )
       if (actionLabel != null) {
-        Text(
-            text = actionLabel,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.inversePrimary,
-            modifier = Modifier.clickable(onClick = onAction),
-        )
+        TextButton(onClick = onAction) {
+          Text(actionLabel, color = MaterialTheme.colorScheme.inversePrimary)
+        }
       }
     }
   }
 }
-
-/** Figma pads the snackbar 14 above and below, between the spacing steps md and lg. */
-private val SNACKBAR_PADDING = 14.dp

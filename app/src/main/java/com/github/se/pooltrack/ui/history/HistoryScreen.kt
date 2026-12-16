@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -31,6 +32,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
@@ -38,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.github.se.pooltrack.model.entry.timestamp
 import com.github.se.pooltrack.ui.account.AccountButton
+import com.github.se.pooltrack.ui.components.PoolGlowBackground
 import com.github.se.pooltrack.ui.history.heatmap.HistoryOverview
 import com.github.se.pooltrack.ui.history.heatmap.entryCountsByDay
 import com.github.se.pooltrack.ui.history.heatmap.entryMetersByDay
@@ -137,141 +140,145 @@ fun HistoryScreen(
     )
   }
 
-  Scaffold(
-      snackbarHost = {
-        HistorySnackbarHost(
-            snackbarHostState,
-            modifier = Modifier.padding(bottom = SNACKBAR_FAB_CLEARANCE),
-        )
-      },
-      floatingActionButton = {
-        AddEntryFab(
-            onClick = { showAddSheet = true },
-            expanded = listState.firstVisibleItemIndex == 0,
-            modifier = Modifier.testTag(HistoryScreenTestTags.ADD_PAST_ENTRY_BUTTON),
-        )
-      },
-      bottomBar = {
-        BottomNavigationMenu(
-            selectedTab = Tab.History,
-            onTabSelected = { tab -> navigationActions?.navigateTo(tab.destination) },
-        )
-      },
-  ) { paddingValues ->
-    if (entries.isEmpty()) {
-      Column(
-          modifier =
-              Modifier.fillMaxSize()
-                  .padding(paddingValues)
-                  .statusBarsPadding()
-                  .padding(horizontal = spacing.lg),
-      ) {
-        HistoryHeader(onError = onAccountError)
-        EmptyHistory(modifier = Modifier.weight(1f))
-      }
-    } else {
-      val today = LocalDate.now(ZONE)
-      val firstDayOfWeek = HISTORY_FIRST_DAY_OF_WEEK
-      val countsByDay = remember(entries) { entryCountsByDay(entries, ZONE) }
-      val metersByDay = remember(entries) { entryMetersByDay(entries, ZONE) }
-      val rows =
-          remember(entries, firstDayOfWeek) { buildHistoryRows(entries, firstDayOfWeek, ZONE) }
-      val headerClearance = with(LocalDensity.current) { STICKY_HEADER_CLEARANCE.roundToPx() }
-      // The header and the overview, then the link banner when it shows, come before the rows.
-      val leadingItems = 2 + (if (linkSuggestions.isEmpty()) 0 else 1)
-
-      // A picked day stays highlighted for a moment, so the eye can find its row.
-      LaunchedEffect(highlightedDate) {
-        if (highlightedDate != null) {
-          delay(HIGHLIGHT_MILLIS)
-          highlightedDate = null
+  PoolGlowBackground {
+    Scaffold(
+        containerColor = Color.Transparent,
+        snackbarHost = {
+          HistorySnackbarHost(
+              snackbarHostState,
+              modifier = Modifier.padding(bottom = SNACKBAR_FAB_CLEARANCE),
+          )
+        },
+        floatingActionButton = {
+          AddEntryFab(
+              onClick = { showAddSheet = true },
+              expanded = listState.firstVisibleItemIndex == 0,
+              modifier = Modifier.testTag(HistoryScreenTestTags.ADD_PAST_ENTRY_BUTTON),
+          )
+        },
+        bottomBar = {
+          BottomNavigationMenu(
+              selectedTab = Tab.History,
+              onTabSelected = { tab -> navigationActions?.navigateTo(tab.destination) },
+          )
+        },
+    ) { paddingValues ->
+      if (entries.isEmpty()) {
+        Column(
+            modifier =
+                Modifier.fillMaxSize()
+                    .padding(paddingValues)
+                    .statusBarsPadding()
+                    .padding(horizontal = spacing.lg),
+        ) {
+          HistoryHeader { AccountButton(onError = onAccountError) }
+          EmptyHistory(modifier = Modifier.weight(1f))
         }
-      }
+      } else {
+        val today = LocalDate.now(ZONE)
+        val firstDayOfWeek = HISTORY_FIRST_DAY_OF_WEEK
+        val countsByDay = remember(entries) { entryCountsByDay(entries, ZONE) }
+        val metersByDay = remember(entries) { entryMetersByDay(entries, ZONE) }
+        val rows =
+            remember(entries, firstDayOfWeek) { buildHistoryRows(entries, firstDayOfWeek, ZONE) }
+        val headerClearance = with(LocalDensity.current) { STICKY_HEADER_CLEARANCE.roundToPx() }
+        // The header and the overview, then the link banner when it shows, come before the rows.
+        val leadingItems = 2 + (if (linkSuggestions.isEmpty()) 0 else 1)
 
-      val onDayPicked: (LocalDate) -> Unit = { day ->
-        highlightedDate = day
-        val index = rows.indexOfDay(day)
-        scope.launch {
-          if (index != null) {
-            listState.animateScrollToItem(leadingItems + index, scrollOffset = -headerClearance)
-          } else {
-            snackbarHostState.currentSnackbarData?.dismiss()
-            snackbarHostState.showSnackbar("No visit on ${dayLabel(day, today)}")
+        // A picked day stays highlighted for a moment, so the eye can find its row.
+        LaunchedEffect(highlightedDate) {
+          if (highlightedDate != null) {
+            delay(HIGHLIGHT_MILLIS)
+            highlightedDate = null
           }
         }
-      }
 
-      LazyColumn(
-          state = listState,
-          verticalArrangement = Arrangement.spacedBy(spacing.lg),
-          modifier =
-              Modifier.fillMaxSize()
-                  .padding(paddingValues)
-                  .testTag(HistoryScreenTestTags.ENTRY_LIST),
-          contentPadding =
-              PaddingValues(
-                  start = spacing.lg,
-                  end = spacing.lg,
-                  top = spacing.lg,
-                  bottom = LIST_BOTTOM_PADDING,
-              ),
-      ) {
-        item(key = "header") { HistoryHeader(onError = onAccountError) }
-        item(key = "overview") {
-          HistoryOverview(
-              countsByDay = countsByDay,
-              metersByDay = metersByDay,
-              today = today,
-              firstDayOfWeek = firstDayOfWeek,
-              selectedDate = highlightedDate,
-              onDayClick = onDayPicked,
-          )
+        val onDayPicked: (LocalDate) -> Unit = { day ->
+          highlightedDate = day
+          val index = rows.indexOfDay(day)
+          scope.launch {
+            if (index != null) {
+              listState.animateScrollToItem(leadingItems + index, scrollOffset = -headerClearance)
+            } else {
+              snackbarHostState.currentSnackbarData?.dismiss()
+              snackbarHostState.showSnackbar("No visit on ${dayLabel(day, today)}")
+            }
+          }
         }
-        if (linkSuggestions.isNotEmpty()) {
-          item(key = "link-banner") {
-            LinkBanner(
-                onLink = {
-                  val links = linkSuggestions
-                  viewModel.onLinkEntries(links)
-                  scope.launch {
-                    snackbarHostState.currentSnackbarData?.dismiss()
-                    val outcome =
-                        snackbarHostState.showSnackbar(
-                            message = "Entries linked",
-                            actionLabel = HistoryScreenTestTags.UNDO_ADD_ACTION,
-                            duration = SnackbarDuration.Long,
-                        )
-                    if (outcome == SnackbarResult.ActionPerformed) viewModel.onUnlinkEntries(links)
-                  }
-                },
+
+        LazyColumn(
+            state = listState,
+            verticalArrangement = Arrangement.spacedBy(spacing.lg),
+            modifier =
+                Modifier.fillMaxSize()
+                    .padding(paddingValues)
+                    .testTag(HistoryScreenTestTags.ENTRY_LIST),
+            contentPadding =
+                PaddingValues(
+                    start = spacing.lg,
+                    end = spacing.lg,
+                    top = spacing.lg,
+                    bottom = LIST_BOTTOM_PADDING,
+                ),
+        ) {
+          item(key = "header") { HistoryHeader { AccountButton(onError = onAccountError) } }
+          item(key = "overview") {
+            HistoryOverview(
+                countsByDay = countsByDay,
+                metersByDay = metersByDay,
+                today = today,
+                firstDayOfWeek = firstDayOfWeek,
+                selectedDate = highlightedDate,
+                onDayClick = onDayPicked,
             )
           }
-        }
-        rows.forEach { row ->
-          when (row) {
-            is HistoryRow.Week ->
-                stickyHeader(key = row.key) {
-                  WeekHeader(
-                      label = weekLabel(row.start, today, firstDayOfWeek),
-                      meters = row.meters,
-                  )
-                }
-            is HistoryRow.Item ->
-                item(key = row.key) {
-                  HistoryEntryRow(
-                      day = row.day,
-                      isToday = row.day == today,
-                      texts =
-                          entryRowTexts(
-                              row.entry,
-                              entryTimeFormatter().format(row.entry.timestamp),
-                          ),
-                      highlighted = row.day == highlightedDate,
-                      onClick = {
-                        navigationActions?.navigateToEntryDetails(row.entry.timestampEpochMilli)
-                      },
-                  )
-                }
+          if (linkSuggestions.isNotEmpty()) {
+            item(key = "link-banner") {
+              LinkBanner(
+                  onLink = {
+                    val links = linkSuggestions
+                    viewModel.onLinkEntries(links)
+                    scope.launch {
+                      snackbarHostState.currentSnackbarData?.dismiss()
+                      val outcome =
+                          snackbarHostState.showSnackbar(
+                              message = "Entries linked",
+                              actionLabel = HistoryScreenTestTags.UNDO_ADD_ACTION,
+                              duration = SnackbarDuration.Long,
+                          )
+                      if (outcome == SnackbarResult.ActionPerformed)
+                          viewModel.onUnlinkEntries(links)
+                    }
+                  },
+              )
+            }
+          }
+          rows.forEach { row ->
+            when (row) {
+              is HistoryRow.Week ->
+                  stickyHeader(key = row.key) {
+                    WeekHeader(
+                        label = weekLabel(row.start, today, firstDayOfWeek),
+                        meters = row.meters,
+                    )
+                  }
+              is HistoryRow.Item ->
+                  item(key = row.key) {
+                    HistoryEntryRow(
+                        day = row.day,
+                        isToday = row.day == today,
+                        texts =
+                            entryRowTexts(
+                                row.entry,
+                                entryTimeFormatter().format(row.entry.timestamp),
+                            ),
+                        highlighted = row.day == highlightedDate,
+                        onClick = {
+                          navigationActions?.navigateToEntryDetails(row.entry.timestampEpochMilli)
+                        },
+                    )
+                  }
+            }
           }
         }
       }
@@ -298,7 +305,7 @@ private val STICKY_HEADER_CLEARANCE = 56.dp
 
 /** The page header of the Figma `History` frames: the title and the account avatar. */
 @Composable
-private fun HistoryHeader(onError: (String) -> Unit) {
+internal fun HistoryHeader(trailing: @Composable RowScope.() -> Unit) {
   Row(
       modifier = Modifier.fillMaxWidth(),
       verticalAlignment = Alignment.CenterVertically,
@@ -308,13 +315,13 @@ private fun HistoryHeader(onError: (String) -> Unit) {
         style = MaterialTheme.typography.headlineMedium,
         modifier = Modifier.weight(1f).testTag(NavigationTestTags.TOP_BAR_TITLE),
     )
-    AccountButton(onError = onError)
+    trailing()
   }
 }
 
 /** The `Empty` view: a calendar mark, two lines of text and an arrow pointing at the add button. */
 @Composable
-private fun EmptyHistory(modifier: Modifier) {
+internal fun EmptyHistory(modifier: Modifier) {
   val spacing = MaterialTheme.spacing
   Box(modifier = modifier.fillMaxSize()) {
     Column(

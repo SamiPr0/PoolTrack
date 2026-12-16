@@ -1,5 +1,8 @@
 package com.github.se.pooltrack.ui.home
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -70,6 +73,7 @@ import com.github.se.pooltrack.ui.navigation.NavigationActions
 import com.github.se.pooltrack.ui.navigation.Screen
 import com.github.se.pooltrack.ui.navigation.Tab
 import com.github.se.pooltrack.ui.navigation.TopNavigationMenu
+import com.github.se.pooltrack.ui.subscription.PASS_MIME_TYPES
 import com.github.se.pooltrack.ui.subscription.formatCooldown
 import com.github.se.pooltrack.ui.subscription.rememberRemainingCooldown
 import java.time.LocalDate
@@ -114,6 +118,12 @@ fun HomeScreen(
 
   val snackbarHostState = remember { SnackbarHostState() }
   val coroutineScope = rememberCoroutineScope()
+  val pickPdfLauncher =
+      rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        viewModel.onPdfPicked(uri?.toString()) {
+          navigationActions?.navigateTo(Screen.SubscriptionQuickView)
+        }
+      }
 
   Scaffold(
       topBar = {
@@ -147,6 +157,8 @@ fun HomeScreen(
                       "Already entered the pool — reopen in ${formatCooldown(cooldown)}"
                   )
                 }
+              } else if (viewModel.needsPdf) {
+                pickPdfLauncher.launch(PASS_MIME_TYPES)
               } else {
                 navigationActions?.navigateTo(Screen.SubscriptionQuickView)
               }

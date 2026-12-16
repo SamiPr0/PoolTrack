@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.components.poolButtonHalo
 import com.github.se.pooltrack.ui.theme.PillShape
 import com.github.se.pooltrack.ui.theme.poolColors
 
@@ -29,11 +30,10 @@ internal fun AddEntryFab(onClick: () -> Unit, expanded: Boolean, modifier: Modif
   val pool = MaterialTheme.poolColors
   Surface(
       onClick = onClick,
-      modifier = modifier.defaultMinSize(minWidth = FAB_SIZE).height(FAB_SIZE),
+      modifier = modifier.poolButtonHalo().defaultMinSize(minWidth = FAB_SIZE).height(FAB_SIZE),
       shape = PillShape,
       color = pool.highlight,
       contentColor = pool.onHighlight,
-      shadowElevation = 6.dp,
   ) {
     Row(
         modifier = Modifier.padding(horizontal = if (expanded) EXPANDED_PADDING else 0.dp),
