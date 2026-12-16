@@ -25,6 +25,9 @@ import com.github.se.pooltrack.ui.components.PoolButton
 import com.github.se.pooltrack.ui.theme.poolColors
 import com.github.se.pooltrack.ui.theme.spacing
 
+private val BannerIconSize = 40.dp
+private val BannerGlyphSize = 20.dp
+
 /** The two lines of the banner. */
 data class PassBannerText(val title: String, val subtitle: String)
 
@@ -61,7 +64,7 @@ fun PassBanner(text: PassBannerText, onAddPass: () -> Unit, modifier: Modifier =
       modifier = modifier.fillMaxWidth(),
       shape = MaterialTheme.shapes.large,
       color = scheme.surfaceContainerHigh,
-      border = BorderStroke(1.dp, scheme.outlineVariant),
+      border = BorderStroke(HairlineWidth, scheme.outlineVariant),
   ) {
     Row(
         modifier = Modifier.padding(MaterialTheme.spacing.lg),
@@ -70,14 +73,16 @@ fun PassBanner(text: PassBannerText, onAddPass: () -> Unit, modifier: Modifier =
     ) {
       Box(
           modifier =
-              Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.poolColors.accentRed),
+              Modifier.size(BannerIconSize)
+                  .clip(CircleShape)
+                  .background(MaterialTheme.poolColors.accentRed),
           contentAlignment = Alignment.Center,
       ) {
         Icon(
             Icons.Filled.Warning,
             contentDescription = null,
             tint = MaterialTheme.poolColors.onAccentRed,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(BannerGlyphSize),
         )
       }
       Column(modifier = Modifier.weight(1f)) {
@@ -92,7 +97,7 @@ fun PassBanner(text: PassBannerText, onAddPass: () -> Unit, modifier: Modifier =
             color = scheme.onSurfaceVariant,
         )
       }
-      PoolButton(text = "Add pass", onClick = onAddPass, height = 40.dp)
+      PoolButton(text = "Add pass", onClick = onAddPass, height = BannerButtonHeight)
     }
   }
 }

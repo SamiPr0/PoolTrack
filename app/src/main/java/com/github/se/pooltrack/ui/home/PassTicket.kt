@@ -28,6 +28,9 @@ import kotlin.math.ceil
 
 /** How many segments the ticket's progress bar has. */
 const val PASS_SEGMENTS = 12
+private val SegmentGap = 3.dp
+private val SegmentHeight = 8.dp
+private val SegmentCorner = 2.dp
 private val CandyStripe = 15.dp
 private val CandyHeight = 4.dp
 private const val CANDY_ALPHA = 0.9f
@@ -87,11 +90,12 @@ fun PassTicket(
       modifier = modifier.fillMaxWidth(),
       shape = MaterialTheme.shapes.large,
       color = scheme.surfaceContainerHigh,
-      border = BorderStroke(1.dp, scheme.outlineVariant),
+      border = BorderStroke(HairlineWidth, scheme.outlineVariant),
   ) {
     Box {
       Column(
-          modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp),
+          modifier =
+              Modifier.padding(horizontal = CardPaddingHorizontal, vertical = CardPaddingVertical),
           verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
       ) {
         Text(
@@ -121,15 +125,18 @@ fun PassTicket(
 @Composable
 private fun PassSegments(left: Int) {
   val scheme = MaterialTheme.colorScheme
-  Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+  Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.spacedBy(SegmentGap),
+  ) {
     repeat(PASS_SEGMENTS) { index ->
       val isLeft = index >= PASS_SEGMENTS - left
       Box(
           modifier =
               Modifier.weight(1f)
-                  .height(8.dp)
+                  .height(SegmentHeight)
                   .then(if (isLeft) Modifier else Modifier.alpha(USED_ALPHA))
-                  .clip(RoundedCornerShape(2.dp))
+                  .clip(RoundedCornerShape(SegmentCorner))
                   .background(if (isLeft) scheme.primary else scheme.outlineVariant)
       )
     }

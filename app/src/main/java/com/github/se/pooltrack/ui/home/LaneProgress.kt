@@ -27,6 +27,11 @@ private val TileWidth = 72.dp
 private const val ROPE_ALPHA = 0.85f
 private const val TILE_LINE_ALPHA = 0.12f
 private const val BACKGROUND_ALPHA = 0.65f
+private val LabelGap = 8.dp
+private val LineWidth = 1.dp
+private val SwimmerBodyWidth = 26.dp
+private val SwimmerBodyHeight = 8.dp
+private val SwimmerCapRadius = 5.dp
 private const val PROGRESS_ALPHA = 0.95f
 private const val BORDER_ALPHA = 0.45f
 
@@ -50,7 +55,7 @@ fun LaneProgress(
   val pool = MaterialTheme.poolColors
   val scheme = MaterialTheme.colorScheme
   val clamped = fraction.coerceIn(0f, 1f)
-  Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+  Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LabelGap)) {
     Canvas(modifier = Modifier.fillMaxWidth().height(LaneHeight)) {
       val radius = CornerRadius(size.height / 2)
       drawRoundRect(scheme.background.copy(alpha = BACKGROUND_ALPHA), cornerRadius = radius)
@@ -67,7 +72,7 @@ fun LaneProgress(
         drawRect(
             scheme.onSurface.copy(alpha = TILE_LINE_ALPHA),
             topLeft = Offset(x, 0f),
-            size = Size(1.dp.toPx(), size.height),
+            size = Size(LineWidth.toPx(), size.height),
         )
         x += TileWidth.toPx()
       }
@@ -76,7 +81,7 @@ fun LaneProgress(
       drawRoundRect(
           pool.laneBright.copy(alpha = BORDER_ALPHA),
           cornerRadius = radius,
-          style = Stroke(1.dp.toPx()),
+          style = Stroke(LineWidth.toPx()),
       )
     }
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -112,8 +117,8 @@ private fun DrawScope.drawRopes(red: Color, white: Color) {
 
 /** A small swimmer (a cap and a body) whose head is at [headX]. */
 private fun DrawScope.drawSwimmer(headX: Float, cap: Color, body: Color) {
-  val bodyWidth = 26.dp.toPx()
-  val bodyHeight = 8.dp.toPx()
+  val bodyWidth = SwimmerBodyWidth.toPx()
+  val bodyHeight = SwimmerBodyHeight.toPx()
   val centerY = size.height / 2
   val left = (headX - bodyWidth).coerceAtLeast(0f)
   drawRoundRect(
@@ -122,5 +127,5 @@ private fun DrawScope.drawSwimmer(headX: Float, cap: Color, body: Color) {
       size = Size(bodyWidth, bodyHeight),
       cornerRadius = CornerRadius(bodyHeight / 2),
   )
-  drawCircle(cap, radius = 5.dp.toPx(), center = Offset(left + bodyWidth, centerY))
+  drawCircle(cap, radius = SwimmerCapRadius.toPx(), center = Offset(left + bodyWidth, centerY))
 }

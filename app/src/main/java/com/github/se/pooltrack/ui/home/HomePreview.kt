@@ -39,6 +39,18 @@ import java.time.ZoneId
 )
 private annotation class HomePreviews
 
+private val PagePadding = 16.dp
+private val PageTop = 48.dp
+private val PageBottom = 164.dp
+private val FabBottom = 72.dp
+/** The hour of the day the previews pretend it is: the evening. */
+private const val PREVIEW_HOUR = 18
+private const val SECONDS_PER_DAY = 86_400L
+/** Days since the swims of the previews. */
+private const val LAST_SWIM_DAYS = 3L
+private const val SECOND_SWIM_DAYS = 5L
+private const val THIRD_SWIM_DAYS = 7L
+private const val PASS_DAYS_LEFT = 242L
 private const val MEDIUM_PHONE = "spec:width=411dp,height=914dp"
 private val NOW = Instant.now()
 private val ZONE = ZoneId.systemDefault()
@@ -63,9 +75,9 @@ private val UnlimitedPass =
         name = "Unlimited pass",
         kind = PassKind.Dated,
         isExpired = false,
-        daysLeft = 242,
+        daysLeft = PASS_DAYS_LEFT,
         monthsLeft = 8,
-        expiryDate = TODAY.plusDays(242),
+        expiryDate = TODAY.plusDays(PASS_DAYS_LEFT),
         addedDate = TODAY.minusMonths(4),
         entriesLeft = null,
         fractionLeft = 0.65f,
@@ -75,7 +87,7 @@ internal val PreviewDefault =
     HomeUiState(
         isLoading = false,
         userName = "Sami",
-        lastSwim = NOW.minusSeconds(3 * 86_400L),
+        lastSwim = NOW.minusSeconds(LAST_SWIM_DAYS * SECONDS_PER_DAY),
         week = Week,
         streakWeeks = 4,
         pass = UnlimitedPass,
@@ -86,9 +98,9 @@ internal val PreviewDefault =
         firstSwimMonth = YearMonth.of(2025, 3),
         recentSwims =
             listOf(
-                RecentSwim(NOW.minusSeconds(3 * 86_400L), 1250),
-                RecentSwim(NOW.minusSeconds(5 * 86_400L), 1000),
-                RecentSwim(NOW.minusSeconds(7 * 86_400L), 750),
+                RecentSwim(NOW.minusSeconds(LAST_SWIM_DAYS * SECONDS_PER_DAY), 1250),
+                RecentSwim(NOW.minusSeconds(SECOND_SWIM_DAYS * SECONDS_PER_DAY), 1000),
+                RecentSwim(NOW.minusSeconds(THIRD_SWIM_DAYS * SECONDS_PER_DAY), 750),
             ),
     )
 
@@ -121,17 +133,23 @@ internal fun HomePage(state: HomeUiState, depth: WaterDepth, scrolled: Int) {
           modifier =
               Modifier.fillMaxSize()
                   .verticalScroll(rememberScrollState(initial = scrolled))
-                  .padding(start = 16.dp, end = 16.dp, top = 48.dp, bottom = 164.dp),
-          verticalArrangement = Arrangement.spacedBy(16.dp),
+                  .padding(
+                      start = PagePadding,
+                      end = PagePadding,
+                      top = PageTop,
+                      bottom = PageBottom,
+                  ),
+          verticalArrangement = Arrangement.spacedBy(PagePadding),
       ) {
-        HomeHeader(greeting = greetingFor(18, state.userName))
+        HomeHeader(greeting = greetingFor(PREVIEW_HOUR, state.userName))
         if (state.isLoading) HomeSkeleton()
         else HomeContent(state, onOpenPasses = {}, onSeeAll = {}, onSwimBackUp = {})
       }
       PassFab(
           expanded = scrolled == 0,
           onClick = {},
-          modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 72.dp),
+          modifier =
+              Modifier.align(Alignment.BottomEnd).padding(end = PagePadding, bottom = FabBottom),
       )
       BottomNavigationMenu(
           selectedTab = Tab.Home,

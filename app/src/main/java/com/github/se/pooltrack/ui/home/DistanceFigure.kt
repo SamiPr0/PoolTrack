@@ -17,6 +17,9 @@ import com.github.se.pooltrack.ui.theme.PillShape
 import com.github.se.pooltrack.ui.theme.spacing
 import java.util.Locale
 
+private val UnitGap = 6.dp
+private val ChipHorizontalPadding = 10.dp
+
 /** "7.4": [km] with one decimal. */
 fun formatKm(km: Double, locale: Locale = Locale.getDefault()): String =
     String.format(locale, "%.1f", km)
@@ -46,7 +49,7 @@ fun DistanceFigure(
     Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs)) {
       Text(text = label, style = MaterialTheme.typography.labelMedium, color = scheme.tertiary)
       Row(
-          horizontalArrangement = Arrangement.spacedBy(6.dp),
+          horizontalArrangement = Arrangement.spacedBy(UnitGap),
           verticalAlignment = Alignment.Bottom,
       ) {
         Text(text = value, style = MaterialTheme.typography.displaySmall, color = scheme.onSurface)
@@ -65,7 +68,7 @@ fun DistanceFigure(
           modifier =
               Modifier.clip(PillShape)
                   .background(scheme.primaryContainer)
-                  .padding(horizontal = 10.dp, vertical = MaterialTheme.spacing.xs),
+                  .padding(horizontal = ChipHorizontalPadding, vertical = MaterialTheme.spacing.xs),
       )
     }
   }

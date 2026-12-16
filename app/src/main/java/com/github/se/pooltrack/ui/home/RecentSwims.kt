@@ -18,7 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.theme.spacing
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -58,11 +57,12 @@ fun RecentSwims(
       modifier = modifier.fillMaxWidth(),
       shape = MaterialTheme.shapes.large,
       color = scheme.surfaceContainer,
-      border = BorderStroke(1.dp, scheme.outlineVariant),
+      border = BorderStroke(HairlineWidth, scheme.outlineVariant),
   ) {
     Column {
       swims.forEachIndexed { index, swim ->
-        if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(scheme.outlineVariant))
+        if (index > 0)
+            Box(Modifier.fillMaxWidth().height(HairlineWidth).background(scheme.outlineVariant))
         SwimRow(swim, zone, locale)
       }
     }
@@ -82,7 +82,7 @@ private fun SwimRow(swim: RecentSwim, zone: ZoneId, locale: Locale) {
   ) {
     Column(
         modifier =
-            Modifier.size(46.dp)
+            Modifier.size(SwimTileSize)
                 .clip(MaterialTheme.shapes.medium)
                 .background(scheme.surfaceContainerHighest),
         horizontalAlignment = Alignment.CenterHorizontally,

@@ -24,6 +24,8 @@ import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.components.PoolButton
 import com.github.se.pooltrack.ui.theme.spacing
 
+private val DashedCorner = 16.dp
+private val DocumentIconSize = 24.dp
 private val DashLength = 6.dp
 
 /** A sheet of paper with a folded corner. */
@@ -69,10 +71,10 @@ fun NoPassCard(onImport: () -> Unit, modifier: Modifier = Modifier) {
               .drawBehind {
                 drawRoundRect(
                     color = stroke,
-                    cornerRadius = CornerRadius(16.dp.toPx()),
+                    cornerRadius = CornerRadius(DashedCorner.toPx()),
                     style =
                         Stroke(
-                            width = 1.dp.toPx(),
+                            width = HairlineWidth.toPx(),
                             pathEffect =
                                 PathEffect.dashPathEffect(
                                     floatArrayOf(DashLength.toPx(), DashLength.toPx())
@@ -80,7 +82,7 @@ fun NoPassCard(onImport: () -> Unit, modifier: Modifier = Modifier) {
                         ),
                 )
               }
-              .padding(horizontal = 20.dp, vertical = 18.dp),
+              .padding(horizontal = CardPaddingHorizontal, vertical = CardPaddingVertical),
       horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
       verticalAlignment = Alignment.CenterVertically,
   ) {
@@ -88,7 +90,7 @@ fun NoPassCard(onImport: () -> Unit, modifier: Modifier = Modifier) {
         imageVector = DocumentIcon,
         contentDescription = null,
         colorFilter = ColorFilter.tint(scheme.primary),
-        modifier = Modifier.size(24.dp),
+        modifier = Modifier.size(DocumentIconSize),
     )
     Text(
         text = "No pass yet",
@@ -96,6 +98,6 @@ fun NoPassCard(onImport: () -> Unit, modifier: Modifier = Modifier) {
         color = scheme.onSurface,
         modifier = Modifier.weight(1f),
     )
-    PoolButton(text = "Import PDF", onClick = onImport, height = 40.dp)
+    PoolButton(text = "Import PDF", onClick = onImport, height = BannerButtonHeight)
   }
 }

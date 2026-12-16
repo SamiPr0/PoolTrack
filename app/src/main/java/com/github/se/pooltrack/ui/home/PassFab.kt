@@ -14,6 +14,10 @@ import com.github.se.pooltrack.ui.components.PoolButtonHaloElevation
 import com.github.se.pooltrack.ui.theme.PillShape
 import com.github.se.pooltrack.ui.theme.poolColors
 
+/** Size of the QR icon. */
+private val QrIconSize = 22.dp
+private val NoElevation = 0.dp
+
 /**
  * The gold "Show pass" button floating above the water bar (`Pass FAB` of the Figma file): a label
  * and a QR glyph while [expanded], the glyph alone once the screen is scrolled. [locked] grays it
@@ -31,7 +35,7 @@ fun PassFab(
       onClick = onClick,
       expanded = expanded,
       icon = {
-        Icon(QrCodeIcon, contentDescription = "Show pass", modifier = Modifier.size(22.dp))
+        Icon(QrCodeIcon, contentDescription = "Show pass", modifier = Modifier.size(QrIconSize))
       },
       text = { Text("Show pass", style = MaterialTheme.typography.titleSmall) },
       modifier =
@@ -46,6 +50,12 @@ fun PassFab(
       shape = PillShape,
       containerColor = if (locked) pool.disabledContainer else pool.highlight,
       contentColor = if (locked) pool.onDisabled else pool.onHighlight,
-      elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
+      elevation =
+          FloatingActionButtonDefaults.elevation(
+              NoElevation,
+              NoElevation,
+              NoElevation,
+              NoElevation,
+          ),
   )
 }

@@ -23,6 +23,12 @@ import com.github.se.pooltrack.ui.components.SectionHeader
 import com.github.se.pooltrack.ui.theme.spacing
 
 private const val PLACEHOLDER_ROWS = 2
+private val TitleLineHeight = 10.dp
+private val SubtitleLineHeight = 8.dp
+private val DistanceLineWidth = 40.dp
+/** Widths of the placeholder lines as a share of the room they have. */
+private const val TITLE_LINE_SHARE = 0.7f
+private const val SUBTITLE_LINE_SHARE = 0.4f
 private const val PLACEHOLDER_ALPHA = 0.6f
 
 /**
@@ -42,7 +48,7 @@ fun SwimsPlaceholder(modifier: Modifier = Modifier) {
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         color = scheme.surfaceContainer.copy(alpha = PLACEHOLDER_ALPHA),
-        border = BorderStroke(1.dp, scheme.outlineVariant),
+        border = BorderStroke(HairlineWidth, scheme.outlineVariant),
     ) {
       Column(
           modifier = Modifier.padding(spacing.lg),
@@ -53,15 +59,24 @@ fun SwimsPlaceholder(modifier: Modifier = Modifier) {
               horizontalArrangement = Arrangement.spacedBy(spacing.md),
               verticalAlignment = Alignment.CenterVertically,
           ) {
-            Block(Modifier.size(46.dp), MaterialTheme.shapes.medium)
+            Block(Modifier.size(SwimTileSize), MaterialTheme.shapes.medium)
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(spacing.sm),
             ) {
-              Block(Modifier.fillMaxWidth(0.7f).height(10.dp), MaterialTheme.shapes.extraSmall)
-              Block(Modifier.fillMaxWidth(0.4f).height(8.dp), MaterialTheme.shapes.extraSmall)
+              Block(
+                  Modifier.fillMaxWidth(TITLE_LINE_SHARE).height(TitleLineHeight),
+                  MaterialTheme.shapes.extraSmall,
+              )
+              Block(
+                  Modifier.fillMaxWidth(SUBTITLE_LINE_SHARE).height(SubtitleLineHeight),
+                  MaterialTheme.shapes.extraSmall,
+              )
             }
-            Block(Modifier.width(40.dp).height(10.dp), MaterialTheme.shapes.extraSmall)
+            Block(
+                Modifier.width(DistanceLineWidth).height(TitleLineHeight),
+                MaterialTheme.shapes.extraSmall,
+            )
           }
         }
       }

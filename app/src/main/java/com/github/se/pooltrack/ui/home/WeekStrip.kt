@@ -29,6 +29,13 @@ import com.github.se.pooltrack.ui.theme.spacing
 private val DotSize = 34.dp
 private val TodayDotSize = 8.dp
 private val RingWidth = 1.5.dp
+private val SectionGap = 14.dp
+private val ChipStartPadding = 10.dp
+private val ChipVerticalPadding = 5.dp
+private val ChipGap = 6.dp
+private val StarSize = 12.dp
+private val DayGap = 6.dp
+private val CheckSize = 18.dp
 private const val CHIP_ALPHA = 0.16f
 private val DAY_LABELS = listOf("M", "T", "W", "T", "F", "S", "S")
 
@@ -43,7 +50,7 @@ fun streakLabel(weeks: Int): String = "$weeks-week streak"
 fun WeekStrip(week: List<WeekDay>, streakWeeks: Int, modifier: Modifier = Modifier) {
   Column(
       modifier = modifier.fillMaxWidth(),
-      verticalArrangement = Arrangement.spacedBy(14.dp),
+      verticalArrangement = Arrangement.spacedBy(SectionGap),
   ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -70,11 +77,21 @@ private fun StreakChip(weeks: Int) {
       modifier =
           Modifier.clip(PillShape)
               .background(gold.copy(alpha = CHIP_ALPHA))
-              .padding(start = 10.dp, end = MaterialTheme.spacing.md, top = 5.dp, bottom = 5.dp),
-      horizontalArrangement = Arrangement.spacedBy(6.dp),
+              .padding(
+                  start = ChipStartPadding,
+                  end = MaterialTheme.spacing.md,
+                  top = ChipVerticalPadding,
+                  bottom = ChipVerticalPadding,
+              ),
+      horizontalArrangement = Arrangement.spacedBy(ChipGap),
       verticalAlignment = Alignment.CenterVertically,
   ) {
-    Icon(Icons.Filled.Star, contentDescription = null, tint = gold, modifier = Modifier.size(12.dp))
+    Icon(
+        Icons.Filled.Star,
+        contentDescription = null,
+        tint = gold,
+        modifier = Modifier.size(StarSize),
+    )
     Text(text = streakLabel(weeks), style = MaterialTheme.typography.labelMedium, color = gold)
   }
 }
@@ -85,7 +102,7 @@ private fun DayDot(label: String, day: WeekDay) {
   val gold = MaterialTheme.poolColors.highlightStrong
   Column(
       horizontalAlignment = Alignment.CenterHorizontally,
-      verticalArrangement = Arrangement.spacedBy(6.dp),
+      verticalArrangement = Arrangement.spacedBy(DayGap),
   ) {
     Box(
         modifier =
@@ -113,7 +130,7 @@ private fun DayDot(label: String, day: WeekDay) {
                 Icons.Filled.Check,
                 contentDescription = null,
                 tint = scheme.onPrimary,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(CheckSize),
             )
         day.status == DayStatus.Today ->
             Box(Modifier.size(TodayDotSize).background(gold, CircleShape))

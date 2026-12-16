@@ -20,6 +20,27 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+private val SectionGap = 16.dp
+private val LineGap = 12.dp
+private val LineHeight = 10.dp
+private val TitleHeight = 14.dp
+private val HeroCardHeight = 216.dp
+private val HeroKickerWidth = 70.dp
+private val HeroNumberWidth = 150.dp
+private val HeroNumberHeight = 44.dp
+private val HeroDetailWidth = 190.dp
+private val WeekTitleWidth = 90.dp
+private val DayDotSize = 34.dp
+private val PassCardHeight = 108.dp
+private val PassKickerWidth = 80.dp
+private val PassTitleWidth = 170.dp
+private val PassBarWidth = 200.dp
+private val PassBarHeight = 8.dp
+private val StatsCardHeight = 168.dp
+private val StatsKickerWidth = 120.dp
+private val StatsNumberWidth = 110.dp
+private val StatsBarHeight = 32.dp
+private val StatsLaneWidth = 280.dp
 private const val DAYS = 7
 private const val DIM = 0.6f
 
@@ -28,25 +49,28 @@ private const val DIM = 0.6f
 fun HomeSkeleton(modifier: Modifier = Modifier) {
   val small = MaterialTheme.shapes.extraSmall
   val large = MaterialTheme.shapes.large
-  Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-    SkeletonCard(height = 216.dp, shape = MaterialTheme.shapes.extraLarge) {
-      Bar(70.dp, 10.dp, small)
-      Bar(150.dp, 44.dp, MaterialTheme.shapes.medium)
-      Bar(190.dp, 10.dp, small)
+  Column(
+      modifier = modifier.fillMaxWidth(),
+      verticalArrangement = Arrangement.spacedBy(SectionGap),
+  ) {
+    SkeletonCard(height = HeroCardHeight, shape = MaterialTheme.shapes.extraLarge) {
+      Bar(HeroKickerWidth, LineHeight, small)
+      Bar(HeroNumberWidth, HeroNumberHeight, MaterialTheme.shapes.medium)
+      Bar(HeroDetailWidth, LineHeight, small)
     }
-    Bar(90.dp, 14.dp, small)
+    Bar(WeekTitleWidth, TitleHeight, small)
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-      repeat(DAYS) { Bar(34.dp, 34.dp, CircleShape) }
+      repeat(DAYS) { Bar(DayDotSize, DayDotSize, CircleShape) }
     }
-    SkeletonCard(height = 108.dp, shape = large) {
-      Bar(80.dp, 10.dp, small)
-      Bar(170.dp, 14.dp, small)
-      Bar(200.dp, 8.dp, small)
+    SkeletonCard(height = PassCardHeight, shape = large) {
+      Bar(PassKickerWidth, LineHeight, small)
+      Bar(PassTitleWidth, TitleHeight, small)
+      Bar(PassBarWidth, PassBarHeight, small)
     }
-    SkeletonCard(height = 168.dp, shape = large) {
-      Bar(120.dp, 10.dp, small)
-      Bar(110.dp, 32.dp, MaterialTheme.shapes.medium)
-      Bar(280.dp, 32.dp, CircleShape)
+    SkeletonCard(height = StatsCardHeight, shape = large) {
+      Bar(StatsKickerWidth, LineHeight, small)
+      Bar(StatsNumberWidth, StatsBarHeight, MaterialTheme.shapes.medium)
+      Bar(StatsLaneWidth, StatsBarHeight, CircleShape)
     }
   }
 }
@@ -62,11 +86,11 @@ private fun SkeletonCard(
       modifier = Modifier.fillMaxWidth().height(height),
       shape = shape,
       color = scheme.surfaceContainer.copy(alpha = DIM),
-      border = BorderStroke(1.dp, scheme.outlineVariant),
+      border = BorderStroke(HairlineWidth, scheme.outlineVariant),
   ) {
     Column(
-        modifier = Modifier.padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.padding(CardPaddingHorizontal),
+        verticalArrangement = Arrangement.spacedBy(LineGap),
     ) {
       content()
     }

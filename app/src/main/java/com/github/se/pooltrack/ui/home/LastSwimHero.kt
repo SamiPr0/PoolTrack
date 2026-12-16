@@ -38,6 +38,37 @@ import java.util.Locale
 private val HeroHeight = 216.dp
 private val HeroTopPadding = 52.dp
 private val HeroPadding = 20.dp
+private val BackWaveTop = 175.dp
+private val BackWaveAmplitude = 5.dp
+private val FrontWaveTop = 185.dp
+private val FrontWaveAmplitude = 4.dp
+private const val BACK_WAVE_ALPHA = 0.55f
+private const val WIRE_ALPHA = 0.5f
+private const val BULB_GLOW_ALPHA = 0.3f
+/** Number of swells of a wave across the hero. */
+private const val WAVE_PERIODS = 4
+private val BuoyCenterX = 260.dp
+private val BuoyCenterY = 153.dp
+private val BuoyRadius = 24.dp
+private val BuoyStroke = 19.dp
+private const val BUOY_TILT = 10f
+private const val BUOY_STRIPES = 4
+private const val FULL_TURN = 360f
+private const val BUOY_STRIPE_OFFSET = 22f
+private const val BUOY_STRIPE_SWEEP = 46f
+/** The light wire: how far it sags, where it is fixed and the size of a bulb. */
+private val WireSag = 27.dp
+private val WireTop = 6.dp
+private val BulbWidth = 9.dp
+private val BulbHeight = 11.dp
+private val BulbHang = 2.dp
+private val BulbGlowRadius = 9.dp
+private const val HALF = 0.5f
+/**
+ * Height of a parabola of unit width whose end points are at 0, at its middle, is a quarter of
+ * this.
+ */
+private const val PARABOLA_FACTOR = 2
 private const val BULB_COUNT = 9
 private const val GRADIENT_END = 0.714f
 private const val HOURS_PER_DAY = 24L
@@ -85,7 +116,7 @@ fun LastSwimHero(
   Surface(
       modifier = modifier.fillMaxWidth().height(HeroHeight),
       shape = MaterialTheme.shapes.extraLarge,
-      border = BorderStroke(1.dp, scheme.outlineVariant),
+      border = BorderStroke(HairlineWidth, scheme.outlineVariant),
       color = Color.Transparent,
   ) {
     Box(
@@ -150,10 +181,18 @@ private fun HeroArt() {
           MaterialTheme.colorScheme.inversePrimary,
       )
   Canvas(modifier = Modifier.fillMaxSize()) {
-    drawWave(pool.heroDriftBack.copy(alpha = 0.55f), top = 175.dp.toPx(), amplitude = 5.dp.toPx())
+    drawWave(
+        pool.heroDriftBack.copy(alpha = BACK_WAVE_ALPHA),
+        top = BackWaveTop.toPx(),
+        amplitude = BackWaveAmplitude.toPx(),
+    )
     drawBuoy(pool.accentRed, pool.laneWhite)
-    drawWave(pool.heroDriftFront, top = 185.dp.toPx(), amplitude = 4.dp.toPx())
-    drawWire(pool.onWater.copy(alpha = 0.5f), bulbColors)
+    drawWave(
+        pool.heroDriftFront,
+        top = FrontWaveTop.toPx(),
+        amplitude = FrontWaveAmplitude.toPx(),
+    )
+    drawWire(pool.onWater.copy(alpha = WIRE_ALPHA), bulbColors)
   }
 }
 
@@ -161,8 +200,8 @@ private fun DrawScope.drawWave(color: Color, top: Float, amplitude: Float) {
   val path =
       Path().apply {
         moveTo(0f, top + amplitude)
-        val step = size.width / 4
-        for (i in 0 until 4) {
+        val step = size.width / WAVE_PERIODS
+        for (i in 0 until WAVE_PERIODS) {
           val x = i * step
           val dip = if (i % 2 == 0) -amplitude else amplitude
           cubicTo(x + step / 3, top + dip, x + 2 * step / 3, top - dip, x + step, top + amplitude)
@@ -175,16 +214,16 @@ private fun DrawScope.drawWave(color: Color, top: Float, amplitude: Float) {
 }
 
 private fun DrawScope.drawBuoy(red: Color, white: Color) {
-  val center = Offset(260.dp.toPx(), 153.dp.toPx())
-  val ring = 24.dp.toPx()
-  val width = 19.dp.toPx()
-  rotate(10f, center) {
+  val center = Offset(BuoyCenterX.toPx(), BuoyCenterY.toPx())
+  val ring = BuoyRadius.toPx()
+  val width = BuoyStroke.toPx()
+  rotate(BUOY_TILT, center) {
     drawCircle(white, radius = ring, center = center, style = Stroke(width))
-    for (quarter in 0 until 4) {
+    for (quarter in 0 until BUOY_STRIPES) {
       drawArc(
           color = red,
-          startAngle = quarter * 90f + 22f,
-          sweepAngle = 46f,
+          startAngle = quarter * FULL_TURN / BUOY_STRIPES + BUOY_STRIPE_OFFSET,
+          sweepAngle = BUOY_STRIPE_SWEEP,
           useCenter = false,
           topLeft = Offset(center.x - ring, center.y - ring),
           size = Size(ring * 2, ring * 2),
@@ -195,22 +234,23 @@ private fun DrawScope.drawBuoy(red: Color, white: Color) {
 }
 
 private fun DrawScope.drawWire(wire: Color, bulbColors: List<Color>) {
-  val sag = 27.dp.toPx()
+  val sag = WireSag.toPx()
+  val wireTop = WireTop.toPx()
   val path =
       Path().apply {
-        moveTo(0f, 6.dp.toPx())
-        quadraticTo(size.width / 2, sag + 6.dp.toPx(), size.width, 6.dp.toPx())
+        moveTo(0f, wireTop)
+        quadraticTo(size.width / 2, sag + wireTop, size.width, wireTop)
       }
-  drawPath(path, wire, style = Stroke(1.dp.toPx()))
-  val bulb = Size(9.dp.toPx(), 11.dp.toPx())
+  drawPath(path, wire, style = Stroke(HairlineWidth.toPx()))
+  val bulb = Size(BulbWidth.toPx(), BulbHeight.toPx())
   for (i in 0 until BULB_COUNT) {
-    val t = (i + 0.5f) / BULB_COUNT
+    val t = (i + HALF) / BULB_COUNT
     val x = size.width * t
-    val y = 6.dp.toPx() + 2 * sag * t * (1 - t) - 2.dp.toPx()
+    val y = wireTop + PARABOLA_FACTOR * sag * t * (1 - t) - BulbHang.toPx()
     val color = bulbColors[i % bulbColors.size]
     drawCircle(
-        color.copy(alpha = 0.3f),
-        radius = 9.dp.toPx(),
+        color.copy(alpha = BULB_GLOW_ALPHA),
+        radius = BulbGlowRadius.toPx(),
         center = Offset(x, y + bulb.height / 2),
     )
     drawOval(color, topLeft = Offset(x - bulb.width / 2, y), size = bulb)
