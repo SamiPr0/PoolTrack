@@ -1,5 +1,6 @@
 package com.github.se.pooltrack.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,13 +12,19 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import com.github.se.pooltrack.ui.theme.Elevation
 import com.github.se.pooltrack.ui.theme.spacing
+
+/** The dimming behind a dialog: `color/scrim` (black) at 45 %. */
+const val PoolDialogScrimAlpha = 0.45f
 
 /** The width of a dialog in the v2 design (a 360 dp screen minus 16 dp on each side). */
 val PoolDialogWidth = 328.dp
@@ -40,15 +47,18 @@ fun PoolDialog(
       onDismissRequest = onDismissRequest,
       properties = DialogProperties(usePlatformDefaultWidth = false),
   ) {
+    val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+    SideEffect { window?.setDimAmount(PoolDialogScrimAlpha) }
     Surface(
         modifier = modifier.padding(MaterialTheme.spacing.lg).widthIn(max = PoolDialogWidth),
         shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         shadowElevation = Elevation.Overlay,
     ) {
       Column(
           modifier = Modifier.padding(MaterialTheme.spacing.xl),
-          verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
+          verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.lg),
       ) {
         Text(
             text = title,
@@ -57,8 +67,8 @@ fun PoolDialog(
         )
         content()
         Row(
-            modifier = Modifier.fillMaxWidth().padding(top = MaterialTheme.spacing.sm),
-            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm, Alignment.End),
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md, Alignment.End),
             verticalAlignment = Alignment.CenterVertically,
             content = actions,
         )

@@ -24,6 +24,11 @@ class PoolDialogTest {
   @get:Rule val composeRule = createAndroidComposeRule<ComponentActivity>()
 
   @Test
+  fun scrim_isFortyFivePercent() {
+    assertEquals(0.45f, PoolDialogScrimAlpha)
+  }
+
+  @Test
   fun showsTitleContentAndActions() {
     var confirms = 0
     composeRule.setContent {
