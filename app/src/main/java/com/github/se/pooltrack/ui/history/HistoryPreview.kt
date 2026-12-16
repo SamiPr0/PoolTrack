@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -18,6 +19,7 @@ import com.github.se.pooltrack.ui.history.heatmap.HistoryOverview
 import com.github.se.pooltrack.ui.history.heatmap.MonthCalendar
 import com.github.se.pooltrack.ui.history.heatmap.YearCalendar
 import com.github.se.pooltrack.ui.theme.PoolTrackTheme
+import com.github.se.pooltrack.ui.theme.spacing
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -61,7 +63,7 @@ private val Rows =
 
 @Composable
 private fun PreviewList(banner: @Composable () -> Unit) {
-  Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+  Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.lg)) {
     PreviewHeader()
     HistoryOverview(
         countsByDay = Counts,
@@ -92,7 +94,7 @@ private fun PreviewPage(
     content: @Composable () -> Unit,
 ) {
   PoolGlowBackground {
-    Box(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 16.dp)) {
+    Box(Modifier.fillMaxSize().padding(MaterialTheme.spacing.lg)) {
       content()
       overlay()
       AddEntryFab(
@@ -112,7 +114,7 @@ internal fun LinkBannerView() = PreviewPage(true, {}) { PreviewList { LinkBanner
 @Composable
 internal fun MonthView() =
     PreviewPage(true, {}) {
-      Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+      Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.lg)) {
         PreviewHeader()
         MonthCalendar(
             months = listOf(YearMonth.of(2026, 10), YearMonth.of(2026, 11)),
@@ -129,7 +131,7 @@ internal fun MonthView() =
 @Composable
 internal fun YearView() =
     PreviewPage(true, {}) {
-      Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+      Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.lg)) {
         PreviewHeader()
         YearCalendar(
             years = listOf(2026),
@@ -175,7 +177,7 @@ internal fun EntryAddedView() =
           PoolSnackbar(
               message = "Entry added",
               actionLabel = "Undo",
-              modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 84.dp),
+              modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = SNACKBAR_LIFT),
           )
         },
     ) {
@@ -237,3 +239,6 @@ private fun EntryAddedLight() = PoolTrackTheme(darkTheme = false) { EntryAddedVi
 @Preview(name = "Entry added - Dark", device = PHONE)
 @Composable
 private fun EntryAddedDark() = PoolTrackTheme(darkTheme = true) { EntryAddedView() }
+
+/** How far the sample snackbar sits above the page bottom, clear of the add button. */
+private val SNACKBAR_LIFT = 84.dp

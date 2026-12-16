@@ -338,7 +338,7 @@ internal fun EmptyHistory(modifier: Modifier) {
         Icon(
             imageVector = CalendarTodayIcon,
             contentDescription = null,
-            modifier = Modifier.size(44.dp),
+            modifier = Modifier.size(EMPTY_ICON_SIZE),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
@@ -357,13 +357,20 @@ internal fun EmptyHistory(modifier: Modifier) {
     Icon(
         imageVector = ArrowDownwardIcon,
         contentDescription = null,
-        modifier = Modifier.align(Alignment.BottomEnd).padding(end = spacing.xxxl).size(24.dp),
+        modifier =
+            Modifier.align(Alignment.BottomEnd).padding(end = spacing.xxxl).size(EMPTY_ARROW_SIZE),
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
     )
   }
 }
 
 private val EMPTY_MARK_SIZE = 96.dp
+
+/** The calendar icon inside the empty mark. */
+private val EMPTY_ICON_SIZE = 44.dp
+
+/** The arrow pointing at the add button in the empty state. */
+private val EMPTY_ARROW_SIZE = 24.dp
 
 /** Room under the list for the add button (56) and the bottom bar's overlap. */
 private val LIST_BOTTOM_PADDING = 88.dp

@@ -24,7 +24,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.theme.spacing
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -104,7 +103,7 @@ fun HistoryOverview(
         )
         Spacer(Modifier.width(MaterialTheme.spacing.xs))
         Icon(
-            modifier = Modifier.size(24.dp),
+            modifier = Modifier.size(NAV_ICON_SIZE),
             imageVector =
                 if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
             contentDescription = null,

@@ -27,7 +27,7 @@ internal fun LinkBanner(onLink: () -> Unit, modifier: Modifier = Modifier) {
       modifier = modifier.fillMaxWidth().testTag(HistoryScreenTestTags.LINK_BANNER),
       shape = MaterialTheme.shapes.large,
       color = scheme.surfaceContainer,
-      border = BorderStroke(1.dp, scheme.outlineVariant),
+      border = BorderStroke(BORDER_WIDTH, scheme.outlineVariant),
   ) {
     Row(
         modifier =
@@ -63,3 +63,6 @@ internal fun LinkBanner(onLink: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 internal const val LINK_BANNER_TEXT = "Some entries aren't linked to a pass"
+
+/** The width of the banner's outline. */
+private val BORDER_WIDTH = 1.dp

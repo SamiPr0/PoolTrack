@@ -20,7 +20,7 @@ class HistoryPreviewTest {
 
   private fun show(dark: Boolean, view: @Composable () -> Unit) {
     composeTestRule.setContent {
-      PoolTrackTheme(darkTheme = dark) { Box(Modifier.size(411.dp, 914.dp)) { view() } }
+      PoolTrackTheme(darkTheme = dark) { Box(Modifier.size(PHONE_WIDTH, PHONE_HEIGHT)) { view() } }
     }
   }
 
@@ -72,3 +72,7 @@ class HistoryPreviewTest {
     composeTestRule.onNodeWithText("Entry added").assertExists()
   }
 }
+
+/** The size of the Medium Phone the previews are laid out for. */
+private val PHONE_WIDTH = 411.dp
+private val PHONE_HEIGHT = 914.dp

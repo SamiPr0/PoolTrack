@@ -16,7 +16,7 @@ import com.github.se.pooltrack.ui.theme.poolColors
 import com.github.se.pooltrack.ui.theme.spacing
 
 /** The shape of a day in the month calendar (Figma: radius 6). */
-internal val DayTileShape = RoundedCornerShape(6.dp)
+internal val DayTileShape = RoundedCornerShape(DAY_TILE_RADIUS)
 
 /** The "Less, five squares, More" key explaining the colors, as in the Figma `Legend`. */
 @Composable
@@ -34,10 +34,10 @@ fun HeatmapLegend(modifier: Modifier = Modifier) {
     (0..MAX_LEVEL).forEach { level ->
       Box(
           modifier =
-              Modifier.size(12.dp)
+              Modifier.size(LEGEND_SWATCH_SIZE)
                   .background(
                       MaterialTheme.poolColors.heatmapLevel(level),
-                      RoundedCornerShape(3.dp),
+                      RoundedCornerShape(LEGEND_SWATCH_RADIUS),
                   )
       )
     }
@@ -48,3 +48,21 @@ fun HeatmapLegend(modifier: Modifier = Modifier) {
     )
   }
 }
+
+/** The corner radius of a day tile in the month calendar. */
+private val DAY_TILE_RADIUS = 6.dp
+
+/** The side of a square in the legend. */
+private val LEGEND_SWATCH_SIZE = 12.dp
+
+/** The corner radius of a square in the legend. */
+private val LEGEND_SWATCH_RADIUS = 3.dp
+
+/** The size of the chevrons that change month or year, and of the overview's toggle chevron. */
+internal val NAV_ICON_SIZE = 24.dp
+
+/** How faded the text of a day or month that hasn't come yet is. */
+internal const val FUTURE_ALPHA = 0.3f
+
+/** The outline of the current day or month. */
+internal val TODAY_BORDER_WIDTH = 1.5.dp

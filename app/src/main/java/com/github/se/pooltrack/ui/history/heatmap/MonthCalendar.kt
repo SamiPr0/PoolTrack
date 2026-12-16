@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.history.formatTotalDistance
 import com.github.se.pooltrack.ui.theme.poolColors
+import com.github.se.pooltrack.ui.theme.spacing
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -106,7 +107,7 @@ fun MonthCalendar(
             Icons.AutoMirrored.Filled.KeyboardArrowLeft,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(ZOOM_ICON_SIZE),
         )
         Text(
             text = current.year.toString(),
@@ -141,7 +142,7 @@ fun MonthCalendar(
         Icon(
             Icons.AutoMirrored.Filled.KeyboardArrowLeft,
             contentDescription = "Previous month",
-            modifier = Modifier.size(24.dp),
+            modifier = Modifier.size(NAV_ICON_SIZE),
         )
       }
       IconButton(
@@ -152,13 +153,13 @@ fun MonthCalendar(
         Icon(
             Icons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = "Next month",
-            modifier = Modifier.size(24.dp),
+            modifier = Modifier.size(NAV_ICON_SIZE),
         )
       }
     }
 
     Row(
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = MaterialTheme.spacing.sm),
         horizontalArrangement = Arrangement.spacedBy(GRID_GAP),
     ) {
       (0 until 7).forEach { offset ->
@@ -223,14 +224,14 @@ internal fun DayCell(
   val pool = MaterialTheme.poolColors
   val textColor =
       when {
-        day.isFuture -> scheme.onSurface.copy(alpha = 0.3f)
+        day.isFuture -> scheme.onSurface.copy(alpha = FUTURE_ALPHA)
         day.level == MAX_LEVEL -> pool.onHeatmapBusiest
         else -> scheme.onSurface
       }
   val ring =
       when {
-        selected -> BorderStroke(2.dp, scheme.onSurface)
-        day.isToday -> BorderStroke(1.5.dp, scheme.primary)
+        selected -> BorderStroke(SELECTED_BORDER_WIDTH, scheme.onSurface)
+        day.isToday -> BorderStroke(TODAY_BORDER_WIDTH, scheme.primary)
         else -> null
       }
   val description =
@@ -256,3 +257,9 @@ internal fun DayCell(
     )
   }
 }
+
+/** The size of the "back to the year" chevron. */
+private val ZOOM_ICON_SIZE = 20.dp
+
+/** The outline of the picked day. */
+private val SELECTED_BORDER_WIDTH = 2.dp

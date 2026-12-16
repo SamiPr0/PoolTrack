@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.history.formatTotalDistance
 import com.github.se.pooltrack.ui.theme.poolColors
+import com.github.se.pooltrack.ui.theme.spacing
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.TextStyle
@@ -109,7 +110,7 @@ fun YearCalendar(
         Icon(
             Icons.AutoMirrored.Filled.KeyboardArrowLeft,
             contentDescription = "Previous year",
-            modifier = Modifier.size(24.dp),
+            modifier = Modifier.size(NAV_ICON_SIZE),
         )
       }
       IconButton(
@@ -120,22 +121,22 @@ fun YearCalendar(
         Icon(
             Icons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = "Next year",
-            modifier = Modifier.size(24.dp),
+            modifier = Modifier.size(NAV_ICON_SIZE),
         )
       }
     }
 
     HorizontalPager(
         state = pagerState,
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = MaterialTheme.spacing.sm),
     ) { page ->
       val tiles =
           remember(years[page], monthCounts, today, maxCount) {
             buildYearTiles(years[page], monthCounts, today, maxCount)
           }
-      Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+      Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)) {
         tiles.chunked(COLUMNS).forEach { rowTiles ->
-          Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)) {
             rowTiles.forEach { tile ->
               MonthTileCell(
                   tile = tile,
@@ -168,7 +169,7 @@ private fun MonthTileCell(
   val name = tile.month.month.getDisplayName(TextStyle.SHORT_STANDALONE, locale)
   val textColor =
       when {
-        tile.isFuture -> scheme.onSurface.copy(alpha = 0.3f)
+        tile.isFuture -> scheme.onSurface.copy(alpha = FUTURE_ALPHA)
         tile.level == MAX_LEVEL -> pool.onHeatmapBusiest
         else -> scheme.onSurface
       }
@@ -180,7 +181,8 @@ private fun MonthTileCell(
               .height(TILE_HEIGHT)
               .background(pool.heatmapLevel(if (tile.isFuture) 0 else tile.level), TileShape)
               .then(
-                  if (isThisMonth) Modifier.border(1.5.dp, scheme.primary, TileShape) else Modifier
+                  if (isThisMonth) Modifier.border(TODAY_BORDER_WIDTH, scheme.primary, TileShape)
+                  else Modifier
               )
               .then(if (tile.isFuture) Modifier else Modifier.clickable(onClick = onClick))
               .semantics {

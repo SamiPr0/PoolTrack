@@ -36,11 +36,12 @@ internal fun AddEntryFab(onClick: () -> Unit, expanded: Boolean, modifier: Modif
       contentColor = pool.onHighlight,
   ) {
     Row(
-        modifier = Modifier.padding(horizontal = if (expanded) EXPANDED_PADDING else 0.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+        modifier =
+            Modifier.padding(horizontal = if (expanded) EXPANDED_PADDING else COLLAPSED_PADDING),
+        horizontalArrangement = Arrangement.spacedBy(ICON_LABEL_GAP, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-      Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(22.dp))
+      Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(ICON_SIZE))
       if (expanded) Text(ADD_ENTRY_LABEL, style = MaterialTheme.typography.titleSmall)
     }
   }
@@ -50,3 +51,12 @@ private val FAB_SIZE = 56.dp
 private val EXPANDED_PADDING = 24.dp
 
 internal const val ADD_ENTRY_LABEL = "Add past entry"
+
+/** No side padding when only the icon shows. */
+private val COLLAPSED_PADDING = 0.dp
+
+/** The gap between the add icon and its label (`Add FAB` in Figma). */
+private val ICON_LABEL_GAP = 10.dp
+
+/** The size of the add icon. */
+private val ICON_SIZE = 22.dp

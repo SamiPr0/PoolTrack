@@ -30,7 +30,7 @@ private fun DateBlock(day: LocalDate, isToday: Boolean) {
   Column(
       horizontalAlignment = Alignment.CenterHorizontally,
       modifier =
-          Modifier.size(46.dp)
+          Modifier.size(DATE_BLOCK_SIZE)
               .background(
                   if (isToday) scheme.primaryContainer else scheme.surfaceContainerHighest,
                   MaterialTheme.shapes.medium,
@@ -114,3 +114,6 @@ internal fun HistoryEntryRow(
 
 /** The tint of a picked row; mirrors the `state/selected` variable of the Figma file (7%). */
 private const val SELECTED_ALPHA = 0.07f
+
+/** The side of the square date block (`History row` in Figma). */
+private val DATE_BLOCK_SIZE = 46.dp

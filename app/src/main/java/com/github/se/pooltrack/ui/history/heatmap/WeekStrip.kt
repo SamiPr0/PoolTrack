@@ -92,7 +92,7 @@ private fun WeekStripDay(day: MonthDay, selected: Boolean, letter: String, onCli
       }
   Column(
       horizontalAlignment = Alignment.CenterHorizontally,
-      verticalArrangement = Arrangement.spacedBy(6.dp),
+      verticalArrangement = Arrangement.spacedBy(DOT_LETTER_GAP),
       modifier =
           Modifier.then(if (day.isFuture) Modifier else Modifier.clickable(onClick = onClick))
               .semantics { contentDescription = description }
@@ -106,22 +106,29 @@ private fun WeekStripDay(day: MonthDay, selected: Boolean, letter: String, onCli
                 .then(
                     when {
                       done -> Modifier.background(scheme.primary)
-                      day.isFuture -> Modifier.border(1.5.dp, scheme.outlineVariant, CircleShape)
+                      day.isFuture ->
+                          Modifier.border(FUTURE_RING_WIDTH, scheme.outlineVariant, CircleShape)
                       else -> Modifier.background(scheme.surfaceContainerHigh)
                     }
                 )
                 .then(
                     when {
-                      selected -> Modifier.border(2.dp, scheme.onSurface, CircleShape)
-                      day.isToday -> Modifier.border(2.dp, pool.highlightStrong, CircleShape)
+                      selected -> Modifier.border(RING_WIDTH, scheme.onSurface, CircleShape)
+                      day.isToday -> Modifier.border(RING_WIDTH, pool.highlightStrong, CircleShape)
                       else -> Modifier
                     }
                 ),
     ) {
       when {
         done ->
-            Icon(Icons.Filled.Check, null, tint = scheme.onPrimary, modifier = Modifier.size(20.dp))
-        day.isToday -> Box(Modifier.size(8.dp).background(pool.highlightStrong, CircleShape))
+            Icon(
+                Icons.Filled.Check,
+                null,
+                tint = scheme.onPrimary,
+                modifier = Modifier.size(CHECK_SIZE),
+            )
+        day.isToday ->
+            Box(Modifier.size(TODAY_DOT_SIZE).background(pool.highlightStrong, CircleShape))
       }
     }
     Text(
@@ -133,3 +140,18 @@ private fun WeekStripDay(day: MonthDay, selected: Boolean, letter: String, onCli
 }
 
 private val DOT_SIZE = 34.dp
+
+/** The gap between a day's dot and its weekday letter. */
+private val DOT_LETTER_GAP = 6.dp
+
+/** The outline of a day that hasn't come yet. */
+private val FUTURE_RING_WIDTH = 1.5.dp
+
+/** The outline of today and of the picked day. */
+private val RING_WIDTH = 2.dp
+
+/** The check in a day with entries. */
+private val CHECK_SIZE = 20.dp
+
+/** The dot inside today's ring. */
+private val TODAY_DOT_SIZE = 8.dp
