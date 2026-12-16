@@ -31,9 +31,6 @@ private const val SECONDS_PER_MINUTE = 60
 /** How far the log title sits from the top of the screen. */
 private val LogTopPadding = 164.dp
 
-/** How far the Save button sits from the bottom of the screen. */
-private val SaveBottomPadding = 20.dp
-
 object PoolStayScreenTestTags {
   const val ENJOY_MESSAGE = "PoolStayScreenEnjoyMessage"
   const val CANCEL_WINDOW_MESSAGE = "PoolStayScreenCancelWindowMessage"
@@ -156,7 +153,7 @@ private fun LogContent(
         enabled = isDistanceValid,
         modifier =
             Modifier.align(Alignment.BottomCenter)
-                .padding(start = spacing.lg, end = spacing.lg, bottom = SaveBottomPadding)
+                .padding(start = spacing.lg, end = spacing.lg, bottom = spacing.s20)
                 .fillMaxWidth()
                 .testTag(PoolStayScreenTestTags.SAVE_BUTTON),
     )
