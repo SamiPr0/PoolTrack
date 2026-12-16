@@ -33,6 +33,7 @@ import com.github.se.pooltrack.ui.components.PoolButton
 import com.github.se.pooltrack.ui.components.PoolSnackbar
 import com.github.se.pooltrack.ui.components.poolGlows
 import com.github.se.pooltrack.ui.theme.PillShape
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.spacing
 import kotlinx.coroutines.launch
 
@@ -42,9 +43,6 @@ object SignInScreenTestTags {
 
 /** The diameter of the round mark above the title (`Mark` in the Figma frame). */
 private val MarkSize = 96.dp
-
-/** The size of the person icon inside the mark. */
-private val MarkIconSize = 44.dp
 
 /**
  * Shown instead of the rest of the app whenever there's no signed-in Google account - PoolTrack
@@ -85,13 +83,14 @@ fun SignInScreen(viewModel: AccountViewModel = viewModel()) {
             modifier = Modifier.size(MarkSize),
             shape = PillShape,
             color = MaterialTheme.colorScheme.surfaceContainer,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            border =
+                BorderStroke(PoolDimens.BorderHairline, MaterialTheme.colorScheme.outlineVariant),
         ) {
           Box(contentAlignment = Alignment.Center) {
             Icon(
                 imageVector = Icons.Rounded.Person,
                 contentDescription = null,
-                modifier = Modifier.size(MarkIconSize),
+                modifier = Modifier.size(PoolDimens.IconButton),
                 tint = MaterialTheme.colorScheme.primary,
             )
           }
