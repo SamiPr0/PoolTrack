@@ -24,7 +24,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -34,8 +33,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.github.se.pooltrack.model.update.AppUpdate
 import com.github.se.pooltrack.ui.components.PoolButton
 import com.github.se.pooltrack.ui.components.PoolButtonStyle
-import com.github.se.pooltrack.ui.theme.PillShape
-import com.github.se.pooltrack.ui.theme.poolColors
+import com.github.se.pooltrack.ui.components.poolGlows
 import com.github.se.pooltrack.ui.theme.spacing
 import java.util.Locale
 
@@ -57,8 +55,6 @@ private val ICON_SIZE = 64.dp
 private val PROGRESS_HEIGHT = 8.dp
 private val NOTES_MAX_HEIGHT = 240.dp
 private val BUTTONS_BOTTOM_PADDING = 20.dp
-private val GLOW_ELEVATION = 6.dp
-private const val GLOW_ALPHA = 0.35f
 
 /**
  * Shown instead of the whole app while a newer release exists: the user must install it before
@@ -158,7 +154,7 @@ private fun Screen(
       modifier =
           Modifier.fillMaxSize()
               .background(MaterialTheme.colorScheme.background)
-              .updateGlow()
+              .poolGlows()
               .testTag(UpdateRequiredScreenTestTags.SCREEN)
   ) {
     Column(
@@ -196,10 +192,7 @@ private fun Screen(
         PoolButton(
             text = confirmText,
             onClick = onConfirm,
-            modifier =
-                Modifier.fillMaxWidth()
-                    .glowShadow()
-                    .testTag(UpdateRequiredScreenTestTags.CONFIRM_BUTTON),
+            modifier = Modifier.fillMaxWidth().testTag(UpdateRequiredScreenTestTags.CONFIRM_BUTTON),
         )
       }
       if (cancelText != null) {
@@ -212,13 +205,6 @@ private fun Screen(
       }
     }
   }
-}
-
-/** The gold glow under the main button (`color/glow/fab`: the highlight at 35%). */
-@Composable
-private fun Modifier.glowShadow(): Modifier {
-  val glow = MaterialTheme.poolColors.highlight.copy(alpha = GLOW_ALPHA)
-  return shadow(GLOW_ELEVATION, PillShape, ambientColor = glow, spotColor = glow)
 }
 
 @Composable
