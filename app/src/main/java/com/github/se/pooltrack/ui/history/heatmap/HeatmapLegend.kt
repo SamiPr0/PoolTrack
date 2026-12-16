@@ -15,7 +15,10 @@ import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.theme.poolColors
 import com.github.se.pooltrack.ui.theme.spacing
 
-/** The shape of a day in the month calendar (Figma: radius 6). */
+/** The corner radius of a day tile in the month calendar. */
+private val DAY_TILE_RADIUS = 6.dp
+
+/** The shape of a day in the month calendar. */
 internal val DayTileShape = RoundedCornerShape(DAY_TILE_RADIUS)
 
 /** The "Less, five squares, More" key explaining the colors, as in the Figma `Legend`. */
@@ -48,9 +51,6 @@ fun HeatmapLegend(modifier: Modifier = Modifier) {
     )
   }
 }
-
-/** The corner radius of a day tile in the month calendar. */
-private val DAY_TILE_RADIUS = 6.dp
 
 /** The side of a square in the legend. */
 private val LEGEND_SWATCH_SIZE = 12.dp
