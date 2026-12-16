@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.theme.PillShape
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.poolColors
 
 /** The look of a [PoolButton]. A disabled button looks the same whatever its style. */
@@ -44,7 +45,7 @@ val PoolButtonHeight: Dp = 56.dp
 val PoolButtonDialogHeight: Dp = 48.dp
 
 /** The blur of the gold halo under a button (`color/glow/fab`: 6 down, 9 blur in Figma). */
-val PoolButtonHaloElevation: Dp = 9.dp
+val PoolButtonHaloElevation: Dp = PoolDimens.Halo
 
 /** The soft gold glow under a pill button or the add button (`color/glow/fab` in Figma). */
 @Composable
@@ -115,7 +116,7 @@ fun PoolButton(
                     contentColor = scheme.onSurface,
                     disabledContentColor = scheme.onSurfaceVariant,
                 ),
-            border = BorderStroke(1.5.dp, scheme.outlineVariant),
+            border = BorderStroke(PoolDimens.BorderStrong, scheme.outlineVariant),
         ) {
           label()
         }

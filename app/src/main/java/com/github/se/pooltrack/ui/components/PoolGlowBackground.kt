@@ -29,6 +29,15 @@ val PoolGlowTopRadius = 230.dp
 /** The radius of the lower glow (a 380 dp circle in the v2 Figma file). */
 val PoolGlowLowerRadius = 190.dp
 
+/** The top glow's centre: this far from the left edge, on the top edge, of a 360 dp frame. */
+private val PoolGlowTopCenter = DpOffset(320.dp, 0.dp)
+
+/** The lower glow's centre: left of the left edge, below the top edge. */
+private val PoolGlowLowerCenter = DpOffset((-40).dp, 450.dp)
+
+/** The alpha of a glow at its outer edge: fully faded out. */
+private const val GLOW_EDGE_ALPHA = 0f
+
 /**
  * The two glows of the Figma pages (`Glow / A` at the top right, `Glow / B` at the left, on a 360
  * dp wide frame), in the colors of the current mode.
@@ -37,8 +46,8 @@ val PoolGlowLowerRadius = 190.dp
 fun poolPageGlows(): List<PoolGlow> {
   val pool = MaterialTheme.poolColors
   return listOf(
-      PoolGlow(pool.glowA, DpOffset(320.dp, 0.dp), PoolGlowTopRadius),
-      PoolGlow(pool.glowB, DpOffset((-40).dp, 450.dp), PoolGlowLowerRadius),
+      PoolGlow(pool.glowA, PoolGlowTopCenter, PoolGlowTopRadius),
+      PoolGlow(pool.glowB, PoolGlowLowerCenter, PoolGlowLowerRadius),
   )
 }
 
@@ -59,7 +68,7 @@ internal fun DrawScope.drawGlows(glows: List<PoolGlow>) {
     drawCircle(
         brush =
             Brush.radialGradient(
-                listOf(glow.color, glow.color.copy(alpha = 0f)),
+                listOf(glow.color, glow.color.copy(alpha = GLOW_EDGE_ALPHA)),
                 center = center,
                 radius = radius,
             ),

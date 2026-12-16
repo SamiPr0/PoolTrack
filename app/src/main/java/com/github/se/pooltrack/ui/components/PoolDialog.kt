@@ -21,6 +21,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import com.github.se.pooltrack.ui.theme.Elevation
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.spacing
 
 /** The dimming behind a dialog: `color/scrim` (black) at 45 %. */
@@ -54,7 +55,7 @@ fun PoolDialog(
         modifier = modifier.padding(MaterialTheme.spacing.lg).widthIn(max = PoolDialogWidth),
         shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(PoolDimens.BorderHairline, MaterialTheme.colorScheme.outlineVariant),
         shadowElevation = Elevation.Overlay,
     ) {
       Column(
