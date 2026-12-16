@@ -14,18 +14,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.theme.spacing
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /** The weekday over the day of the month ("THU" over "8"); today's is tinted. */
 @Composable
 private fun DateBlock(day: LocalDate, isToday: Boolean) {
-  val locale = Locale.getDefault()
+  val locale = LocalLocale.current.platformLocale
   val scheme = MaterialTheme.colorScheme
   Column(
       horizontalAlignment = Alignment.CenterHorizontally,
