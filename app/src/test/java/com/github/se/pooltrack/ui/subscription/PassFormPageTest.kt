@@ -181,7 +181,7 @@ class PassFormPageTest {
 
     composeRule.onNodeWithText("Edit pass").assertExists()
     tag(SubscriptionScreenTestTags.EXPIRATION_DATE_BUTTON).assertIsSelected()
-    tag(SubscriptionScreenTestTags.EXPIRATION_KEEP_BUTTON).assertIsSelected()
+    tag(SubscriptionScreenTestTags.EXPIRES_LINE).assertIsDisplayed()
     tag(SubscriptionScreenTestTags.EDIT_NAME_FIELD).assertTextContains("Summer pass")
     tag(SubscriptionScreenTestTags.EXPIRATION_PRICE_FIELD).assertTextContains("12")
     tag(SubscriptionScreenTestTags.EDIT_NAME_FIELD).performTextClearance()
@@ -193,11 +193,11 @@ class PassFormPageTest {
   }
 
   @Test
-  fun editPage_aPresetReplacesTheKeptDate_andKeepGoesBack() {
+  fun editPage_aPresetReplacesTheKeptDate_andTappingItAgainGoesBack() {
     show(existing.copy(expiresAtEpochMilli = 1_900_000_000_000L), pickedUri = null)
 
     composeRule.onNodeWithText("1 month").performClick()
-    tag(SubscriptionScreenTestTags.EXPIRATION_KEEP_BUTTON).performClick()
+    composeRule.onNodeWithText("1 month").performClick()
     save()
 
     assertEquals(1_900_000_000_000L, saved.single().expires)
