@@ -17,7 +17,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.poolColors
 
 /** The `Pass preview` of the v2 Figma file is 328 by 437.33 dp: a portrait page, 3 to 4. */
@@ -37,7 +37,10 @@ fun PassPreview(uri: String, modifier: Modifier = Modifier) {
               .aspectRatio(PREVIEW_ASPECT_RATIO)
               .clip(shape)
               .background(MaterialTheme.poolColors.qrPaper)
-              .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), shape)
+              .border(
+                  BorderStroke(PoolDimens.BorderHairline, MaterialTheme.colorScheme.outlineVariant),
+                  shape,
+              )
               .testTag(SubscriptionScreenTestTags.PREVIEW),
       contentAlignment = Alignment.Center,
   ) {

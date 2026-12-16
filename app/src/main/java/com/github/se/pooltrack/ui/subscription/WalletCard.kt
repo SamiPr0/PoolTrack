@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.model.subscription.Subscription
 import com.github.se.pooltrack.ui.theme.Elevation
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.poolColors
 import com.github.se.pooltrack.ui.theme.spacing
 
@@ -111,7 +112,7 @@ fun WalletCard(
     }
   }
   val shape = MaterialTheme.shapes.large
-  val border = BorderStroke(1.dp, scheme.outlineVariant)
+  val border = BorderStroke(PoolDimens.BorderHairline, scheme.outlineVariant)
   if (onClick == null) {
     Surface(
         modifier = modifier.fillMaxWidth(),

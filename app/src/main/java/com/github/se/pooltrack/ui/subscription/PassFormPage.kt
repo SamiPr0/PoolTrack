@@ -48,6 +48,7 @@ import com.github.se.pooltrack.ui.components.PoolSegmentedControl
 import com.github.se.pooltrack.ui.components.PoolTopBar
 import com.github.se.pooltrack.ui.components.TopBarLeading
 import com.github.se.pooltrack.ui.theme.PillShape
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.spacing
 import java.math.BigDecimal
 import java.time.Instant
@@ -296,7 +297,7 @@ private fun DateFields(
                 .testTag(SubscriptionScreenTestTags.EXPIRATION_PURCHASE_DATE_BUTTON),
         shape = MaterialTheme.shapes.medium,
         color = scheme.surfaceContainer,
-        border = BorderStroke(1.dp, scheme.outlineVariant),
+        border = BorderStroke(PoolDimens.BorderHairline, scheme.outlineVariant),
     ) {
       Row(
           modifier = Modifier.padding(horizontal = spacing.lg),
@@ -390,7 +391,7 @@ private fun StepButton(
       modifier = modifier.size(STEP_BUTTON_SIZE),
       shape = PillShape,
       color = Color.Transparent,
-      border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+      border = BorderStroke(PoolDimens.BorderHairline, MaterialTheme.colorScheme.outlineVariant),
   ) {
     Box(contentAlignment = Alignment.Center) { content() }
   }

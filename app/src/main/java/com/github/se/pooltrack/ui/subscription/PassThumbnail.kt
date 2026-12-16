@@ -16,6 +16,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.poolColors
 
 /** The width of a pass thumbnail in the v2 Figma file. */
@@ -43,7 +44,10 @@ fun PassThumbnail(
               .size(width = width, height = height)
               .clip(shape)
               .background(MaterialTheme.poolColors.qrPaper)
-              .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), shape)
+              .border(
+                  BorderStroke(PoolDimens.BorderHairline, MaterialTheme.colorScheme.outlineVariant),
+                  shape,
+              )
               .testTag(SubscriptionScreenTestTags.THUMBNAIL),
   ) {
     if (uri.isNotBlank()) {

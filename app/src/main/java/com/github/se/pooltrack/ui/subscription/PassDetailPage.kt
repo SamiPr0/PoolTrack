@@ -22,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.model.subscription.Subscription
 import com.github.se.pooltrack.model.subscription.addedAt
 import com.github.se.pooltrack.model.subscription.hasPdf
@@ -31,10 +30,8 @@ import com.github.se.pooltrack.ui.components.PoolButtonHeight
 import com.github.se.pooltrack.ui.components.PoolButtonStyle
 import com.github.se.pooltrack.ui.components.PoolTopBar
 import com.github.se.pooltrack.ui.components.PoolTopBarAction
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.spacing
-
-/** Vertical padding of a row of the details card (`space/14` in the Figma file). */
-private val DETAIL_ROW_PADDING = 14.dp
 
 /**
  * One pass on a page of its own: its wallet card, a details card (when it was added, the price, the
@@ -141,7 +138,7 @@ private fun DetailsCard(subscription: Subscription) {
       modifier = Modifier.fillMaxWidth(),
       shape = MaterialTheme.shapes.large,
       color = MaterialTheme.colorScheme.surfaceContainer,
-      border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+      border = BorderStroke(PoolDimens.BorderHairline, MaterialTheme.colorScheme.outlineVariant),
   ) {
     Column(modifier = Modifier.padding(horizontal = MaterialTheme.spacing.lg)) {
       rows.forEachIndexed { index, (label, value) ->
@@ -156,7 +153,7 @@ private fun DetailsCard(subscription: Subscription) {
 @Composable
 private fun DetailRow(label: String, value: String) {
   Row(
-      modifier = Modifier.fillMaxWidth().padding(vertical = DETAIL_ROW_PADDING),
+      modifier = Modifier.fillMaxWidth().padding(vertical = MaterialTheme.spacing.s14),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.lg),
   ) {

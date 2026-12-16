@@ -52,6 +52,7 @@ import com.github.se.pooltrack.ui.navigation.Screen
 import com.github.se.pooltrack.ui.navigation.Tab
 import com.github.se.pooltrack.ui.navigation.TopNavigationMenu
 import com.github.se.pooltrack.ui.theme.PillShape
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.poolColors
 import com.github.se.pooltrack.ui.theme.spacing
 import kotlinx.coroutines.launch
@@ -270,7 +271,13 @@ private fun PassesList(
         if (subscriptions.isNotEmpty()) {
           ExtendedFloatingActionButton(
               onClick = onAdd,
-              icon = { Icon(Icons.Filled.Add, contentDescription = null, Modifier.size(22.dp)) },
+              icon = {
+                Icon(
+                    Icons.Filled.Add,
+                    contentDescription = null,
+                    Modifier.size(PoolDimens.IconInButton),
+                )
+              },
               text = { Text("Add pass", style = MaterialTheme.typography.titleSmall) },
               shape = PillShape,
               containerColor = MaterialTheme.poolColors.highlight,
@@ -358,7 +365,7 @@ internal fun EmptyAddCard(onAdd: () -> Unit, modifier: Modifier = Modifier) {
   val stroke =
       remember(density) {
         Stroke(
-            width = with(density) { 1.dp.toPx() },
+            width = with(density) { PoolDimens.BorderHairline.toPx() },
             pathEffect = PathEffect.dashPathEffect(floatArrayOf(DASH_LENGTH, DASH_LENGTH)),
         )
       }
@@ -382,7 +389,7 @@ internal fun EmptyAddCard(onAdd: () -> Unit, modifier: Modifier = Modifier) {
         Icons.Filled.Add,
         contentDescription = null,
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.size(EMPTY_ICON_SIZE),
+        modifier = Modifier.size(spacing.xxl),
     )
     Text(
         text = "No passes yet",
@@ -405,9 +412,6 @@ internal fun EmptyAddCard(onAdd: () -> Unit, modifier: Modifier = Modifier) {
 
 /** The width of the "Add pass" button of the empty state. */
 private val EMPTY_BUTTON_WIDTH = 220.dp
-
-/** The size of the plus above "No passes yet". */
-private val EMPTY_ICON_SIZE = 32.dp
 
 /** Length of a dash, and of the gap after it, on the dashed border of the empty state. */
 private const val DASH_LENGTH = 6f
