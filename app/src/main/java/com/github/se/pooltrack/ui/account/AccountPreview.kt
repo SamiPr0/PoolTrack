@@ -3,15 +3,16 @@ package com.github.se.pooltrack.ui.account
 import android.content.Context
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.model.auth.AuthRepository
 import com.github.se.pooltrack.model.auth.AuthUser
 import com.github.se.pooltrack.ui.components.PoolSnackbar
 import com.github.se.pooltrack.ui.theme.PoolTrackTheme
+import com.github.se.pooltrack.ui.theme.spacing
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 
@@ -40,7 +41,7 @@ private fun SignInPreview(darkTheme: Boolean, withError: Boolean) {
       if (withError) {
         PoolSnackbar(
             message = "Sign-in failed",
-            modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp),
+            modifier = Modifier.align(Alignment.BottomCenter).padding(MaterialTheme.spacing.lg),
         )
       }
     }
