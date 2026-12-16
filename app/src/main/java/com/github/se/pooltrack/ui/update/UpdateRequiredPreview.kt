@@ -9,12 +9,18 @@ import java.io.File
 /** A Medium Phone (411 x 914 dp), the Android Studio device the previews are checked on. */
 private const val MEDIUM_PHONE = "spec:width=411dp,height=914dp"
 
+/** The download progress the "Downloading" previews show, as in Figma (42%). */
+private const val PREVIEW_PROGRESS = 0.42f
+
+/** The size of the previewed update, 12.3 MB as in Figma. */
+private const val PREVIEW_SIZE_BYTES = 12_900_000L
+
 private val PreviewUpdate =
     AppUpdate(
         version = "1.2.0",
         notes = "• New look for every screen\n• Faster pass loading\n• Fixes for the swim log",
         apkUrl = "https://example.com/PoolTrack-1.2.0.apk",
-        sizeBytes = 12_900_000,
+        sizeBytes = PREVIEW_SIZE_BYTES,
         sha256 = null,
     )
 
@@ -40,13 +46,13 @@ internal fun AvailableDarkPreview() {
 @Preview(name = "Downloading · Light", device = MEDIUM_PHONE, showBackground = true)
 @Composable
 internal fun DownloadingLightPreview() {
-  UpdatePreview(UpdateUiState.Downloading(PreviewUpdate, 0.42f), darkTheme = false)
+  UpdatePreview(UpdateUiState.Downloading(PreviewUpdate, PREVIEW_PROGRESS), darkTheme = false)
 }
 
 @Preview(name = "Downloading · Dark", device = MEDIUM_PHONE, showBackground = true)
 @Composable
 internal fun DownloadingDarkPreview() {
-  UpdatePreview(UpdateUiState.Downloading(PreviewUpdate, 0.42f), darkTheme = true)
+  UpdatePreview(UpdateUiState.Downloading(PreviewUpdate, PREVIEW_PROGRESS), darkTheme = true)
 }
 
 @Preview(name = "Ready to install · Light", device = MEDIUM_PHONE, showBackground = true)
@@ -101,7 +107,7 @@ internal fun FailedDarkPreview() {
 @Composable
 internal fun FailedCanSkipLightPreview() {
   UpdatePreview(
-      UpdateUiState.Failed(PreviewUpdate, "Download failed", failures = 3),
+      UpdateUiState.Failed(PreviewUpdate, "Download failed", failures = MAX_FAILURES_BEFORE_SKIP),
       darkTheme = false,
   )
 }
@@ -110,7 +116,7 @@ internal fun FailedCanSkipLightPreview() {
 @Composable
 internal fun FailedCanSkipDarkPreview() {
   UpdatePreview(
-      UpdateUiState.Failed(PreviewUpdate, "Download failed", failures = 3),
+      UpdateUiState.Failed(PreviewUpdate, "Download failed", failures = MAX_FAILURES_BEFORE_SKIP),
       darkTheme = true,
   )
 }

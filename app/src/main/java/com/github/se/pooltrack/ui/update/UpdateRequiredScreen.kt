@@ -49,12 +49,24 @@ object UpdateRequiredScreenTestTags {
   const val SKIP_BUTTON = "UpdateRequiredSkipButton"
 }
 
+/** Bytes in a megabyte, to show the size of the update. */
 private const val BYTES_PER_MB = 1024.0 * 1024.0
+/** Converts a download fraction (0 to 1) to the percentage shown. */
 private const val PERCENT = 100
+/** The side of the gift, check and error icons above the title. */
 private val ICON_SIZE = 64.dp
+/** The height of the download progress bar. */
 private val PROGRESS_HEIGHT = 8.dp
+/** The release notes scroll beyond this height. */
 private val NOTES_MAX_HEIGHT = 240.dp
+/** The gap between the buttons and the bottom edge of the screen. */
 private val BUTTONS_BOTTOM_PADDING = 20.dp
+/** A Markdown heading marker, `#` to `######`, with the space after it. */
+private val HEADING_MARKER = Regex("^#{1,6}\\s*")
+/** A Markdown list marker, `-` or `*`, at the start of a line. */
+private val LIST_MARKER = Regex("^[-*]\\s+")
+/** Three or more line breaks in a row, i.e. two or more blank lines. */
+private val EXTRA_BLANK_LINES = Regex("\n{3,}")
 
 /**
  * Shown instead of the whole app while a newer release exists: the user must install it before
@@ -296,11 +308,11 @@ internal fun String.toPlainNotes(): String =
         .map { line ->
           line
               .trim()
-              .replace(Regex("^#{1,6}\\s*"), "")
-              .replace(Regex("^[-*]\\s+"), "• ")
+              .replace(HEADING_MARKER, "")
+              .replace(LIST_MARKER, "• ")
               .replace("**", "")
               .replace("__", "")
         }
         .joinToString("\n")
-        .replace(Regex("\n{3,}"), "\n\n")
+        .replace(EXTRA_BLANK_LINES, "\n\n")
         .trim()
