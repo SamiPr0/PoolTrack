@@ -92,7 +92,14 @@ class PoolTopBarTest {
             onLeadingClick = { backs++ },
             leadingModifier = Modifier.testTag("leading"),
             centered = true,
-            actions = { PoolTopBarAction(Icons.Filled.Check, "Done", onClick = { actions++ }) },
+            actions = {
+              PoolTopBarAction(
+                  Icons.Filled.Check,
+                  "Done",
+                  onClick = { actions++ },
+                  modifier = Modifier.testTag("action"),
+              )
+            },
         )
       }
     }
@@ -100,6 +107,7 @@ class PoolTopBarTest {
     composeRule.onNodeWithText("Your pass").assertIsDisplayed()
     composeRule.onNodeWithTag("leading").performClick()
     composeRule.onNodeWithContentDescription("Done").performClick()
+    composeRule.onNodeWithTag("action").assertIsDisplayed()
 
     assertEquals(1, backs)
     assertEquals(1, actions)

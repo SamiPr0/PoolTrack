@@ -24,8 +24,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.theme.PillShape
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.spacing
 
 /** The leading icon of a [PoolTopBar]. */
@@ -35,7 +35,7 @@ enum class TopBarLeading {
 }
 
 /** The size of the round icon buttons of a centred top bar. */
-val PoolTopBarButtonSize = 44.dp
+val PoolTopBarButtonSize = PoolDimens.IconButton
 
 /**
  * The top bar of a page: a [leading] icon, the [title] and optional [actions] at the end. Mirrors
@@ -57,7 +57,7 @@ fun PoolTopBar(
 ) {
   val scheme = MaterialTheme.colorScheme
   Row(
-      modifier = modifier.fillMaxWidth().height(48.dp),
+      modifier = modifier.fillMaxWidth().height(PoolDimens.TopBarHeight),
       verticalAlignment = Alignment.CenterVertically,
   ) {
     val icon: @Composable () -> Unit = {
@@ -72,7 +72,7 @@ fun PoolTopBar(
           modifier = leadingModifier.size(PoolTopBarButtonSize),
           shape = PillShape,
           color = scheme.surfaceContainer,
-          border = BorderStroke(1.dp, scheme.outlineVariant),
+          border = BorderStroke(PoolDimens.BorderHairline, scheme.outlineVariant),
       ) {
         Box(contentAlignment = Alignment.Center) { icon() }
       }
@@ -118,7 +118,11 @@ fun PoolTopBarAction(
       color = MaterialTheme.colorScheme.surfaceContainer,
   ) {
     Box(contentAlignment = Alignment.Center) {
-      Icon(icon, contentDescription = description, modifier = Modifier.size(22.dp))
+      Icon(
+          icon,
+          contentDescription = description,
+          modifier = Modifier.size(PoolDimens.IconInButton),
+      )
     }
   }
 }
