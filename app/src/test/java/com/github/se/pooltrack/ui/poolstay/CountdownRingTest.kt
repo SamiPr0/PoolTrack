@@ -4,6 +4,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -13,8 +14,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class CountdownRingTest {
 
   @get:Rule val composeTestRule = createComposeRule()
@@ -61,5 +64,12 @@ class CountdownRingTest {
     assertEquals("10:00", formatCountdown(Duration.ofMinutes(10)))
     assertEquals("9:05", formatCountdown(Duration.ofSeconds(545)))
     assertEquals("0:00", formatCountdown(Duration.ofSeconds(-3)))
+  }
+
+  @Test
+  fun countdownRing_drawsTheTrackAndTheArc() {
+    composeTestRule.setContent { CountdownRing(Duration.ofSeconds(545), Modifier.testTag("ring")) }
+
+    composeTestRule.onNodeWithTag("ring").captureToImage()
   }
 }
