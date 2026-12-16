@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 
 /** A signed-out repository for the previews: nobody is signed in and signing in always fails. */
-private object PreviewAuthRepository : AuthRepository {
+internal object PreviewAuthRepository : AuthRepository {
   override fun getCurrentUser(): Flow<AuthUser?> = flowOf(null)
 
   override suspend fun signInWithGoogle(context: Context): Result<AuthUser> =
@@ -49,28 +49,28 @@ private fun SignInPreview(darkTheme: Boolean, withError: Boolean) {
 
 @Preview(name = "Sign in - Light", device = PreviewDevice, showSystemUi = true)
 @Composable
-private fun SignInLightPreview() = SignInPreview(darkTheme = false, withError = false)
+internal fun SignInLightPreview() = SignInPreview(darkTheme = false, withError = false)
 
 @Preview(name = "Sign in - Dark", device = PreviewDevice, showSystemUi = true)
 @Composable
-private fun SignInDarkPreview() = SignInPreview(darkTheme = true, withError = false)
+internal fun SignInDarkPreview() = SignInPreview(darkTheme = true, withError = false)
 
 @Preview(name = "Sign in error - Light", device = PreviewDevice, showSystemUi = true)
 @Composable
-private fun SignInErrorLightPreview() = SignInPreview(darkTheme = false, withError = true)
+internal fun SignInErrorLightPreview() = SignInPreview(darkTheme = false, withError = true)
 
 @Preview(name = "Sign in error - Dark", device = PreviewDevice, showSystemUi = true)
 @Composable
-private fun SignInErrorDarkPreview() = SignInPreview(darkTheme = true, withError = true)
+internal fun SignInErrorDarkPreview() = SignInPreview(darkTheme = true, withError = true)
 
 @Preview(name = "Account dialog - Light", device = PreviewDevice, showSystemUi = true)
 @Composable
-private fun AccountDialogLightPreview() {
+internal fun AccountDialogLightPreview() {
   PoolTrackTheme(darkTheme = false) { AccountDialog(PreviewUser, onDismiss = {}, onSignOut = {}) }
 }
 
 @Preview(name = "Account dialog - Dark", device = PreviewDevice, showSystemUi = true)
 @Composable
-private fun AccountDialogDarkPreview() {
+internal fun AccountDialogDarkPreview() {
   PoolTrackTheme(darkTheme = true) { AccountDialog(PreviewUser, onDismiss = {}, onSignOut = {}) }
 }
