@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.theme.PillShape
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.poolColors
 
 /** The look of a [PoolButton]. A disabled button looks the same whatever its style. */
@@ -44,7 +45,14 @@ val PoolButtonHeight: Dp = 56.dp
 val PoolButtonDialogHeight: Dp = 48.dp
 
 /** The blur of the gold halo under a button (`color/glow/fab`: 6 down, 9 blur in Figma). */
-val PoolButtonHaloElevation: Dp = 9.dp
+val PoolButtonHaloElevation: Dp = PoolDimens.Halo
+
+/** The soft gold glow under a pill button or the add button (`color/glow/fab` in Figma). */
+@Composable
+fun Modifier.poolButtonHalo(): Modifier {
+  val glow = MaterialTheme.poolColors.glowFab
+  return shadow(PoolButtonHaloElevation, PillShape, ambientColor = glow, spotColor = glow)
+}
 
 /**
  * The app's button, a pill. Mirrors the `Button` component set of the v2 Figma file: one [style]
@@ -65,13 +73,7 @@ fun PoolButton(
 ) {
   val scheme = MaterialTheme.colorScheme
   val pool = MaterialTheme.poolColors
-  val glow = pool.glowFab
-  val haloed =
-      if (halo && enabled) {
-        modifier.shadow(PoolButtonHaloElevation, PillShape, ambientColor = glow, spotColor = glow)
-      } else {
-        modifier
-      }
+  val haloed = if (halo && enabled) modifier.poolButtonHalo() else modifier
   val sized = haloed.height(height)
   val label: @Composable RowScope.() -> Unit = {
     if (icon != null) {
@@ -114,7 +116,7 @@ fun PoolButton(
                     contentColor = scheme.onSurface,
                     disabledContentColor = scheme.onSurfaceVariant,
                 ),
-            border = BorderStroke(1.5.dp, scheme.outlineVariant),
+            border = BorderStroke(PoolDimens.BorderStrong, scheme.outlineVariant),
         ) {
           label()
         }
