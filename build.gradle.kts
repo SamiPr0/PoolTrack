@@ -17,6 +17,8 @@ sonar {
         property("sonar.projectKey", "SamiPr0_PoolTrack")
         property("sonar.organization", "samipr0")
         property("sonar.host.url", "https://sonarcloud.io")
+        // Android Studio previews only show a screen; nothing runs them in the unit tests.
+        property("sonar.coverage.exclusions", "**/*Preview.kt")
         property(
             "sonar.coverage.jacoco.xmlReportPaths",
             file("app/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml").absolutePath,
