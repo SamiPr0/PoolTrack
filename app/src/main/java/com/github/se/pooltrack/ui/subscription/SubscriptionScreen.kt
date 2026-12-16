@@ -37,6 +37,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -352,6 +353,14 @@ internal fun EmptyAddCard(onAdd: () -> Unit, modifier: Modifier = Modifier) {
   val color = MaterialTheme.colorScheme.outline
   val shape = MaterialTheme.shapes.large
   val spacing = MaterialTheme.spacing
+  val density = LocalDensity.current
+  val stroke =
+      remember(density) {
+        Stroke(
+            width = with(density) { 1.dp.toPx() },
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f)),
+        )
+      }
   Column(
       modifier =
           modifier
@@ -361,11 +370,7 @@ internal fun EmptyAddCard(onAdd: () -> Unit, modifier: Modifier = Modifier) {
                 drawRoundRect(
                     color = color,
                     cornerRadius = CornerRadius(16.dp.toPx()),
-                    style =
-                        Stroke(
-                            width = 1.dp.toPx(),
-                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f)),
-                        ),
+                    style = stroke,
                 )
               }
               .padding(spacing.xl),

@@ -382,7 +382,7 @@ private fun EntriesField(entriesText: String, onChange: (String) -> Unit) {
 @Composable
 private fun StepButton(
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier,
     content: @Composable () -> Unit,
 ) {
   Surface(

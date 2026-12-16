@@ -154,8 +154,8 @@ private fun CardFooter(subscription: Subscription) {
 /** The 4 dp strip of alternating cranberry and white stripes on top of the active pass. */
 @Composable
 private fun CandyEdge() {
-  val red = MaterialTheme.poolColors.accentRed
-  val white = MaterialTheme.poolColors.laneWhite
+  val red = MaterialTheme.poolColors.accentRed.copy(alpha = CANDY_STRIPE_ALPHA)
+  val white = MaterialTheme.poolColors.laneWhite.copy(alpha = CANDY_STRIPE_ALPHA)
   Canvas(
       modifier =
           Modifier.fillMaxWidth()
@@ -170,7 +170,6 @@ private fun CandyEdge() {
           color = if (isRed) red else white,
           topLeft = Offset(x, 0f),
           size = Size(stripe.coerceAtMost(size.width - x), size.height),
-          alpha = CANDY_STRIPE_ALPHA,
       )
       x += stripe
       isRed = !isRed

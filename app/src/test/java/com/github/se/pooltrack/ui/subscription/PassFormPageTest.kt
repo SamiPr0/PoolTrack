@@ -204,6 +204,20 @@ class PassFormPageTest {
   }
 
   @Test
+  fun addPage_aSecondPresetReplacesTheFirst_andTappingTheSelectedOneClearsIt() {
+    show(pickedUri = "content://picked.png")
+
+    tag(SubscriptionScreenTestTags.EXPIRATION_DATE_BUTTON).performClick()
+    composeRule.onNodeWithText("1 month").performClick()
+    composeRule.onNodeWithText("6 months").performClick()
+    tag(SubscriptionScreenTestTags.EXPIRES_LINE).assertIsDisplayed()
+    composeRule.onNodeWithText("6 months").performClick()
+
+    tag(SubscriptionScreenTestTags.EXPIRES_LINE).assertDoesNotExist()
+    tag(SubscriptionScreenTestTags.EXPIRATION_CONFIRM_BUTTON).assertIsNotEnabled()
+  }
+
+  @Test
   fun editPage_ofAnEntryPass_prefillsTheLimit_andSwitchingToNoLimitDropsIt() {
     show(existing.copy(maxEntries = 8), pickedUri = null)
 

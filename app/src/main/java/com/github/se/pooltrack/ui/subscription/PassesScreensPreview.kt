@@ -89,15 +89,15 @@ private fun ListSheet(withActive: Boolean) {
   }
 }
 
-@PassesPreviews @Composable private fun PassesListPreview() = Page { ListSheet(withActive = true) }
+@PassesPreviews @Composable internal fun PassesListPreview() = Page { ListSheet(withActive = true) }
 
 @PassesPreviews
 @Composable
-private fun PassesListNoActivePreview() = Page { ListSheet(withActive = false) }
+internal fun PassesListNoActivePreview() = Page { ListSheet(withActive = false) }
 
 @PassesPreviews
 @Composable
-private fun PassesEmptyPreview() = Page {
+internal fun PassesEmptyPreview() = Page {
   EmptyAddCard(onAdd = {}, modifier = Modifier.padding(16.dp))
 }
 
@@ -117,19 +117,19 @@ private fun Detail(subscription: Subscription, isActive: Boolean, usedCount: Int
 
 @PassesPreviews
 @Composable
-private fun PassDetailActivePreview() = Page { Detail(unlimited, isActive = true) }
+internal fun PassDetailActivePreview() = Page { Detail(unlimited, isActive = true) }
 
 @PassesPreviews
 @Composable
-private fun PassDetailInactivePreview() = Page { Detail(entries, isActive = false, usedCount = 6) }
+internal fun PassDetailInactivePreview() = Page { Detail(entries, isActive = false, usedCount = 6) }
 
 @PassesPreviews
 @Composable
-private fun PassDetailExpiredPreview() = Page { Detail(expired, isActive = false) }
+internal fun PassDetailExpiredPreview() = Page { Detail(expired, isActive = false) }
 
 @PassesPreviews
 @Composable
-private fun DeletePassPreview() = Page {
+internal fun DeletePassPreview() = Page {
   Detail(entries, isActive = false, usedCount = 6)
   DeletePassDialog(subscription = entries, entryCount = 6, onConfirm = {}, onDismiss = {})
 }
@@ -146,18 +146,18 @@ private fun Form(initial: Subscription?, pickedUri: String?) {
 
 @PassesPreviews
 @Composable
-private fun EditPassPreview() = Page { Form(initial = unlimited, pickedUri = null) }
+internal fun EditPassPreview() = Page { Form(initial = unlimited, pickedUri = null) }
 
 @PassesPreviews
 @Composable
-private fun EditPassByEntriesPreview() = Page { Form(initial = entries, pickedUri = null) }
+internal fun EditPassByEntriesPreview() = Page { Form(initial = entries, pickedUri = null) }
 
 @PassesPreviews
 @Composable
-private fun EditPassNoLimitPreview() = Page {
+internal fun EditPassNoLimitPreview() = Page {
   Form(initial = entries.copy(maxEntries = null), pickedUri = null)
 }
 
 @PassesPreviews
 @Composable
-private fun AddPassPreview() = Page { Form(initial = null, pickedUri = "") }
+internal fun AddPassPreview() = Page { Form(initial = null, pickedUri = "") }

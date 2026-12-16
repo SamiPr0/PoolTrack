@@ -7,6 +7,7 @@ import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContract
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -38,6 +39,7 @@ import com.github.se.pooltrack.ui.account.AccountViewModel
 import com.github.se.pooltrack.ui.navigation.NavigationActions
 import com.github.se.pooltrack.ui.navigation.NavigationTestTags
 import com.github.se.pooltrack.ui.navigation.Screen
+import com.github.se.pooltrack.ui.theme.PoolTrackTheme
 import com.github.se.pooltrack.utils.FakeAuthRepository
 import com.github.se.pooltrack.utils.FakeEntryRepository
 import com.github.se.pooltrack.utils.FakeSubscriptionRepository
@@ -540,5 +542,22 @@ class SubscriptionScreenTest {
     tag(NavigationTestTags.HOME_TAB).performClick()
 
     tag(SubscriptionScreenTestTags.EMPTY_ADD_BUTTON).assertIsDisplayed()
+  }
+
+  // ---------- states without their optional parameters ----------
+
+  @Test
+  fun emptyAndNoActiveStates_composeWithoutAModifier() {
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = false) {
+        Column {
+          NoActivePass()
+          EmptyAddCard(onAdd = {})
+        }
+      }
+    }
+
+    composeRule.onNodeWithText("No active pass").assertIsDisplayed()
+    composeRule.onNodeWithText("No passes yet").assertIsDisplayed()
   }
 }
