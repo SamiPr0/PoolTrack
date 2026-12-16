@@ -16,7 +16,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.model.swim.CANCEL_WINDOW
 import java.time.Duration
@@ -27,7 +26,14 @@ val CountdownRingSize: Dp = 200.dp
 private val RingStroke = 10.dp
 
 /** Where the duck sits on the ring, from the ring's top-left corner (the Figma frame). */
-private val DuckOffset = DpOffset(112.dp, (-18).dp)
+private val DuckOffsetX = 112.dp
+private val DuckOffsetY = (-18).dp
+
+/** A full turn, in degrees. */
+private const val FULL_CIRCLE_DEGREES = 360f
+
+/** Where the arc starts: 12 o'clock (Canvas angles run clockwise from 3 o'clock). */
+private const val ARC_START_DEGREES = -90f
 
 /** How much of the cancel window is left, from 1 (just entered) to 0, clamped to that range. */
 fun cancelProgress(remaining: Duration, window: Duration = CANCEL_WINDOW): Float =
@@ -48,8 +54,16 @@ fun CountdownRing(remaining: Duration, modifier: Modifier = Modifier) {
       val stroke = Stroke(width = RingStroke.toPx(), cap = StrokeCap.Butt)
       val inset = RingStroke.toPx() / 2
       val arcSize = Size(size.width - 2 * inset, size.height - 2 * inset)
-      drawArc(track, 0f, 360f, false, Offset(inset, inset), arcSize, style = stroke)
-      drawArc(arc, -90f, 360f * progress, false, Offset(inset, inset), arcSize, style = stroke)
+      drawArc(track, 0f, FULL_CIRCLE_DEGREES, false, Offset(inset, inset), arcSize, style = stroke)
+      drawArc(
+          arc,
+          ARC_START_DEGREES,
+          FULL_CIRCLE_DEGREES * progress,
+          false,
+          Offset(inset, inset),
+          arcSize,
+          style = stroke,
+      )
     }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
       Text(
@@ -64,6 +78,6 @@ fun CountdownRing(remaining: Duration, modifier: Modifier = Modifier) {
           color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     }
-    RubberDuck(modifier = Modifier.align(Alignment.TopStart).offset(DuckOffset.x, DuckOffset.y))
+    RubberDuck(modifier = Modifier.align(Alignment.TopStart).offset(DuckOffsetX, DuckOffsetY))
   }
 }

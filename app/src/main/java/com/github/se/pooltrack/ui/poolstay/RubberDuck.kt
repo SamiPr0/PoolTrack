@@ -20,7 +20,10 @@ val DuckWidth: Dp = 33.dp
 /** The height of the [RubberDuck]. */
 val DuckHeight: Dp = 22.dp
 
-/** The drawing's own coordinate space, in the units of the Figma vector. */
+/**
+ * The drawing's own coordinate space, in the units of the Figma vector. The shapes below are that
+ * vector's five ellipses as `(centre x, centre y, radius x, radius y)`; keep them as drawn.
+ */
 private const val DuckViewWidth = 33f
 private const val DuckViewHeight = 22f
 

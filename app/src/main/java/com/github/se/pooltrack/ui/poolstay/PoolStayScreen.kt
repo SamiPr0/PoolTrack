@@ -26,6 +26,8 @@ import com.github.se.pooltrack.ui.theme.spacing
 import java.time.Duration
 import java.util.Locale
 
+private const val SECONDS_PER_MINUTE = 60
+
 /** How far the log title sits from the top of the screen. */
 private val LogTopPadding = 164.dp
 
@@ -164,5 +166,10 @@ private fun LogContent(
 /** Formats [remaining] as `m:ss`, e.g. `9:05`. */
 fun formatCountdown(remaining: Duration): String {
   val seconds = remaining.seconds.coerceAtLeast(0)
-  return String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60)
+  return String.format(
+      Locale.ROOT,
+      "%d:%02d",
+      seconds / SECONDS_PER_MINUTE,
+      seconds % SECONDS_PER_MINUTE,
+  )
 }

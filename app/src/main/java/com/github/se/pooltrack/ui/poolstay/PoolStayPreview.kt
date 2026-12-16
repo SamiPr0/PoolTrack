@@ -6,7 +6,15 @@ import com.github.se.pooltrack.model.entry.Entry
 import com.github.se.pooltrack.ui.theme.PoolTrackTheme
 import java.time.Duration
 
+/** The Medium Phone: 411 x 914 dp at 420 dpi. */
 private const val MEDIUM_PHONE = "spec:width=411dp,height=914dp,dpi=420"
+
+private const val PREVIEW_ELAPSED_SECONDS = 55L
+private const val PREVIEW_REMAINING_SECONDS = 545L
+
+/** A distance that is valid, and one that is not (below the minimum). */
+private const val TYPED_DISTANCE = "1250"
+private const val INVALID_DISTANCE = "0"
 
 private val PreviewEntry = Entry(timestampEpochMilli = 0L, awaitingDistance = true)
 
@@ -23,7 +31,11 @@ private fun PoolStayPreviewScreen(
 }
 
 private val InThePool =
-    PoolStayState.CancelWindow(PreviewEntry, Duration.ofSeconds(55), Duration.ofSeconds(545))
+    PoolStayState.CancelWindow(
+        PreviewEntry,
+        Duration.ofSeconds(PREVIEW_ELAPSED_SECONDS),
+        Duration.ofSeconds(PREVIEW_REMAINING_SECONDS),
+    )
 private val LogDistance = PoolStayState.LogRequired(PreviewEntry)
 
 @Preview(name = "In the pool · Light", device = MEDIUM_PHONE, showBackground = true)
@@ -44,16 +56,20 @@ private fun LogDistanceDarkPreview() = PoolStayPreviewScreen(true, LogDistance, 
 
 @Preview(name = "Log distance typed · Light", device = MEDIUM_PHONE, showBackground = true)
 @Composable
-private fun LogDistanceTypedLightPreview() = PoolStayPreviewScreen(false, LogDistance, "1250", true)
+private fun LogDistanceTypedLightPreview() =
+    PoolStayPreviewScreen(false, LogDistance, TYPED_DISTANCE, true)
 
 @Preview(name = "Log distance typed · Dark", device = MEDIUM_PHONE, showBackground = true)
 @Composable
-private fun LogDistanceTypedDarkPreview() = PoolStayPreviewScreen(true, LogDistance, "1250", true)
+private fun LogDistanceTypedDarkPreview() =
+    PoolStayPreviewScreen(true, LogDistance, TYPED_DISTANCE, true)
 
 @Preview(name = "Log distance error · Light", device = MEDIUM_PHONE, showBackground = true)
 @Composable
-private fun LogDistanceErrorLightPreview() = PoolStayPreviewScreen(false, LogDistance, "0", false)
+private fun LogDistanceErrorLightPreview() =
+    PoolStayPreviewScreen(false, LogDistance, INVALID_DISTANCE, false)
 
 @Preview(name = "Log distance error · Dark", device = MEDIUM_PHONE, showBackground = true)
 @Composable
-private fun LogDistanceErrorDarkPreview() = PoolStayPreviewScreen(true, LogDistance, "0", false)
+private fun LogDistanceErrorDarkPreview() =
+    PoolStayPreviewScreen(true, LogDistance, INVALID_DISTANCE, false)
