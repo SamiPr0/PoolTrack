@@ -62,6 +62,7 @@ import com.github.se.pooltrack.ui.components.PoolTopBar
 import com.github.se.pooltrack.ui.components.poolGlows
 import com.github.se.pooltrack.ui.navigation.NavigationActions
 import com.github.se.pooltrack.ui.navigation.NavigationTestTags
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.spacing
 import java.time.Duration
 
@@ -121,7 +122,7 @@ internal fun ShowPassPage(onBack: () -> Unit, content: @Composable ColumnScope.(
               Modifier.fillMaxSize()
                   .padding(paddingValues)
                   .padding(horizontal = MaterialTheme.spacing.lg)
-                  .padding(bottom = PagePaddingBottom),
+                  .padding(bottom = MaterialTheme.spacing.s20),
           verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
       ) {
         PoolTopBar(
@@ -136,19 +137,11 @@ internal fun ShowPassPage(onBack: () -> Unit, content: @Composable ColumnScope.(
   }
 }
 
-/** The page's bottom padding (`space/20`). */
-private val PagePaddingBottom = 20.dp
-
 /** The radius of the loading card (`radius/20`). */
 private val LoadingCardShape = RoundedCornerShape(20.dp)
 
-/** The outline width of the loading card. */
-private val LoadingCardBorderWidth = 1.dp
-
 /** The size of the icon above the cooldown and no-subscription messages. */
 private val MessageIconSize = 64.dp
-
-private val ProgressRingSize = 44.dp
 
 /** How much the Accepted button is dimmed while the pass is still loading. */
 private const val ACCEPT_LOADING_ALPHA = 0.4f
@@ -284,7 +277,7 @@ internal fun PassCardAndAccept(
                     if (loaded) Modifier
                     else
                         Modifier.border(
-                            LoadingCardBorderWidth,
+                            PoolDimens.BorderHairline,
                             scheme.outlineVariant,
                             LoadingCardShape,
                         )
@@ -306,7 +299,7 @@ internal fun PassCardAndAccept(
       if (bitmap == null) {
         CircularProgressIndicator(
             modifier =
-                Modifier.size(ProgressRingSize)
+                Modifier.size(PoolDimens.IconButton)
                     .testTag(SubscriptionQuickViewScreenTestTags.LOADING_INDICATOR),
         )
       } else {
