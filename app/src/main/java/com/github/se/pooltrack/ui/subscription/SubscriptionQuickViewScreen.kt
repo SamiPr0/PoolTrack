@@ -142,6 +142,12 @@ private val PagePaddingBottom = 20.dp
 /** The radius of the loading card (`radius/20`). */
 private val LoadingCardShape = RoundedCornerShape(20.dp)
 
+/** The outline width of the loading card. */
+private val LoadingCardBorderWidth = 1.dp
+
+/** The size of the icon above the cooldown and no-subscription messages. */
+private val MessageIconSize = 64.dp
+
 private val ProgressRingSize = 44.dp
 
 /** How much the Accepted button is dimmed while the pass is still loading. */
@@ -158,7 +164,7 @@ private fun NoActiveSubscriptionMessage(modifier: Modifier = Modifier) {
     Icon(
         imageVector = Icons.Filled.Person,
         contentDescription = null,
-        modifier = Modifier.size(64.dp),
+        modifier = Modifier.size(MessageIconSize),
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     Text(
@@ -186,7 +192,7 @@ private fun CooldownLockedMessage(cooldown: Duration, modifier: Modifier = Modif
     Icon(
         imageVector = Icons.Filled.Lock,
         contentDescription = null,
-        modifier = Modifier.size(64.dp),
+        modifier = Modifier.size(MessageIconSize),
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     Text(
@@ -276,7 +282,12 @@ internal fun PassCardAndAccept(
                 .background(if (loaded) Color.White else scheme.surfaceContainer)
                 .then(
                     if (loaded) Modifier
-                    else Modifier.border(1.dp, scheme.outlineVariant, LoadingCardShape)
+                    else
+                        Modifier.border(
+                            LoadingCardBorderWidth,
+                            scheme.outlineVariant,
+                            LoadingCardShape,
+                        )
                 )
                 .clipToBounds()
                 .onSizeChanged {

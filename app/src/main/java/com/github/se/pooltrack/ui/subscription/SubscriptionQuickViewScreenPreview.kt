@@ -18,12 +18,15 @@ private const val PAGE_HEIGHT = 1000
 private const val QR_MODULE_SIZE = 16f
 private const val QR_SEED = 7
 
+/** The dark ink of the fake pass page (`qr-ink`). */
+private val QR_INK = AndroidColor.rgb(0x0A, 0x14, 0x24)
+
 /** A fake (not scannable) pass page: ink modules on white, only to look at the layout. */
 private fun previewPage(): Bitmap {
   val bitmap = Bitmap.createBitmap(PAGE_WIDTH, PAGE_HEIGHT, Bitmap.Config.ARGB_8888)
   val canvas = Canvas(bitmap)
   canvas.drawColor(AndroidColor.WHITE)
-  val ink = Paint().apply { color = AndroidColor.rgb(0x0A, 0x14, 0x24) }
+  val ink = Paint().apply { color = QR_INK }
   val random = Random(QR_SEED)
   val left = (PAGE_WIDTH - QR_MODULES * QR_MODULE_SIZE) / 2f
   val top = (PAGE_HEIGHT - QR_MODULES * QR_MODULE_SIZE) / 2f
