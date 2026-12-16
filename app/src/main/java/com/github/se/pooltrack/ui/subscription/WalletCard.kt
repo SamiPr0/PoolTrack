@@ -28,17 +28,18 @@ import com.github.se.pooltrack.ui.theme.Elevation
 import com.github.se.pooltrack.ui.theme.poolColors
 import com.github.se.pooltrack.ui.theme.spacing
 
+/** Height of the candy edge on top of the active pass. */
 private val CANDY_EDGE_HEIGHT = 4.dp
+/** Width of one red or white stripe of the candy edge. */
 private val CANDY_STRIPE_WIDTH = 15.dp
+/** Opacity of the candy stripes. */
 private const val CANDY_STRIPE_ALPHA = 0.9f
+/** Height of a segment of the validity bar. */
 private val BAR_SEGMENT_HEIGHT = 8.dp
+/** Gap above the thumbnail, inside the card (below the candy edge on the active pass). */
 private val THUMBNAIL_TOP = 15.dp
+/** Gap between the thumbnail and the end of the card. */
 private val THUMBNAIL_END = 17.dp
-
-/**
- * Room the name keeps free at its end for the thumbnail (48 dp wide, 16 dp from the card's end).
- */
-private val NAME_END_PADDING = 56.dp
 
 /**
  * A pass as a card, the `Wallet card` of the v2 Figma file: its name, what kind of validity it has
@@ -60,6 +61,8 @@ fun WalletCard(
 ) {
   val scheme = MaterialTheme.colorScheme
   val validity = passValidity(subscription, usedCount)
+  // The name leaves room at its end for the thumbnail.
+  val nameEndPadding = PASS_THUMBNAIL_WIDTH + MaterialTheme.spacing.sm
   val content: @Composable () -> Unit = {
     Box {
       Column {
@@ -75,7 +78,7 @@ fun WalletCard(
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
               modifier =
-                  Modifier.fillMaxWidth().padding(end = if (showExtras) NAME_END_PADDING else 0.dp),
+                  Modifier.fillMaxWidth().padding(end = if (showExtras) nameEndPadding else 0.dp),
           )
           if (validity != null) {
             Text(

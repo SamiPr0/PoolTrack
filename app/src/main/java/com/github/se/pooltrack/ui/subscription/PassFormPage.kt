@@ -360,7 +360,7 @@ private fun EntriesField(entriesText: String, onChange: (String) -> Unit) {
             modifier = Modifier.padding(end = MaterialTheme.spacing.md),
         ) {
           StepButton(
-              onClick = { onChange((count - 1).coerceAtLeast(1).toString()) },
+              onClick = { onChange((count - 1).coerceAtLeast(MIN_ENTRIES).toString()) },
               modifier = Modifier.testTag(SubscriptionScreenTestTags.ENTRIES_MINUS),
           ) {
             Text("−", modifier = Modifier.semantics { contentDescription = "Fewer entries" })
@@ -410,5 +410,10 @@ private fun poolFieldColors(): TextFieldColors {
   )
 }
 
+/** The fewest entries a pass can be good for. */
+private const val MIN_ENTRIES = 1
+
+/** Height of the "Bought on" field. */
 private val BOUGHT_ON_HEIGHT = 56.dp
+/** Size of the round minus and plus buttons of the entries field. */
 private val STEP_BUTTON_SIZE = 36.dp

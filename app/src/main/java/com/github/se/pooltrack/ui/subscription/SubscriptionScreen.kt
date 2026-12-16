@@ -352,13 +352,14 @@ internal fun NoActivePass(modifier: Modifier = Modifier) {
 internal fun EmptyAddCard(onAdd: () -> Unit, modifier: Modifier = Modifier) {
   val color = MaterialTheme.colorScheme.outline
   val shape = MaterialTheme.shapes.large
+  val corner = shape.topStart
   val spacing = MaterialTheme.spacing
   val density = LocalDensity.current
   val stroke =
       remember(density) {
         Stroke(
             width = with(density) { 1.dp.toPx() },
-            pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f)),
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(DASH_LENGTH, DASH_LENGTH)),
         )
       }
   Column(
@@ -369,7 +370,7 @@ internal fun EmptyAddCard(onAdd: () -> Unit, modifier: Modifier = Modifier) {
               .drawBehind {
                 drawRoundRect(
                     color = color,
-                    cornerRadius = CornerRadius(16.dp.toPx()),
+                    cornerRadius = CornerRadius(corner.toPx(size, this)),
                     style = stroke,
                 )
               }
@@ -381,7 +382,7 @@ internal fun EmptyAddCard(onAdd: () -> Unit, modifier: Modifier = Modifier) {
         Icons.Filled.Add,
         contentDescription = null,
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.size(32.dp),
+        modifier = Modifier.size(EMPTY_ICON_SIZE),
     )
     Text(
         text = "No passes yet",
@@ -402,6 +403,13 @@ internal fun EmptyAddCard(onAdd: () -> Unit, modifier: Modifier = Modifier) {
   }
 }
 
+/** The width of the "Add pass" button of the empty state. */
 private val EMPTY_BUTTON_WIDTH = 220.dp
+
+/** The size of the plus above "No passes yet". */
+private val EMPTY_ICON_SIZE = 32.dp
+
+/** Length of a dash, and of the gap after it, on the dashed border of the empty state. */
+private const val DASH_LENGTH = 6f
 private const val OTHER_PASSES_TITLE = "Other passes"
 private const val PASSES_TITLE = "Passes"

@@ -11,26 +11,41 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.model.subscription.Subscription
 import com.github.se.pooltrack.ui.components.SectionHeader
 import com.github.se.pooltrack.ui.theme.PoolTrackTheme
+import com.github.se.pooltrack.ui.theme.spacing
 import java.time.Duration
 import java.time.Instant
+
+/** Size of the Medium Phone of Android Studio. */
+private const val MEDIUM_PHONE = "spec:width=411dp,height=914dp,dpi=420"
 
 /** Medium Phone, Light and Dark: open a view below in Android Studio to compare it with Figma. */
 @Preview(
     name = "Light",
-    device = "spec:width=411dp,height=914dp,dpi=420",
+    device = MEDIUM_PHONE,
     showBackground = true,
 )
 @Preview(
     name = "Dark",
-    device = "spec:width=411dp,height=914dp,dpi=420",
+    device = MEDIUM_PHONE,
     showBackground = true,
     uiMode = Configuration.UI_MODE_NIGHT_YES,
 )
 annotation class PassesPreviews
+
+// Sample data of the previews, after the passes of the Figma frames.
+private const val UNLIMITED_ADDED_DAYS_AGO = 120L
+private const val UNLIMITED_DAYS_LEFT = 240L
+private const val UNLIMITED_PRICE = 590.0
+private const val ENTRIES_ADDED_DAYS_AGO = 60L
+private const val ENTRIES_LIMIT = 10
+private const val ENTRIES_USED = 6
+private const val ENTRIES_PRICE = 85.0
+private const val EXPIRED_ADDED_DAYS_AGO = 400L
+private const val EXPIRED_DAYS_AGO = 35L
+private const val EXPIRED_PRICE = 540.0
 
 private val now: Instant = Instant.now()
 
@@ -39,9 +54,9 @@ private val unlimited =
         id = "unlimited",
         uri = "",
         displayName = "Unlimited pass",
-        addedAtEpochMilli = now.minus(Duration.ofDays(120)).toEpochMilli(),
-        expiresAtEpochMilli = now.plus(Duration.ofDays(240)).toEpochMilli(),
-        price = 590.0,
+        addedAtEpochMilli = now.minus(Duration.ofDays(UNLIMITED_ADDED_DAYS_AGO)).toEpochMilli(),
+        expiresAtEpochMilli = now.plus(Duration.ofDays(UNLIMITED_DAYS_LEFT)).toEpochMilli(),
+        price = UNLIMITED_PRICE,
     )
 
 private val entries =
@@ -49,9 +64,9 @@ private val entries =
         id = "entries",
         uri = "",
         displayName = "Pool 10x",
-        addedAtEpochMilli = now.minus(Duration.ofDays(60)).toEpochMilli(),
-        maxEntries = 10,
-        price = 85.0,
+        addedAtEpochMilli = now.minus(Duration.ofDays(ENTRIES_ADDED_DAYS_AGO)).toEpochMilli(),
+        maxEntries = ENTRIES_LIMIT,
+        price = ENTRIES_PRICE,
     )
 
 private val expired =
@@ -59,9 +74,9 @@ private val expired =
         id = "expired",
         uri = "",
         displayName = "Yearly pass",
-        addedAtEpochMilli = now.minus(Duration.ofDays(400)).toEpochMilli(),
-        expiresAtEpochMilli = now.minus(Duration.ofDays(35)).toEpochMilli(),
-        price = 540.0,
+        addedAtEpochMilli = now.minus(Duration.ofDays(EXPIRED_ADDED_DAYS_AGO)).toEpochMilli(),
+        expiresAtEpochMilli = now.minus(Duration.ofDays(EXPIRED_DAYS_AGO)).toEpochMilli(),
+        price = EXPIRED_PRICE,
     )
 
 @Composable
@@ -71,9 +86,10 @@ private fun Page(content: @Composable () -> Unit) {
 
 @Composable
 private fun ListSheet(withActive: Boolean) {
+  val spacing = MaterialTheme.spacing
   Column(
-      modifier = Modifier.padding(16.dp),
-      verticalArrangement = Arrangement.spacedBy(16.dp),
+      modifier = Modifier.padding(spacing.lg),
+      verticalArrangement = Arrangement.spacedBy(spacing.lg),
   ) {
     Text("Passes", style = MaterialTheme.typography.headlineMedium)
     if (withActive) {
@@ -81,9 +97,9 @@ private fun ListSheet(withActive: Boolean) {
     } else {
       NoActivePass()
     }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
       SectionHeader(title = if (withActive) "Other passes" else "Passes")
-      WalletCard(entries, isActive = false, usedCount = 6, onClick = {})
+      WalletCard(entries, isActive = false, usedCount = ENTRIES_USED, onClick = {})
       WalletCard(expired, isActive = false, usedCount = 0, onClick = {})
     }
   }
@@ -98,7 +114,7 @@ internal fun PassesListNoActivePreview() = Page { ListSheet(withActive = false) 
 @PassesPreviews
 @Composable
 internal fun PassesEmptyPreview() = Page {
-  EmptyAddCard(onAdd = {}, modifier = Modifier.padding(16.dp))
+  EmptyAddCard(onAdd = {}, modifier = Modifier.padding(MaterialTheme.spacing.lg))
 }
 
 @Composable
@@ -121,7 +137,9 @@ internal fun PassDetailActivePreview() = Page { Detail(unlimited, isActive = tru
 
 @PassesPreviews
 @Composable
-internal fun PassDetailInactivePreview() = Page { Detail(entries, isActive = false, usedCount = 6) }
+internal fun PassDetailInactivePreview() = Page {
+  Detail(entries, isActive = false, usedCount = ENTRIES_USED)
+}
 
 @PassesPreviews
 @Composable
@@ -130,7 +148,7 @@ internal fun PassDetailExpiredPreview() = Page { Detail(expired, isActive = fals
 @PassesPreviews
 @Composable
 internal fun DeletePassPreview() = Page {
-  Detail(entries, isActive = false, usedCount = 6)
+  Detail(entries, isActive = false, usedCount = ENTRIES_USED)
   DeletePassDialog(subscription = entries, entryCount = 6, onConfirm = {}, onDismiss = {})
 }
 

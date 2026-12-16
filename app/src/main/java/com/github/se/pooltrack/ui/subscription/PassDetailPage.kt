@@ -36,9 +36,6 @@ import com.github.se.pooltrack.ui.theme.spacing
 /** Vertical padding of a row of the details card (`space/14` in the Figma file). */
 private val DETAIL_ROW_PADDING = 14.dp
 
-/** Extra space under the page content, so the last of it can scroll clear of "Set active". */
-private val SET_ACTIVE_CLEARANCE = PoolButtonHeight + 32.dp
-
 /**
  * One pass on a page of its own: its wallet card, a details card (when it was added, the price, the
  * price per entry), the file itself as a preview and, for a pass that is not active, a pinned "Set
@@ -58,6 +55,8 @@ fun PassDetailPage(
     modifier: Modifier = Modifier,
 ) {
   val spacing = MaterialTheme.spacing
+  // Room under the content, so its end can scroll clear of the floating "Set active".
+  val setActiveClearance = PoolButtonHeight + spacing.xxl
   Box(
       modifier =
           modifier
@@ -91,7 +90,7 @@ fun PassDetailPage(
                   .verticalScroll(rememberScrollState())
                   .padding(
                       top = spacing.lg,
-                      bottom = if (isActive) spacing.lg else SET_ACTIVE_CLEARANCE,
+                      bottom = if (isActive) spacing.lg else setActiveClearance,
                   ),
           verticalArrangement = Arrangement.spacedBy(spacing.lg),
       ) {
