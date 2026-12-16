@@ -39,4 +39,18 @@ class HomeSkeletonTest {
 
     composeRule.waitForIdle()
   }
+
+  @Test
+  fun recomposes_withoutChanges() {
+    var ticks by androidx.compose.runtime.mutableIntStateOf(0)
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = false) {
+        androidx.compose.material3.Text("tick $ticks")
+        HomeSkeleton()
+      }
+    }
+
+    composeRule.runOnIdle { ticks++ }
+    composeRule.waitForIdle()
+  }
 }

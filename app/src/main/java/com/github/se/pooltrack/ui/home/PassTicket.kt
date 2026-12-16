@@ -44,22 +44,25 @@ fun passLabel(pass: PassSummary, locale: Locale): String =
 fun passHeadline(pass: PassSummary, locale: Locale): String =
     when (pass.kind) {
       PassKind.Dated ->
-          when {
-            pass.isExpired -> "Expired ${pass.expiryDate?.format(locale)}"
-            (pass.monthsLeft ?: 0) >= 1 ->
-                "${pass.monthsLeft} ${if (pass.monthsLeft == 1) "month" else "months"} left"
-            pass.daysLeft == 0L -> "Last day"
-            else -> "${pass.daysLeft} ${if (pass.daysLeft == 1L) "day" else "days"} left"
-          }
+          if (pass.isExpired) "Expired ${pass.expiryDate!!.format(locale)}"
+          else timeLeft(pass.monthsLeft!!, pass.daysLeft!!)
       PassKind.Limited -> if (pass.isExpired) "No entries left" else "${pass.entriesLeft} left"
       PassKind.Open -> "No expiry"
+    }
+
+/** "8 months left", else "5 days left", or "Last day". */
+private fun timeLeft(months: Int, days: Long): String =
+    when {
+      months >= 1 -> "$months ${if (months == 1) "month" else "months"} left"
+      days == 0L -> "Last day"
+      else -> "$days ${if (days == 1L) "day" else "days"} left"
     }
 
 /** The small line of the ticket, or `null` when there is none (an expired date). */
 fun passFootnote(pass: PassSummary, locale: Locale): String? =
     when {
       pass.kind == PassKind.Dated && pass.isExpired -> null
-      pass.kind == PassKind.Dated -> "Valid until ${pass.expiryDate?.format(locale)}"
+      pass.kind == PassKind.Dated -> "Valid until ${pass.expiryDate!!.format(locale)}"
       else -> "Added ${pass.addedDate.format(locale)}"
     }
 

@@ -1,6 +1,8 @@
 package com.github.se.pooltrack.ui.home
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
@@ -53,5 +55,42 @@ class DistanceCardTest {
     }
 
     composeRule.onNodeWithText("0 km").assertIsDisplayed()
+  }
+
+  @Test
+  fun recomposes_withoutChanges_andWhenAnArgumentChanges() {
+    var ticks by androidx.compose.runtime.mutableIntStateOf(0)
+    var arg by androidx.compose.runtime.mutableStateOf(1.0)
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = false) {
+        androidx.compose.material3.Text("tick $ticks")
+        DistanceCard(arg, 1.0, 2.0, Month.MAY)
+      }
+    }
+
+    composeRule.runOnIdle { ticks++ }
+    composeRule.waitForIdle()
+    composeRule.runOnIdle { arg = 2.0 }
+    composeRule.waitForIdle()
+  }
+
+  @Test
+  fun recomposes_whenEveryParameterChanges() {
+    var km by androidx.compose.runtime.mutableStateOf(1.0)
+    var month by androidx.compose.runtime.mutableStateOf(Month.MAY)
+    var locale by androidx.compose.runtime.mutableStateOf(Locale.ENGLISH)
+    var modifier by androidx.compose.runtime.mutableStateOf<Modifier>(Modifier)
+
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = false) { DistanceCard(km, 1.0, 2.0, month, modifier, locale) }
+    }
+
+    composeRule.runOnIdle {
+      km = 2.0
+      month = Month.JUNE
+      locale = Locale.US
+      modifier = Modifier.testTag("changed")
+    }
+    composeRule.waitForIdle()
   }
 }

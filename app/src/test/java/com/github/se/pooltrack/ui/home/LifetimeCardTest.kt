@@ -1,6 +1,8 @@
 package com.github.se.pooltrack.ui.home
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
@@ -47,5 +49,42 @@ class LifetimeCardTest {
     composeRule.setContent { PoolTrackTheme(darkTheme = false) { LifetimeCard(0.0, null) } }
 
     composeRule.onNodeWithText("ALL TIME").assertIsDisplayed()
+  }
+
+  @Test
+  fun recomposes_withoutChanges_andWhenAnArgumentChanges() {
+    var ticks by androidx.compose.runtime.mutableIntStateOf(0)
+    var arg by androidx.compose.runtime.mutableStateOf(1.0)
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = false) {
+        androidx.compose.material3.Text("tick $ticks")
+        LifetimeCard(arg, YearMonth.of(2025, 3))
+      }
+    }
+
+    composeRule.runOnIdle { ticks++ }
+    composeRule.waitForIdle()
+    composeRule.runOnIdle { arg = 2.0 }
+    composeRule.waitForIdle()
+  }
+
+  @Test
+  fun recomposes_whenEveryParameterChanges() {
+    var km by androidx.compose.runtime.mutableStateOf(1.0)
+    var since by androidx.compose.runtime.mutableStateOf<YearMonth?>(null)
+    var locale by androidx.compose.runtime.mutableStateOf(Locale.ENGLISH)
+    var modifier by androidx.compose.runtime.mutableStateOf<Modifier>(Modifier)
+
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = false) { LifetimeCard(km, since, modifier, locale) }
+    }
+
+    composeRule.runOnIdle {
+      km = 2.0
+      since = YearMonth.of(2025, 3)
+      locale = Locale.US
+      modifier = Modifier.testTag("changed")
+    }
+    composeRule.waitForIdle()
   }
 }

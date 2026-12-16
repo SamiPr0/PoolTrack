@@ -67,7 +67,7 @@ class HomeScreenShowPassTest {
   }
 
   /** A picker that answers every request with [picked], or with a cancellation when `null`. */
-  private fun showHome(picked: Uri?) {
+  private fun showHome(picked: Uri?, navigation: NavigationActions? = navigationActions) {
     val registry =
         object : ActivityResultRegistry() {
           override fun <I, O> onLaunch(
@@ -90,7 +90,7 @@ class HomeScreenShowPassTest {
           LocalViewModelStoreOwner provides TestOwner(),
           LocalActivityResultRegistryOwner provides registryOwner,
       ) {
-        HomeScreen(viewModel, navigationActions)
+        HomeScreen(viewModel, navigation)
       }
     }
   }
@@ -117,5 +117,15 @@ class HomeScreenShowPassTest {
     assertEquals(1, launchedMimeTypes.size)
     assertEquals("", subscriptions.storedSubscriptions.single().uri)
     assertEquals(emptyList<Screen>(), navigatedTo)
+  }
+
+  @Test
+  fun showPass_attachesThePdf_whenThereIsNoNavigation() {
+    showHome(Uri.parse("content://docs/pass.pdf"), navigation = null)
+
+    composeRule.onNodeWithTag(HomeScreenTestTags.OPEN_SUBSCRIPTION_FAB).performClick()
+    composeRule.waitForIdle()
+
+    assertEquals("content://docs/pass.pdf", subscriptions.storedSubscriptions.single().uri)
   }
 }

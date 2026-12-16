@@ -62,6 +62,9 @@ class HomeScreenTest {
     override val viewModelStore = ViewModelStore()
     override val defaultViewModelProviderFactory: ViewModelProvider.Factory = viewModelFactory {
       initializer { AccountViewModel(FakeAuthRepository(FakeAuthRepository.GOOGLE_USER)) }
+      initializer {
+        HomeViewModel(FakeEntryRepository(), FakeSubscriptionRepository(), FakeAuthRepository())
+      }
     }
     override val defaultViewModelCreationExtras: CreationExtras = CreationExtras.Empty
   }
@@ -241,5 +244,16 @@ class HomeScreenTest {
     tag(NavigationTestTags.HISTORY_TAB).performClick()
     composeRule.onNodeWithText("Import PDF").performClick()
     composeRule.onNodeWithText("See all").performScrollTo().performClick()
+  }
+
+  @Test
+  fun usesTheViewModelOfTheOwner_whenNoneIsGiven() {
+    composeRule.setContent {
+      CompositionLocalProvider(LocalViewModelStoreOwner provides TestOwner()) {
+        PoolTrackTheme(darkTheme = false) { HomeScreen() }
+      }
+    }
+
+    composeRule.onNodeWithText("WELCOME").assertIsDisplayed()
   }
 }

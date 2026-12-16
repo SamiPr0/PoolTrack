@@ -43,9 +43,9 @@ private const val MEDIUM_PHONE = "spec:width=411dp,height=914dp"
 private val NOW = Instant.now()
 private val ZONE = ZoneId.systemDefault()
 private val TODAY = LocalDate.now(ZONE)
-private const val SCROLLED_SHALLOW = 700
-private const val SCROLLED_DEEP = 1_500
-private const val SCROLLED_FAR = 100_000
+internal const val SCROLLED_SHALLOW = 700
+internal const val SCROLLED_DEEP = 1_500
+internal const val SCROLLED_FAR = 100_000
 
 private val Week =
     listOf(
@@ -71,7 +71,7 @@ private val UnlimitedPass =
         fractionLeft = 0.65f,
     )
 
-private val Default =
+internal val PreviewDefault =
     HomeUiState(
         isLoading = false,
         userName = "Sami",
@@ -92,8 +92,8 @@ private val Default =
             ),
     )
 
-private val Empty =
-    Default.copy(
+internal val PreviewEmpty =
+    PreviewDefault.copy(
         lastSwim = null,
         week = Week.map { it.copy(status = if (it.isToday) DayStatus.Today else DayStatus.Missed) },
         streakWeeks = 0,
@@ -101,8 +101,8 @@ private val Empty =
         recentSwims = emptyList(),
     )
 
-private val Expired =
-    Default.copy(
+internal val PreviewExpired =
+    PreviewDefault.copy(
         pass =
             UnlimitedPass.copy(
                 isExpired = true,
@@ -114,7 +114,7 @@ private val Expired =
 
 /** One Home view: the header, the [state] and the water bar over the page glows. */
 @Composable
-private fun HomePage(state: HomeUiState, depth: WaterDepth, scrolled: Int = 0) {
+internal fun HomePage(state: HomeUiState, depth: WaterDepth, scrolled: Int) {
   PoolTrackTheme(darkTheme = isSystemInDarkTheme()) {
     Box(modifier = Modifier.fillMaxSize().poolGlows()) {
       Column(
@@ -143,24 +143,31 @@ private fun HomePage(state: HomeUiState, depth: WaterDepth, scrolled: Int = 0) {
   }
 }
 
-@HomePreviews @Composable private fun HomeDefaultPreview() = HomePage(Default, WaterDepth.Surface)
-
-@HomePreviews @Composable private fun HomeEmptyPreview() = HomePage(Empty, WaterDepth.Surface)
-
-@HomePreviews @Composable private fun HomeExpiredPreview() = HomePage(Expired, WaterDepth.Surface)
+@HomePreviews
+@Composable
+private fun HomeDefaultPreview() = HomePage(PreviewDefault, WaterDepth.Surface, 0)
 
 @HomePreviews
 @Composable
-private fun HomeLoadingPreview() = HomePage(HomeUiState(userName = "Sami"), WaterDepth.Surface)
+private fun HomeEmptyPreview() = HomePage(PreviewEmpty, WaterDepth.Surface, 0)
 
 @HomePreviews
 @Composable
-private fun HomeScrolledShallowPreview() = HomePage(Default, WaterDepth.Shallow, SCROLLED_SHALLOW)
+private fun HomeExpiredPreview() = HomePage(PreviewExpired, WaterDepth.Surface, 0)
 
 @HomePreviews
 @Composable
-private fun HomeScrolledDeepPreview() = HomePage(Default, WaterDepth.Deep, SCROLLED_DEEP)
+private fun HomeLoadingPreview() = HomePage(HomeUiState(userName = "Sami"), WaterDepth.Surface, 0)
 
 @HomePreviews
 @Composable
-private fun HomeScrolledAbyssPreview() = HomePage(Default, WaterDepth.Abyss, SCROLLED_FAR)
+private fun HomeScrolledShallowPreview() =
+    HomePage(PreviewDefault, WaterDepth.Shallow, SCROLLED_SHALLOW)
+
+@HomePreviews
+@Composable
+private fun HomeScrolledDeepPreview() = HomePage(PreviewDefault, WaterDepth.Deep, SCROLLED_DEEP)
+
+@HomePreviews
+@Composable
+private fun HomeScrolledAbyssPreview() = HomePage(PreviewDefault, WaterDepth.Abyss, SCROLLED_FAR)

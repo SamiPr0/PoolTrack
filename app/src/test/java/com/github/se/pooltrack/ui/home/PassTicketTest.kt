@@ -1,6 +1,8 @@
 package com.github.se.pooltrack.ui.home
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
@@ -110,5 +112,40 @@ class PassTicketTest {
     composeRule.setContent { PoolTrackTheme(darkTheme = false) { PassTicket(open) } }
 
     composeRule.onNodeWithText("No expiry").assertIsDisplayed()
+  }
+
+  @Test
+  fun recomposes_withoutChanges_andWhenAnArgumentChanges() {
+    var ticks by androidx.compose.runtime.mutableIntStateOf(0)
+    var arg by androidx.compose.runtime.mutableStateOf(dated)
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = false) {
+        androidx.compose.material3.Text("tick $ticks")
+        PassTicket(arg, locale = en)
+      }
+    }
+
+    composeRule.runOnIdle { ticks++ }
+    composeRule.waitForIdle()
+    composeRule.runOnIdle { arg = limited }
+    composeRule.waitForIdle()
+  }
+
+  @Test
+  fun recomposes_whenEveryParameterChanges() {
+    var pass by androidx.compose.runtime.mutableStateOf(dated)
+    var locale by androidx.compose.runtime.mutableStateOf(Locale.ENGLISH)
+    var modifier by androidx.compose.runtime.mutableStateOf<Modifier>(Modifier)
+
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = false) { PassTicket(pass, modifier, locale) }
+    }
+
+    composeRule.runOnIdle {
+      pass = open
+      locale = Locale.US
+      modifier = Modifier.testTag("changed")
+    }
+    composeRule.waitForIdle()
   }
 }

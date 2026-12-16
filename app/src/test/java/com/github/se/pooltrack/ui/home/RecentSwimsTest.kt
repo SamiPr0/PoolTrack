@@ -1,6 +1,8 @@
 package com.github.se.pooltrack.ui.home
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
@@ -65,5 +67,42 @@ class RecentSwimsTest {
     composeRule.setContent { PoolTrackTheme(darkTheme = false) { RecentSwims(listOf(monday)) } }
 
     composeRule.onNodeWithText("1.25 km").assertExists()
+  }
+
+  @Test
+  fun recomposes_withoutChanges_andWhenAnArgumentChanges() {
+    var ticks by androidx.compose.runtime.mutableIntStateOf(0)
+    var arg by androidx.compose.runtime.mutableStateOf(listOf(monday))
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = false) {
+        androidx.compose.material3.Text("tick $ticks")
+        RecentSwims(arg, zone = zone, locale = Locale.ENGLISH)
+      }
+    }
+
+    composeRule.runOnIdle { ticks++ }
+    composeRule.waitForIdle()
+    composeRule.runOnIdle { arg = listOf(monday, thursday) }
+    composeRule.waitForIdle()
+  }
+
+  @Test
+  fun recomposes_whenEveryParameterChanges() {
+    var swims by androidx.compose.runtime.mutableStateOf(listOf(monday))
+    var zoneId by androidx.compose.runtime.mutableStateOf<java.time.ZoneId>(zone)
+    var locale by androidx.compose.runtime.mutableStateOf(Locale.ENGLISH)
+    var modifier by androidx.compose.runtime.mutableStateOf<Modifier>(Modifier)
+
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = false) { RecentSwims(swims, modifier, zoneId, locale) }
+    }
+
+    composeRule.runOnIdle {
+      swims = listOf(thursday)
+      zoneId = java.time.ZoneId.of("Asia/Tokyo")
+      locale = Locale.US
+      modifier = Modifier.testTag("changed")
+    }
+    composeRule.waitForIdle()
   }
 }

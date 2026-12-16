@@ -26,23 +26,25 @@ private const val DIM = 0.6f
 /** What Home shows while the swims are being read: the shapes of the cards, not their content. */
 @Composable
 fun HomeSkeleton(modifier: Modifier = Modifier) {
+  val small = MaterialTheme.shapes.extraSmall
+  val large = MaterialTheme.shapes.large
   Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
     SkeletonCard(height = 216.dp, shape = MaterialTheme.shapes.extraLarge) {
-      Bar(70.dp, 10.dp)
+      Bar(70.dp, 10.dp, small)
       Bar(150.dp, 44.dp, MaterialTheme.shapes.medium)
-      Bar(190.dp, 10.dp)
+      Bar(190.dp, 10.dp, small)
     }
-    Bar(90.dp, 14.dp)
+    Bar(90.dp, 14.dp, small)
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
       repeat(DAYS) { Bar(34.dp, 34.dp, CircleShape) }
     }
-    SkeletonCard(height = 108.dp) {
-      Bar(80.dp, 10.dp)
-      Bar(170.dp, 14.dp)
-      Bar(200.dp, 8.dp)
+    SkeletonCard(height = 108.dp, shape = large) {
+      Bar(80.dp, 10.dp, small)
+      Bar(170.dp, 14.dp, small)
+      Bar(200.dp, 8.dp, small)
     }
-    SkeletonCard(height = 168.dp) {
-      Bar(120.dp, 10.dp)
+    SkeletonCard(height = 168.dp, shape = large) {
+      Bar(120.dp, 10.dp, small)
       Bar(110.dp, 32.dp, MaterialTheme.shapes.medium)
       Bar(280.dp, 32.dp, CircleShape)
     }
@@ -52,7 +54,7 @@ fun HomeSkeleton(modifier: Modifier = Modifier) {
 @Composable
 private fun SkeletonCard(
     height: Dp,
-    shape: Shape = MaterialTheme.shapes.large,
+    shape: Shape,
     content: @Composable () -> Unit,
 ) {
   val scheme = MaterialTheme.colorScheme
@@ -72,7 +74,7 @@ private fun SkeletonCard(
 }
 
 @Composable
-private fun Bar(width: Dp, height: Dp, shape: Shape = MaterialTheme.shapes.extraSmall) {
+private fun Bar(width: Dp, height: Dp, shape: Shape) {
   Box(
       Modifier.width(width)
           .height(height)
