@@ -2,6 +2,8 @@ package com.github.se.pooltrack.ui.components
 
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Text
 import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.mutableIntStateOf
@@ -59,6 +61,31 @@ class PoolTopBarTest {
     composeRule.onNodeWithContentDescription("Close").performClick()
 
     assertEquals(1, closes)
+  }
+
+  @Test
+  fun action_showsItsIconAndCallsItsClick() {
+    var clicks = 0
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = false) {
+        PoolTopBar(
+            title = "Pass",
+            onLeadingClick = {},
+            actions = {
+              PoolTopBarAction(
+                  icon = Icons.Filled.Edit,
+                  description = "Edit pass",
+                  onClick = { clicks++ },
+                  modifier = Modifier,
+              )
+            },
+        )
+      }
+    }
+
+    composeRule.onNodeWithContentDescription("Edit pass").performClick()
+
+    assertEquals(1, clicks)
   }
 
   @Test

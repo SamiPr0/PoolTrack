@@ -1,22 +1,30 @@
 package com.github.se.pooltrack.ui.components
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.theme.PillShape
 import com.github.se.pooltrack.ui.theme.spacing
 
 /** The leading icon of a [PoolTopBar]. */
@@ -25,10 +33,14 @@ enum class TopBarLeading {
   Close,
 }
 
+/** The size of the round icon buttons of a top bar. */
+val PoolTopBarButtonSize = 44.dp
+
 /**
- * The top bar of a page: a [leading] icon, the [title] and optional [actions] at the end. Mirrors
- * the `Top bar` component of the v2 Figma file. It has no container, so it blends into the page.
- * [leadingModifier] decorates the leading icon button, e.g. with a test tag.
+ * The top bar of a page: a [leading] icon in an outlined circle, the [title] centred between it and
+ * the optional [actions] at the end (each a [PoolTopBarAction]). Mirrors the `Top bar` component of
+ * the v2 Figma file. It has no container, so it blends into the page. [leadingModifier] decorates
+ * the leading icon button, e.g. with a test tag.
  */
 @Composable
 fun PoolTopBar(
@@ -39,24 +51,59 @@ fun PoolTopBar(
     leadingModifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
+  val scheme = MaterialTheme.colorScheme
   Row(
       modifier = modifier.fillMaxWidth().height(48.dp),
       verticalAlignment = Alignment.CenterVertically,
   ) {
-    IconButton(onClick = onLeadingClick, modifier = leadingModifier) {
-      when (leading) {
-        TopBarLeading.Back -> Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-        TopBarLeading.Close -> Icon(Icons.Filled.Close, contentDescription = "Close")
+    Surface(
+        onClick = onLeadingClick,
+        modifier = leadingModifier.size(PoolTopBarButtonSize),
+        shape = PillShape,
+        color = scheme.surfaceContainer,
+        border = BorderStroke(1.dp, scheme.outlineVariant),
+    ) {
+      Box(contentAlignment = Alignment.Center) {
+        when (leading) {
+          TopBarLeading.Back ->
+              Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+          TopBarLeading.Close -> Icon(Icons.Filled.Close, contentDescription = "Close")
+        }
       }
     }
     Text(
         text = title,
         style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.onSurface,
+        color = scheme.onSurface,
+        textAlign = TextAlign.Center,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier.weight(1f).padding(horizontal = MaterialTheme.spacing.xs),
     )
-    actions()
+    Row(
+        modifier = Modifier.widthIn(min = PoolTopBarButtonSize),
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs),
+        content = actions,
+    )
+  }
+}
+
+/** An action of a [PoolTopBar]: a [icon] in a filled 44 dp circle, described by [description]. */
+@Composable
+fun PoolTopBarAction(
+    icon: ImageVector,
+    description: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+  Surface(
+      onClick = onClick,
+      modifier = modifier.size(PoolTopBarButtonSize),
+      shape = PillShape,
+      color = MaterialTheme.colorScheme.surfaceContainer,
+  ) {
+    Box(contentAlignment = Alignment.Center) {
+      Icon(icon, contentDescription = description, modifier = Modifier.size(22.dp))
+    }
   }
 }
