@@ -31,9 +31,15 @@ import com.github.se.pooltrack.ui.history.heatmap.WeekStripTestTags
 import com.github.se.pooltrack.ui.history.heatmap.YearCalendarTestTags
 import com.github.se.pooltrack.ui.navigation.NavigationTestTags
 import java.time.DayOfWeek
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
 import java.time.YearMonth
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
-import kotlinx.coroutines.flow.first
+import java.util.Locale
+import kotlin.math.abs
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -46,7 +52,7 @@ class HistoryFlowTest : EndToEndTest() {
     click(NavigationTestTags.HISTORY_TAB)
   }
 
-  private fun storedEntries() = runBlocking { EntryRepositoryFirestore(store).getEntries().first() }
+  private fun daysAgoOf(day: LocalDate): Long = today.toEpochDay() - day.toEpochDay()
 
   private fun expandCalendar() {
     click(HistoryOverviewTestTags.TOGGLE)
@@ -71,11 +77,9 @@ class HistoryFlowTest : EndToEndTest() {
     val lastSunday = today.with(TemporalAdjusters.previous(DayOfWeek.SUNDAY)).minusWeeks(2)
     val monday = lastSunday.plusDays(1)
     val nextSunday = monday.plusDays(6)
-    listOf(lastSunday, monday, nextSunday).forEach { day ->
-      seedEntry(daysAgo = today.toEpochDay() - day.toEpochDay(), hour = 9)
-    }
-    seedEntry(daysAgo = 0, hour = 7, distance = 1200)
-    seedEntry(daysAgo = 0, hour = 8, distance = 300, durationMillis = 72 * 60_000L)
+    listOf(lastSunday, monday, nextSunday).forEach { day -> seedEntry(daysAgoOf(day)) }
+    seedEntry(daysAgo = 0, minutesEarlier = 2, distance = 1200)
+    seedEntry(daysAgo = 0, minutesEarlier = 1, distance = 300, durationMillis = 72 * MINUTE_MILLIS)
     launchApp()
     openHistory()
 
@@ -109,7 +113,7 @@ class HistoryFlowTest : EndToEndTest() {
   @Test
   fun monthCalendar_buttonsAndSwipesChangeTheMonth() {
     val older = today.minusMonths(2).withDayOfMonth(12)
-    seedEntry(daysAgo = today.toEpochDay() - older.toEpochDay())
+    seedEntry(daysAgoOf(older))
     seedEntry(daysAgo = 0)
     launchApp()
     openHistory()
@@ -138,7 +142,7 @@ class HistoryFlowTest : EndToEndTest() {
   @Test
   fun yearCalendar_showsEveryYearOfHistory_andReturnsToTheTappedMonth() {
     val lastYear = today.minusYears(1).withMonth(3).withDayOfMonth(8)
-    seedEntry(daysAgo = today.toEpochDay() - lastYear.toEpochDay())
+    seedEntry(daysAgoOf(lastYear))
     seedEntry(daysAgo = 0)
     launchApp()
     openHistory()
@@ -227,12 +231,12 @@ class HistoryFlowTest : EndToEndTest() {
   }
 
   @Test
-  fun addingAPastEntry_isRefused_forAMomentThatAlreadyHasOne_orIsInTheFuture() {
-    val existing = seedEntry(daysAgo = 1, hour = 12, minute = 0)
+  fun addingAPastEntry_isRefused_forAMomentThatAlreadyHasOne_untilTheDayChanges() {
+    val existing = seedEntry(daysAgo = 1, at = DEFAULT_ENTRY_TIME)
     launchApp()
     openHistory()
 
-    // Yesterday at 12:00 is the default time, and an entry is already there.
+    // Yesterday at noon is the default time, and an entry is already there.
     click(HistoryScreenTestTags.ADD_PAST_ENTRY_BUTTON)
     click(AddPastEntrySheetTestTags.YESTERDAY_CHIP)
     click(AddPastEntrySheetTestTags.ADD_BUTTON)
@@ -240,37 +244,46 @@ class HistoryFlowTest : EndToEndTest() {
         .assertTextEquals("There's already an entry at that exact time.")
     assertEquals(listOf(existing), storedEntries())
 
-    // Changing the day clears the stale message. Today at 23:59 can't have happened yet.
+    // Changing the day clears the stale message.
     click(AddPastEntrySheetTestTags.TODAY_CHIP)
     tag(AddPastEntrySheetTestTags.ERROR).assertDoesNotExist()
-    click(AddPastEntrySheetTestTags.TIME_BUTTON)
-    composeRule.onNodeWithText("OK").assertIsDisplayed()
-    clickText("Cancel")
-    tag(AddPastEntrySheetTestTags.SHEET).assertIsDisplayed()
   }
 
   @Test
-  fun addingAPastEntry_withAPickedDateAndTime() {
+  fun cancellingTheDatePickerAndTheTimePicker_keepsTheSheetOpen() {
     launchApp()
     openHistory()
     click(HistoryScreenTestTags.ADD_PAST_ENTRY_BUTTON)
 
-    // The date picker opens on the shown day and is confirmed or cancelled.
     click(AddPastEntrySheetTestTags.DATE_BUTTON)
     clickText("Cancel")
+    click(AddPastEntrySheetTestTags.TIME_BUTTON)
+    clickText("Cancel")
+
+    tag(AddPastEntrySheetTestTags.SHEET).assertIsDisplayed()
+    assertTrue(storedEntries().isEmpty())
+  }
+
+  @Test
+  fun addingAPastEntry_withTheDateAndTimePickers() {
+    launchApp()
+    openHistory()
+    click(HistoryScreenTestTags.ADD_PAST_ENTRY_BUTTON)
+
+    // Yesterday, so that the default noon has certainly gone by. The pickers open on that day.
+    click(AddPastEntrySheetTestTags.YESTERDAY_CHIP)
     click(AddPastEntrySheetTestTags.DATE_BUTTON)
     clickText("OK")
     click(AddPastEntrySheetTestTags.TIME_BUTTON)
     clickText("OK")
     click(AddPastEntrySheetTestTags.ADD_BUTTON)
 
-    // Today at the default noon: only added when noon has already gone by, refused otherwise.
-    val refused = storedEntries().isEmpty()
-    if (refused) {
-      tag(AddPastEntrySheetTestTags.ERROR).assertTextEquals("That time hasn't happened yet.")
-    } else {
-      composeRule.onNodeWithText("Entry added").assertIsDisplayed()
-    }
+    composeRule.onNodeWithText("Entry added").assertIsDisplayed()
+    val added = storedEntries().single()
+    assertEquals(
+        today.minusDays(1).atTime(DEFAULT_ENTRY_TIME),
+        Instant.ofEpochMilli(added.timestampEpochMilli).atZone(zone).toLocalDateTime(),
+    )
   }
 
   @Test
@@ -410,11 +423,11 @@ class HistoryFlowTest : EndToEndTest() {
    * its month between picks, so it moves from the month it shows (on the 1st, two picks cross
    * months).
    */
-  private fun pickDayInMonthCalendar(day: java.time.LocalDate) {
+  private fun pickDayInMonthCalendar(day: LocalDate) {
     val target = YearMonth.from(day)
-    val months = java.time.temporal.ChronoUnit.MONTHS.between(target, shownMonth)
+    val months = ChronoUnit.MONTHS.between(target, shownMonth)
     val step = if (months > 0) MonthCalendarTestTags.PREVIOUS else MonthCalendarTestTags.NEXT
-    repeat(kotlin.math.abs(months).toInt()) { click(step) }
+    repeat(abs(months).toInt()) { click(step) }
     shownMonth = target
     click(MonthCalendarTestTags.day(day))
   }
@@ -433,15 +446,14 @@ class HistoryFlowTest : EndToEndTest() {
     val earlier = today.minusDays(3)
     pickDayInMonthCalendar(earlier)
     val pattern = if (earlier.year == today.year) "EEEE, MMM d" else "EEEE, MMM d, yyyy"
-    val expected =
-        earlier.format(java.time.format.DateTimeFormatter.ofPattern(pattern, java.util.Locale.US))
+    val expected = earlier.format(DateTimeFormatter.ofPattern(pattern, Locale.US))
     composeRule.onNodeWithText("No visit on $expected").assertIsDisplayed()
   }
 
   @Test
   fun pickingADayOfAnotherYear_namesItWithItsYear() {
     val visit = today.minusYears(1).withDayOfMonth(15)
-    seedEntry(daysAgo = today.toEpochDay() - visit.toEpochDay())
+    seedEntry(daysAgoOf(visit))
     launchApp()
     openHistory()
     expandCalendar()
@@ -452,10 +464,7 @@ class HistoryFlowTest : EndToEndTest() {
     val other = visit.withDayOfMonth(16)
     click(MonthCalendarTestTags.day(other))
 
-    val expected =
-        other.format(
-            java.time.format.DateTimeFormatter.ofPattern("EEEE, MMM d, yyyy", java.util.Locale.US)
-        )
+    val expected = other.format(DateTimeFormatter.ofPattern("EEEE, MMM d, yyyy", Locale.US))
     composeRule.onNodeWithText("No visit on $expected").assertIsDisplayed()
   }
 
@@ -499,13 +508,13 @@ class HistoryFlowTest : EndToEndTest() {
 
   @Test
   fun longHistory_scrollsAway_andTheAddButtonCollapsesToItsIcon() {
-    repeat(40) { seedEntry(daysAgo = (it * 3).toLong(), hour = 10) }
+    repeat(LONG_HISTORY_SIZE) { seedEntry(daysAgo = (it * 3).toLong()) }
     launchApp()
     openHistory()
     val fabLabel = hasText("Add past entry")
     composeRule.onNode(fabLabel, useUnmergedTree = true).assertExists()
 
-    tag(HistoryScreenTestTags.ENTRY_LIST).performScrollToIndex(30)
+    tag(HistoryScreenTestTags.ENTRY_LIST).performScrollToIndex(LONG_HISTORY_SCROLL_INDEX)
     composeRule.waitForIdle()
 
     composeRule.onAllNodes(fabLabel, useUnmergedTree = true).assertCountEquals(0)
@@ -514,9 +523,9 @@ class HistoryFlowTest : EndToEndTest() {
 
   @Test
   fun entryDetails_wordTheTimeSincePreviousSwim_andNumberTheSwims() {
-    seedEntry(daysAgo = 5, hour = 9)
-    seedEntry(daysAgo = 5, hour = 18)
-    seedEntry(daysAgo = 4, hour = 9)
+    seedEntry(daysAgo = 5, minutesEarlier = 1)
+    seedEntry(daysAgo = 5)
+    seedEntry(daysAgo = 4)
     launchApp()
     openHistory()
 
@@ -538,9 +547,12 @@ class HistoryFlowTest : EndToEndTest() {
     assertShows(EntryDetailsScreenTestTags.SINCE_PREVIOUS, "First swim")
   }
 
-  private fun textOf(tag: String): String =
-      tag(tag)
-          .fetchSemanticsNode()
-          .config[androidx.compose.ui.semantics.SemanticsProperties.Text]
-          .joinToString("") { it.text }
+  private companion object {
+    /** The time of day the sheet proposes. */
+    val DEFAULT_ENTRY_TIME: LocalTime = LocalTime.NOON
+
+    const val MINUTE_MILLIS = 60_000L
+    const val LONG_HISTORY_SIZE = 40
+    const val LONG_HISTORY_SCROLL_INDEX = 30
+  }
 }

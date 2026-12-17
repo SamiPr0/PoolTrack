@@ -18,9 +18,9 @@ import com.github.se.pooltrack.ui.navigation.NavigationTestTags
 import com.github.se.pooltrack.ui.poolstay.PoolStayScreenTestTags
 import com.github.se.pooltrack.ui.subscription.SubscriptionQuickViewScreenTestTags
 import com.github.se.pooltrack.ui.subscription.SubscriptionScreenTestTags
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -141,9 +141,9 @@ class ScanJourneyTest : EndToEndTest() {
     click(PoolStayScreenTestTags.SAVE_BUTTON)
 
     tag(NavigationTestTags.BOTTOM_NAVIGATION_MENU).assertIsDisplayed()
-    val stored = runBlocking { EntryRepositoryFirestore(store).getEntries().first() }
+    val stored = storedEntries()
     assertEquals(800, stored.single().swimDistanceMeters)
-    assertEquals(false, stored.single().awaitingDistance)
+    assertFalse(stored.single().awaitingDistance)
   }
 
   @Test
@@ -196,7 +196,7 @@ class ScanJourneyTest : EndToEndTest() {
   private fun waitHalfAnHour() {
     val repository = EntryRepositoryFirestore(store)
     runBlocking {
-      val waiting = repository.getEntries().first().single()
+      val waiting = storedEntries().single()
       repository.deleteEntry(waiting)
       val older =
           waiting.copy(timestampEpochMilli = waiting.timestampEpochMilli - HALF_AN_HOUR_MILLIS)
