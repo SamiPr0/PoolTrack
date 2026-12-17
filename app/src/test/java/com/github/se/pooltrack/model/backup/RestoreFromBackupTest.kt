@@ -5,10 +5,12 @@ import com.github.se.pooltrack.model.clearPreferencesDataStore
 import com.github.se.pooltrack.model.entry.Entry
 import com.github.se.pooltrack.model.entry.EntryRepositoryLocal
 import com.github.se.pooltrack.model.entry.entryFromBackup
+import com.github.se.pooltrack.model.store.StoredDocument
 import com.github.se.pooltrack.model.subscription.Subscription
 import com.github.se.pooltrack.model.subscription.SubscriptionRepositoryLocal
 import com.github.se.pooltrack.model.subscription.hasPdf
 import com.github.se.pooltrack.model.subscription.subscriptionFromBackup
+import com.github.se.pooltrack.utils.T0
 import io.mockk.unmockkAll
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
@@ -37,9 +39,10 @@ class RestoreFromBackupTest {
   private lateinit var appContext: Context
   private lateinit var firebase: FirebaseMocks
 
+  private val entryId = "${T0 + 1_000L}_pass-a"
   private val entryDoc =
       mapOf<String, Any?>(
-          "timestampEpochMilli" to 1_000L,
+          "timestampEpochMilli" to T0 + 1_000L,
           "subscriptionId" to "pass-a",
           "swimDurationMillis" to null,
           "swimDistanceMeters" to 750L,
@@ -49,7 +52,7 @@ class RestoreFromBackupTest {
       mapOf<String, Any?>(
           "id" to "pass-a",
           "displayName" to "Ticket 2026-2027.PDF",
-          "addedAtEpochMilli" to 5_000L,
+          "addedAtEpochMilli" to T0 + 5_000L,
           "expiresAtEpochMilli" to null,
           "maxEntries" to null,
           "price" to 275.0,
@@ -82,7 +85,7 @@ class RestoreFromBackupTest {
   fun fetchFromFirestore_returnsTheDocumentFields_whenSignedIn() = runTest {
     firebase.returnDocuments(entryDoc)
 
-    assertEquals(listOf(entryDoc), fetchFromFirestore("entries"))
+    assertEquals(listOf(StoredDocument(entryId, entryDoc)), fetchFromFirestore("entries"))
     verify(exactly = 1) { firebase.usersCollection.document("user-1") }
     verify(exactly = 1) { firebase.userDocument.collection("entries") }
   }
@@ -109,23 +112,27 @@ class RestoreFromBackupTest {
   @Test
   fun entryFromBackup_rebuildsTheEntry_butNeverAwaitsADistance() {
     assertEquals(
-        Entry(timestampEpochMilli = 1_000L, subscriptionId = "pass-a", swimDistanceMeters = 750),
-        entryFromBackup(entryDoc),
+        Entry(
+            timestampEpochMilli = T0 + 1_000L,
+            subscriptionId = "pass-a",
+            swimDistanceMeters = 750,
+        ),
+        entryFromBackup(StoredDocument(entryId, entryDoc)),
     )
   }
 
   @Test
   fun entryFromBackup_isNull_withoutATimestamp() {
-    assertNull(entryFromBackup(mapOf("subscriptionId" to "pass-a")))
+    assertNull(entryFromBackup(StoredDocument(entryId, entryDoc - "timestampEpochMilli")))
   }
 
   @Test
   fun subscriptionFromBackup_rebuildsTheSubscription_withoutItsPdf() {
-    val subscription = subscriptionFromBackup(passDoc)!!
+    val subscription = subscriptionFromBackup(StoredDocument("pass-a", passDoc))!!
 
     assertEquals("pass-a", subscription.id)
     assertEquals("Ticket 2026-2027.PDF", subscription.displayName)
-    assertEquals(5_000L, subscription.addedAtEpochMilli)
+    assertEquals(T0 + 5_000L, subscription.addedAtEpochMilli)
     assertEquals(275.0, subscription.price)
     assertNull(subscription.expiresAtEpochMilli)
     assertFalse(subscription.hasPdf)
@@ -133,7 +140,7 @@ class RestoreFromBackupTest {
 
   @Test
   fun subscriptionFromBackup_isNull_withoutAnId() {
-    assertNull(subscriptionFromBackup(passDoc - "id"))
+    assertNull(subscriptionFromBackup(StoredDocument("pass-a", passDoc - "id")))
   }
 
   // endregion
@@ -149,7 +156,11 @@ class RestoreFromBackupTest {
 
     assertEquals(
         listOf(
-            Entry(timestampEpochMilli = 1_000L, subscriptionId = "pass-a", swimDistanceMeters = 750)
+            Entry(
+                timestampEpochMilli = T0 + 1_000L,
+                subscriptionId = "pass-a",
+                swimDistanceMeters = 750,
+            )
         ),
         entries,
     )
@@ -158,13 +169,23 @@ class RestoreFromBackupTest {
   @Test
   fun getEntries_doesNotRestoreAgain_afterTheUserDeletedEverything() = runTest {
     val repository = EntryRepositoryLocal(appContext, currentUid)
-    val entry = Entry(timestampEpochMilli = 2_000L)
+    val entry = Entry(timestampEpochMilli = T0 + 2_000L)
     repository.addEntry(entry)
     repository.deleteEntry(entry)
     firebase.returnDocuments(entryDoc)
 
     assertEquals(emptyList<Entry>(), repository.getEntries().first())
     verify(exactly = 0) { firebase.targetCollection.get() }
+  }
+
+  @Test
+  fun getEntries_skipsInvalidBackupDocuments() = runTest {
+    val negativeDistance = entryDoc + ("swimDistanceMeters" to -5L)
+    val unknownField = entryDoc + ("extra" to 1L)
+    firebase.returnDocuments(negativeDistance, unknownField)
+    val repository = EntryRepositoryLocal(appContext, currentUid)
+
+    assertEquals(emptyList<Entry>(), repository.getEntries().first())
   }
 
   @Test
@@ -200,7 +221,7 @@ class RestoreFromBackupTest {
 
   @Test
   fun getActiveSubscription_isTheNewestUnexpiredRestoredOne() = runTest {
-    val expired = passDoc + mapOf("id" to "old", "expiresAtEpochMilli" to 1L)
+    val expired = passDoc + mapOf("id" to "old", "expiresAtEpochMilli" to T0 + 1L)
     firebase.returnDocuments(expired, passDoc)
     val repository = SubscriptionRepositoryLocal(appContext, currentUid)
 
@@ -208,6 +229,14 @@ class RestoreFromBackupTest {
 
     assertEquals("pass-a", active?.id)
     assertTrue(repository.getSubscriptions().first().any { it.id == "old" })
+  }
+
+  @Test
+  fun getSubscriptions_skipsInvalidBackupDocuments() = runTest {
+    firebase.returnDocuments(passDoc + ("price" to -1.0), passDoc + ("maxEntries" to 0L))
+    val repository = SubscriptionRepositoryLocal(appContext, currentUid)
+
+    assertEquals(emptyList<Subscription>(), repository.getSubscriptions().first())
   }
 
   @Test
@@ -228,7 +257,7 @@ class RestoreFromBackupTest {
 
   @Test
   fun getActiveSubscription_isNone_whenEveryRestoredOneHasExpired() = runTest {
-    firebase.returnDocuments(passDoc + mapOf("expiresAtEpochMilli" to 1L))
+    firebase.returnDocuments(passDoc + mapOf("expiresAtEpochMilli" to T0 + 1L))
     val repository = SubscriptionRepositoryLocal(appContext, currentUid)
 
     val restored = awaitNotEmpty { repository.getSubscriptions().first { it.isNotEmpty() } }

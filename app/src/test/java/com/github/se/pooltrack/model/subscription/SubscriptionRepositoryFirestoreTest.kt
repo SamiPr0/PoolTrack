@@ -1,13 +1,20 @@
 package com.github.se.pooltrack.model.subscription
 
+import android.util.Log
 import com.github.se.pooltrack.utils.FakeDocumentStore
 import com.github.se.pooltrack.utils.FakePdfFiles
+import com.github.se.pooltrack.utils.T0
+import io.mockk.every
+import io.mockk.mockkStatic
+import io.mockk.unmockkAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 class SubscriptionRepositoryFirestoreTest {
@@ -31,6 +38,14 @@ class SubscriptionRepositoryFirestoreTest {
         store.set("subscriptions", subscription.id, subscription.toDocument())
       }
 
+  @Before
+  fun mockLog() {
+    mockkStatic(Log::class)
+    every { Log.w(any<String>(), any<String>()) } returns 0
+  }
+
+  @After fun unmockLog() = unmockkAll()
+
   @Test
   fun getSubscriptions_isEmpty_whenNothingWasAdded() = runTest {
     assertEquals(emptyList<Subscription>(), repository.getSubscriptions().first())
@@ -42,7 +57,7 @@ class SubscriptionRepositoryFirestoreTest {
     val added =
         repository.addSubscription(
             uri = "content://docs/pass.pdf",
-            expiresAtEpochMilli = 5_000L,
+            expiresAtEpochMilli = T0 + 5_000L,
             price = 60.0,
         )
 
@@ -54,7 +69,7 @@ class SubscriptionRepositoryFirestoreTest {
             "id" to added.id,
             "displayName" to "pass.pdf",
             "addedAtEpochMilli" to added.addedAtEpochMilli,
-            "expiresAtEpochMilli" to 5_000L,
+            "expiresAtEpochMilli" to T0 + 5_000L,
             "maxEntries" to null,
             "price" to 60.0,
         ),
@@ -66,15 +81,15 @@ class SubscriptionRepositoryFirestoreTest {
 
   @Test
   fun getSubscriptions_listsMostRecentlyAddedFirst() = runTest {
-    val old = backedUp("old", addedAt = 1_000L)
-    val new = backedUp("new", addedAt = 2_000L)
+    val old = backedUp("old", addedAt = T0 + 1_000L)
+    val new = backedUp("new", addedAt = T0 + 2_000L)
 
     assertEquals(listOf(new, old), repository.getSubscriptions().first())
   }
 
   @Test
   fun getSubscriptions_comeBackWithoutAPdf_onAnotherDevice() = runTest {
-    val restored = backedUp("a", addedAt = 1_000L)
+    val restored = backedUp("a", addedAt = T0 + 1_000L)
 
     val subscription = repository.getSubscriptions().first().single()
 
@@ -84,8 +99,8 @@ class SubscriptionRepositoryFirestoreTest {
 
   @Test
   fun getSubscriptions_pairsEachWithItsPdfOnThisDevice() = runTest {
-    backedUp("a", addedAt = 1_000L)
-    backedUp("b", addedAt = 2_000L)
+    backedUp("a", addedAt = T0 + 1_000L)
+    backedUp("b", addedAt = T0 + 2_000L)
     pdfFiles.save("a", "content://docs/a.pdf")
 
     val byId = repository.getSubscriptions().first().associateBy { it.id }
@@ -97,14 +112,14 @@ class SubscriptionRepositoryFirestoreTest {
   @Test
   fun getSubscriptions_skipsDocumentsWithoutAnId() = runTest {
     store.set("subscriptions", "broken", mapOf("displayName" to "x"))
-    val valid = backedUp("a", addedAt = 1_000L)
+    val valid = backedUp("a", addedAt = T0 + 1_000L)
 
     assertEquals(listOf(valid), repository.getSubscriptions().first())
   }
 
   @Test
   fun attachPdf_givesThePdfBack_withoutTouchingTheStoredDetails() = runTest {
-    backedUp("a", addedAt = 1_000L)
+    backedUp("a", addedAt = T0 + 1_000L)
     val before = store.document("subscriptions", "a")
 
     repository.attachPdf("a", "content://docs/a.pdf")
@@ -116,15 +131,15 @@ class SubscriptionRepositoryFirestoreTest {
 
   @Test
   fun updateSubscription_changesTheEditableDetails() = runTest {
-    backedUp("a", addedAt = 1_000L)
+    backedUp("a", addedAt = T0 + 1_000L)
 
-    repository.updateSubscription("a", "Renamed", 9_000L, null, 80.0)
+    repository.updateSubscription("a", "Renamed", T0 + 9_000L, null, 80.0)
 
     val updated = repository.getSubscriptions().first().single()
     assertEquals("Renamed", updated.displayName)
-    assertEquals(9_000L, updated.expiresAtEpochMilli)
+    assertEquals(T0 + 9_000L, updated.expiresAtEpochMilli)
     assertEquals(80.0, updated.price)
-    assertEquals(1_000L, updated.addedAtEpochMilli)
+    assertEquals(T0 + 1_000L, updated.addedAtEpochMilli)
   }
 
   @Test
@@ -136,8 +151,8 @@ class SubscriptionRepositoryFirestoreTest {
 
   @Test
   fun setActiveSubscription_makesOnlyThatOneActive() = runTest {
-    val first = backedUp("a", addedAt = 1_000L)
-    val second = backedUp("b", addedAt = 2_000L)
+    val first = backedUp("a", addedAt = T0 + 1_000L)
+    val second = backedUp("b", addedAt = T0 + 2_000L)
 
     repository.setActiveSubscription("a")
     assertEquals(first, repository.getActiveSubscription().first())

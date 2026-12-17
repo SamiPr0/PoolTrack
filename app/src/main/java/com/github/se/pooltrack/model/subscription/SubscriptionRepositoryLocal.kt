@@ -40,7 +40,6 @@ private val LEGACY_ACTIVE_SUBSCRIPTION_ID_KEY = stringPreferencesKey("active_sub
 
 // The pass PDF's `uri` is deliberately never mirrored: it's a content:// URI from this device's
 // document picker, meaningless on any other device that might read this backup.
-private const val BACKUP_COLLECTION = "subscriptions"
 
 /**
  * Stores the user's subscriptions on-device, using Jetpack DataStore, separately for each account.
@@ -150,17 +149,9 @@ class SubscriptionRepositoryLocal(
 
   private suspend fun mirrorSubscription(subscription: Subscription) {
     mirrorToFirestore(
-        collection = BACKUP_COLLECTION,
+        collection = SUBSCRIPTIONS_COLLECTION,
         docId = subscription.id,
-        data =
-            mapOf(
-                "id" to subscription.id,
-                "displayName" to subscription.displayName,
-                "addedAtEpochMilli" to subscription.addedAtEpochMilli,
-                "expiresAtEpochMilli" to subscription.expiresAtEpochMilli,
-                "maxEntries" to subscription.maxEntries,
-                "price" to subscription.price,
-            ),
+        data = subscription.toDocument(),
     )
   }
 
@@ -178,7 +169,8 @@ class SubscriptionRepositoryLocal(
               readSubscriptions(prefs, uid).map { if (it.id == id) it.copy(uri = uri) else it }
           )
     }
-    // Not mirrored: the PDF's URI only means something on this device (see BACKUP_COLLECTION).
+    // Not mirrored: the PDF's URI only means something on this device (see
+    // SUBSCRIPTIONS_COLLECTION).
   }
 
   override suspend fun setActiveSubscription(id: String) {
@@ -199,7 +191,7 @@ class SubscriptionRepositoryLocal(
         prefs.remove(activeIdKey(uid))
       }
     }
-    deleteFromFirestore(collection = BACKUP_COLLECTION, docId = id)
+    deleteFromFirestore(collection = SUBSCRIPTIONS_COLLECTION, docId = id)
   }
 
   /**
@@ -208,7 +200,8 @@ class SubscriptionRepositoryLocal(
    * has not expired becomes active if none is.
    */
   private suspend fun restoreSubscriptions(uid: String) {
-    val restored = fetchFromFirestore(BACKUP_COLLECTION)?.mapNotNull(::subscriptionFromBackup)
+    val restored =
+        fetchFromFirestore(SUBSCRIPTIONS_COLLECTION)?.mapNotNull(::subscriptionFromBackup)
     if (restored.isNullOrEmpty()) return
     context.subscriptionDataStore.edit { prefs ->
       val existing = readSubscriptions(prefs, uid)

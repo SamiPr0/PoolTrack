@@ -7,22 +7,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-private const val COLLECTION = "subscriptions"
-private const val SETTINGS = "settings"
-private const val SETTINGS_ID = "state"
-private const val ACTIVE_ID_FIELD = "activeSubscriptionId"
-
-/** The fields a subscription is stored with, which never include its PDF (see [PdfFiles]). */
-fun Subscription.toDocument(): Map<String, Any?> =
-    mapOf(
-        "id" to id,
-        "displayName" to displayName,
-        "addedAtEpochMilli" to addedAtEpochMilli,
-        "expiresAtEpochMilli" to expiresAtEpochMilli,
-        "maxEntries" to maxEntries,
-        "price" to price,
-    )
-
 /**
  * Keeps the subscriptions in the [DocumentStore], so they follow the account to any device and stay
  * readable and writable offline. Only the PDF stays on the device, in [pdfFiles].
@@ -33,10 +17,11 @@ class SubscriptionRepositoryFirestore(
 ) : SubscriptionRepository {
 
   override fun getSubscriptions(): Flow<List<Subscription>> =
-      combine(store.observe(COLLECTION), pdfFiles.uris) { documents, uris ->
+      combine(store.observe(SUBSCRIPTIONS_COLLECTION), pdfFiles.uris) { documents, uris ->
         documents
             .mapNotNull { document ->
-              subscriptionFromBackup(document.data)?.copy(uri = uris[document.id].orEmpty())
+              subscriptionFromDocument(document.id, document.data)
+                  ?.copy(uri = uris[document.id].orEmpty())
             }
             .sortedByDescending { it.addedAtEpochMilli }
       }
@@ -68,7 +53,7 @@ class SubscriptionRepositoryFirestore(
             price = price,
         )
     pdfFiles.save(subscription.id, uri)
-    store.set(COLLECTION, subscription.id, subscription.toDocument())
+    store.set(SUBSCRIPTIONS_COLLECTION, subscription.id, subscription.toDocument())
     setActiveSubscription(subscription.id)
     return subscription
   }
@@ -81,7 +66,7 @@ class SubscriptionRepositoryFirestore(
       price: Double?,
   ) {
     store.update(
-        COLLECTION,
+        SUBSCRIPTIONS_COLLECTION,
         id,
         mapOf(
             "displayName" to displayName,
@@ -98,19 +83,22 @@ class SubscriptionRepositoryFirestore(
   }
 
   override suspend fun setActiveSubscription(id: String) {
-    store.set(SETTINGS, SETTINGS_ID, mapOf(ACTIVE_ID_FIELD to id))
+    store.set(SETTINGS_COLLECTION, SETTINGS_DOCUMENT_ID, activeSubscriptionDocument(id))
   }
 
   override suspend fun deleteSubscription(id: String) {
     val wasActive = activeId().first() == id
-    store.delete(COLLECTION, id)
+    store.delete(SUBSCRIPTIONS_COLLECTION, id)
     pdfFiles.remove(id)
-    if (wasActive) store.set(SETTINGS, SETTINGS_ID, mapOf(ACTIVE_ID_FIELD to null))
+    if (wasActive)
+        store.set(SETTINGS_COLLECTION, SETTINGS_DOCUMENT_ID, activeSubscriptionDocument(null))
   }
 
   /** Emits the id of the active subscription, or `null` if none is. */
   private fun activeId(): Flow<String?> =
-      store.observe(SETTINGS).map { documents ->
-        documents.find { it.id == SETTINGS_ID }?.data?.get(ACTIVE_ID_FIELD) as? String
+      store.observe(SETTINGS_COLLECTION).map { documents ->
+        documents
+            .find { it.id == SETTINGS_DOCUMENT_ID }
+            ?.let { activeSubscriptionIdFromDocument(it.id, it.data) }
       }
 }
