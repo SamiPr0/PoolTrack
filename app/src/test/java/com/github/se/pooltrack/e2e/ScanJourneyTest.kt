@@ -4,7 +4,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
-import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
@@ -12,6 +11,7 @@ import androidx.compose.ui.test.performTextInput
 import com.github.se.pooltrack.model.entry.EntryRepositoryFirestore
 import com.github.se.pooltrack.model.entry.documentId
 import com.github.se.pooltrack.model.entry.toDocument
+import com.github.se.pooltrack.ui.entry.EntryDetailsScreenTestTags
 import com.github.se.pooltrack.ui.history.HistoryScreenTestTags
 import com.github.se.pooltrack.ui.home.HomeScreenTestTags
 import com.github.se.pooltrack.ui.navigation.NavigationTestTags
@@ -124,8 +124,8 @@ class ScanJourneyTest : EndToEndTest() {
     tag(HistoryScreenTestTags.ENTRY_ITEM).assertIsDisplayed()
     composeRule.onAllNodesWithText("0.01 km").onFirst().assertIsDisplayed()
     click(HistoryScreenTestTags.ENTRY_ITEM)
-    tag(NavigationTestTags.TOP_BAR_TITLE).assertTextEquals("Swim")
-    composeRule.onNodeWithText("12 m").assertIsDisplayed()
+    composeRule.onNodeWithText("Entry details").assertIsDisplayed()
+    tag(EntryDetailsScreenTestTags.SWIM_DISTANCE).assertTextContains("0.01")
   }
 
   @Test
