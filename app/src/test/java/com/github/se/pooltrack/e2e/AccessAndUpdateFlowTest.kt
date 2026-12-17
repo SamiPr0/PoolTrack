@@ -273,10 +273,4 @@ class AccessAndUpdateFlowTest : EndToEndTest() {
     tag(UpdateRequiredScreenTestTags.SCREEN).assertDoesNotExist()
     tag(NavigationTestTags.BOTTOM_NAVIGATION_MENU).assertIsDisplayed()
   }
-
-  private fun textOf(tag: String): String =
-      tag(tag)
-          .fetchSemanticsNode()
-          .config[androidx.compose.ui.semantics.SemanticsProperties.Text]
-          .joinToString("") { it.text }
 }

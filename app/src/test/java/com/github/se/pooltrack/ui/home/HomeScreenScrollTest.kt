@@ -15,6 +15,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.github.se.pooltrack.model.entry.Entry
 import com.github.se.pooltrack.ui.account.AccountViewModel
+import com.github.se.pooltrack.ui.home.state.HomeViewModel
 import com.github.se.pooltrack.ui.navigation.NavigationActions
 import com.github.se.pooltrack.ui.navigation.Screen
 import com.github.se.pooltrack.ui.theme.PoolTrackTheme

@@ -107,7 +107,7 @@ class UpdateOverTheNetworkFlowTest : EndToEndTest() {
           }
 
   private fun waitForTitle(title: String) {
-    composeRule.waitUntil(timeoutMillis = 10_000) { titleText() == title }
+    awaitUntil(DOWNLOAD_TIMEOUT_MILLIS) { titleText() == title }
   }
 
   // FileProvider caches its path strategy per authority in a static map. Robolectric shares the
@@ -202,7 +202,7 @@ class UpdateOverTheNetworkFlowTest : EndToEndTest() {
     backgroundAndResume()
 
     // The installer is opened by itself, without another tap.
-    composeRule.waitUntil(timeoutMillis = 5_000) { installedApks.size == 2 }
+    awaitUntil { installedApks.size == 2 }
   }
 
   @Test
@@ -276,5 +276,9 @@ class UpdateOverTheNetworkFlowTest : EndToEndTest() {
     firstByte.countDown()
     composeRule.mainClock.autoAdvance = true
     waitForTitle("Update required")
+  }
+
+  private companion object {
+    const val DOWNLOAD_TIMEOUT_MILLIS = 10_000L
   }
 }
