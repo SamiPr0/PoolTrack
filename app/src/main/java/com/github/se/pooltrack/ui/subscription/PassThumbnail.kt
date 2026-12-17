@@ -16,6 +16,14 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.theme.PoolDimens
+import com.github.se.pooltrack.ui.theme.poolColors
+
+/** The width of a pass thumbnail in the v2 Figma file. */
+internal val PASS_THUMBNAIL_WIDTH = 48.dp
+
+/** The height of a pass thumbnail in the v2 Figma file. */
+internal val PASS_THUMBNAIL_HEIGHT = 64.dp
 
 /**
  * The `Pass thumbnail` of the v2 Figma file: the first page of the pass at [uri] (a PDF page or an
@@ -26,8 +34,8 @@ import androidx.compose.ui.unit.dp
 fun PassThumbnail(
     uri: String,
     modifier: Modifier = Modifier,
-    width: Dp = 48.dp,
-    height: Dp = 64.dp,
+    width: Dp = PASS_THUMBNAIL_WIDTH,
+    height: Dp = PASS_THUMBNAIL_HEIGHT,
 ) {
   val shape = MaterialTheme.shapes.small
   Box(
@@ -35,8 +43,11 @@ fun PassThumbnail(
           modifier
               .size(width = width, height = height)
               .clip(shape)
-              .background(MaterialTheme.colorScheme.surfaceVariant)
-              .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), shape)
+              .background(MaterialTheme.poolColors.qrPaper)
+              .border(
+                  BorderStroke(PoolDimens.BorderHairline, MaterialTheme.colorScheme.outlineVariant),
+                  shape,
+              )
               .testTag(SubscriptionScreenTestTags.THUMBNAIL),
   ) {
     if (uri.isNotBlank()) {

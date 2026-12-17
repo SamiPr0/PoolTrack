@@ -1,0 +1,69 @@
+package com.github.se.pooltrack.ui.subscription
+
+import android.graphics.Bitmap
+import android.net.Uri
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import com.github.se.pooltrack.model.subscription.renderPassFirstPage
+import com.github.se.pooltrack.ui.theme.PoolTrackTheme
+import com.github.se.pooltrack.utils.MainDispatcherRule
+import io.mockk.every
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
+import org.junit.After
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class PassPreviewTest {
+
+  @get:Rule val mainDispatcherRule = MainDispatcherRule()
+  @get:Rule val composeRule = createComposeRule()
+
+  private val rendered = mutableListOf<String>()
+  private var bitmap: Bitmap? = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888)
+
+  @Before
+  fun setUp() {
+    mockkStatic("com.github.se.pooltrack.model.subscription.PdfThumbnailKt")
+    every { renderPassFirstPage(any(), any()) } answers
+        {
+          rendered += secondArg<Uri>().toString()
+          bitmap
+        }
+  }
+
+  @After
+  fun tearDown() {
+    unmockkStatic("com.github.se.pooltrack.model.subscription.PdfThumbnailKt")
+  }
+
+  @Test
+  fun showsTheFirstPageOfThePass_onPaper() {
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = false) { PassPreview(uri = "content://pass/1") }
+    }
+
+    composeRule.waitUntil(5_000) { rendered.isNotEmpty() }
+    composeRule.onNodeWithTag(SubscriptionScreenTestTags.PREVIEW).assertIsDisplayed()
+    composeRule.onNodeWithContentDescription("Pass file").assertExists()
+  }
+
+  @Test
+  fun showsOnlyThePaper_whenThePassCannotBeRendered() {
+    bitmap = null
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = true) { PassPreview(uri = "content://pass/2", Modifier) }
+    }
+
+    composeRule.waitUntil(5_000) { rendered.isNotEmpty() }
+    composeRule.onNodeWithTag(SubscriptionScreenTestTags.PREVIEW).assertIsDisplayed()
+    composeRule.onNodeWithContentDescription("Pass file").assertDoesNotExist()
+  }
+}

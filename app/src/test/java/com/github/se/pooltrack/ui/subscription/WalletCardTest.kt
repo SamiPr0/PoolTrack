@@ -51,12 +51,12 @@ class WalletCardTest {
       isActive: Boolean = false,
       usedCount: Int = 0,
       onClick: (() -> Unit)? = null,
-      showFooter: Boolean = true,
+      showExtras: Boolean = true,
       dark: Boolean = false,
   ) {
     composeRule.setContent {
       PoolTrackTheme(darkTheme = dark) {
-        WalletCard(subscription, isActive, usedCount, onClick = onClick, showFooter = showFooter)
+        WalletCard(subscription, isActive, usedCount, onClick = onClick, showExtras = showExtras)
       }
     }
   }
@@ -65,19 +65,18 @@ class WalletCardTest {
       pass.copy(expiresAtEpochMilli = Instant.now().plus(Duration.ofDays(days)).toEpochMilli())
 
   @Test
-  fun activeCard_showsTheBadge_andTheCandyEdge() {
+  fun activeCard_showsTheCandyEdge_andNoBadge() {
     show(isActive = true, dark = true)
 
-    composeRule.onNodeWithTag(SubscriptionScreenTestTags.ACTIVE_BADGE).assertIsDisplayed()
+    composeRule.onAllNodes(hasText("Active")).assertCountEquals(0)
     composeRule.onNodeWithTag(SubscriptionScreenTestTags.CANDY_EDGE).assertIsDisplayed()
     composeRule.onNodeWithText("Summer pass").assertIsDisplayed()
   }
 
   @Test
-  fun inactiveCard_hasNeitherBadgeNorCandyEdge() {
+  fun inactiveCard_hasNoCandyEdge() {
     show(isActive = false)
 
-    composeRule.onAllNodesWithTag(SubscriptionScreenTestTags.ACTIVE_BADGE).assertCountEquals(0)
     composeRule.onAllNodesWithTag(SubscriptionScreenTestTags.CANDY_EDGE).assertCountEquals(0)
   }
 
@@ -87,6 +86,7 @@ class WalletCardTest {
 
     composeRule.onNodeWithTag(SubscriptionScreenTestTags.VALIDITY_LABEL).assertIsDisplayed()
     composeRule.onNodeWithText("6 months left").assertIsDisplayed()
+    composeRule.onNode(hasText("Valid until", substring = true)).assertIsDisplayed()
     composeRule.onNodeWithTag(SubscriptionScreenTestTags.VALIDITY_BAR).assertIsDisplayed()
   }
 
@@ -95,6 +95,7 @@ class WalletCardTest {
     show(pass.copy(maxEntries = 10), usedCount = 6)
 
     composeRule.onNodeWithText("4 left").assertIsDisplayed()
+    composeRule.onNodeWithText("Entry pass").assertIsDisplayed()
   }
 
   @Test
@@ -102,16 +103,14 @@ class WalletCardTest {
     show(expiring(-2), isActive = true)
 
     composeRule.onAllNodes(hasText("Expired")).assertCountEquals(1)
-    composeRule.onAllNodesWithTag(SubscriptionScreenTestTags.ACTIVE_BADGE).assertCountEquals(0)
-    composeRule.onAllNodesWithTag(SubscriptionScreenTestTags.VALIDITY_LABEL).assertCountEquals(0)
+    composeRule.onNode(hasText("Valid until", substring = true)).assertIsDisplayed()
     composeRule.onNodeWithTag(SubscriptionScreenTestTags.VALIDITY_BAR).assertIsDisplayed()
   }
 
   @Test
-  fun usedUpEntryCard_saysExpired_andKeepsTheZeroLeft() {
+  fun usedUpEntryCard_keepsTheZeroLeft() {
     show(pass.copy(maxEntries = 3), usedCount = 3)
 
-    composeRule.onNodeWithText("Expired").assertIsDisplayed()
     composeRule.onNodeWithText("0 left").assertIsDisplayed()
   }
 
@@ -124,16 +123,44 @@ class WalletCardTest {
   }
 
   @Test
-  fun footer_showsAddedDateAndPrice_unlessHidden() {
+  fun footer_showsTheAddedDateAndThePrice() {
     show(pass.copy(price = 12.5))
-    composeRule.onNode(hasText("Price: 12.50", substring = true)).assertIsDisplayed()
+
+    composeRule.onNode(hasText("Added ", substring = true)).assertIsDisplayed()
+    composeRule.onNodeWithText("12.50").assertIsDisplayed()
   }
 
   @Test
-  fun hiddenFooter_leavesOnlyTheNameAndValidity() {
-    show(pass.copy(price = 12.5), showFooter = false)
+  fun footer_hasNoPrice_whenNoneWasRecorded() {
+    show()
 
-    composeRule.onAllNodes(hasText("Price", substring = true)).assertCountEquals(0)
+    composeRule.onNode(hasText("Added ", substring = true)).assertIsDisplayed()
+    composeRule.onAllNodes(hasText("0.00", substring = true)).assertCountEquals(0)
+  }
+
+  @Test
+  fun thumbnail_isShownOnTheCard() {
+    show()
+
+    composeRule.onNodeWithTag(SubscriptionScreenTestTags.THUMBNAIL).assertIsDisplayed()
+  }
+
+  @Test
+  fun hiddenExtras_leaveOnlyTheNameAndValidity() {
+    show(pass.copy(price = 12.5), showExtras = false)
+
+    composeRule.onAllNodes(hasText("12.50")).assertCountEquals(0)
+    composeRule.onAllNodes(hasText("Added ", substring = true)).assertCountEquals(0)
+    composeRule.onAllNodesWithTag(SubscriptionScreenTestTags.THUMBNAIL).assertCountEquals(0)
+  }
+
+  @Test
+  fun everyOptionalParameter_canBeOmitted() {
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = false) { WalletCard(pass, isActive = false, usedCount = 0) }
+    }
+
+    composeRule.onNodeWithText("Summer pass").assertIsDisplayed()
   }
 
   @Test
