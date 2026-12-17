@@ -64,7 +64,7 @@ class DamagedDataFlowTest : EndToEndTest() {
   }
 
   @Test
-  fun anEntryWhoseAwaitingFlagIsMissingOrNotABoolean_neverTrapsTheUser() {
+  fun anEntryWhoseAwaitingFlagIsMissingOrNotABoolean_isSkipped_andNeverTrapsTheUser() {
     runBlocking {
       val timestamp = System.currentTimeMillis() - 3 * 60 * 60 * 1000L
       store.set(
@@ -78,12 +78,13 @@ class DamagedDataFlowTest : EndToEndTest() {
           mapOf("timestampEpochMilli" to timestamp - 1000, "swimDistanceMeters" to 400),
       )
     }
+    seedEntry(daysAgo = 2, subscriptionId = null, distance = 300)
     launchApp()
 
     tag(PoolStayScreenTestTags.LOG_TITLE).assertDoesNotExist()
     tag(NavigationTestTags.BOTTOM_NAVIGATION_MENU).assertIsDisplayed()
     val entries = runBlocking { EntryRepositoryFirestore(store).getEntries().first() }
-    assertEquals(2, entries.size)
+    assertEquals(1, entries.size)
     assertFalse(entries.any { it.awaitingDistance })
   }
 }
