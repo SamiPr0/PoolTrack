@@ -65,6 +65,14 @@ class DocumentFieldsTest {
   }
 
   @Test
+  fun string_countsCharactersNotUtf16Units() {
+    val emojis = "\uD83C\uDFCA".repeat(3)
+
+    assertEquals(emojis, decode(mapOf("s" to emojis)) { string("s", 3) })
+    assertNull(decode(mapOf("s" to emojis + "a")) { string("s", 3) })
+  }
+
+  @Test
   fun nullableString_acceptsNullAndAbsent_butNotAWrongType() {
     assertEquals(Unit, decode(mapOf("s" to null)) { assertNull(nullableString("s", 3)) })
     assertEquals(Unit, decode(emptyMap()) { assertNull(nullableString("s", 3)) })

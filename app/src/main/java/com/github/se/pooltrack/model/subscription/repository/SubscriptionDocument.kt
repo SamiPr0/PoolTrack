@@ -81,18 +81,22 @@ fun subscriptionFromDocument(
 fun subscriptionFromBackup(document: StoredDocument): Subscription? =
     subscriptionFromDocument(document.id, document.data)
 
+/** The settings document: which subscription is active, `null` for none. */
+data class ActiveSubscriptionSetting(val subscriptionId: String?)
+
 /**
- * The id of the active subscription named by the settings document [id], or `null` if none is
- * active or the document is not valid.
+ * Reads the settings document [id], or `null` (and logs why) unless it is exactly what
+ * `firestore.rules` accepts. A valid document with no active subscription yields a setting whose
+ * [ActiveSubscriptionSetting.subscriptionId] is `null`.
  */
-fun activeSubscriptionIdFromDocument(
+fun activeSubscriptionFromDocument(
     id: String,
     data: Map<String, Any?>,
-): String? =
+): ActiveSubscriptionSetting? =
     decodeDocument(SETTINGS_COLLECTION, id, data) {
       fail(id != SETTINGS_DOCUMENT_ID) {
         "the settings document must be called $SETTINGS_DOCUMENT_ID"
       }
       keys(setOf(ACTIVE_ID_FIELD))
-      nullableString(ACTIVE_ID_FIELD, MAX_ID_LENGTH)
+      ActiveSubscriptionSetting(nullableString(ACTIVE_ID_FIELD, MAX_ID_LENGTH))
     }
