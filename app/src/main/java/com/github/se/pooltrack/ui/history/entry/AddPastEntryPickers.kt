@@ -27,6 +27,13 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneOffset
 
+/**
+ * The day the picker chose ([utcMillis], anchored in UTC), or [fallback] when the user un-selected
+ * it and left none.
+ */
+internal fun pickedDate(utcMillis: Long?, fallback: LocalDate): LocalDate =
+    utcMillis?.let { Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate() } ?: fallback
+
 /** The day picker of the sheet: days after [today] are faded and cannot be chosen. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -55,9 +62,7 @@ internal fun PastEntryDatePicker(
         PoolButton(
             text = "OK",
             onClick = {
-              state.selectedDateMillis?.let { millis ->
-                onPicked(Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate())
-              }
+              onPicked(pickedDate(state.selectedDateMillis, selected))
               onDismiss()
             },
             style = PoolButtonStyle.Confirm,

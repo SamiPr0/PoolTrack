@@ -1,6 +1,9 @@
 package com.github.se.pooltrack.ui.history.entry
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
@@ -37,13 +40,16 @@ class AddPastEntrySheetTest {
   private var added: Pair<LocalDate, LocalTime>? = null
   private var dismissals = 0
 
+  private var shownError by mutableStateOf<AddPastEntryError?>(null)
+
   private fun show(date: LocalDate = today, error: AddPastEntryError? = null) {
+    shownError = error
     composeRule.setContent {
       PoolTrackTheme {
         AddPastEntrySheet(
             initialDate = date,
             initialTime = noon,
-            error = error,
+            error = shownError,
             onInputChanged = { inputChanges++ },
             onAdd = { day, time -> added = day to time },
             onDismiss = { dismissals++ },
@@ -123,5 +129,22 @@ class AddPastEntrySheetTest {
 
     assertEquals(today to noon, added)
     assertEquals(1, inputChanges)
+  }
+
+  @Test
+  fun thePickers_surviveTheDialogBeingRecomposed() {
+    show()
+
+    composeRule.onNodeWithTag(AddPastEntrySheetTestTags.DATE_BUTTON).performClick()
+    shownError = AddPastEntryError.AlreadyRecorded
+    composeRule.waitForIdle()
+    composeRule.onNodeWithTag(AddPastEntrySheetTestTags.PICKER_CANCEL).performClick()
+
+    composeRule.onNodeWithTag(AddPastEntrySheetTestTags.TIME_BUTTON).performClick()
+    shownError = null
+    composeRule.waitForIdle()
+    composeRule.onNodeWithTag(AddPastEntrySheetTestTags.PICKER_CANCEL).performClick()
+
+    composeRule.onAllNodesWithTag(AddPastEntrySheetTestTags.PICKER_OK).assertCountEquals(0)
   }
 }
