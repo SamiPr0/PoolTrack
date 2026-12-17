@@ -1,6 +1,5 @@
 package com.github.se.pooltrack.ui.subscription.card
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,24 +16,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.model.subscription.Subscription
+import com.github.se.pooltrack.ui.components.PoolCandyEdge
+import com.github.se.pooltrack.ui.components.PoolCandyEdgeHeight
 import com.github.se.pooltrack.ui.components.poolHairlineBorder
 import com.github.se.pooltrack.ui.subscription.SubscriptionScreenTestTags
 import com.github.se.pooltrack.ui.theme.Elevation
 import com.github.se.pooltrack.ui.theme.poolColors
 import com.github.se.pooltrack.ui.theme.spacing
 
-/** Height of the candy edge on top of the active pass. */
-private val CANDY_EDGE_HEIGHT = 4.dp
-/** Width of one red or white stripe of the candy edge. */
-private val CANDY_STRIPE_WIDTH = 15.dp
-/** Opacity of the candy stripes. */
-private const val CANDY_STRIPE_ALPHA = 0.9f
 /** Height of a segment of the validity bar. */
 private val BAR_SEGMENT_HEIGHT = 8.dp
 /** Gap above the thumbnail, inside the card (below the candy edge on the active pass). */
@@ -67,7 +60,9 @@ fun WalletCard(
   val content: @Composable () -> Unit = {
     Box {
       Column {
-        if (isActive) CandyEdge()
+        if (isActive) {
+          PoolCandyEdge(Modifier.testTag(SubscriptionScreenTestTags.CANDY_EDGE))
+        }
         Column(
             modifier = Modifier.padding(MaterialTheme.spacing.lg),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
@@ -104,7 +99,7 @@ fun WalletCard(
             modifier =
                 Modifier.align(Alignment.TopEnd)
                     .padding(
-                        top = THUMBNAIL_TOP + if (isActive) CANDY_EDGE_HEIGHT else 0.dp,
+                        top = THUMBNAIL_TOP + if (isActive) PoolCandyEdgeHeight else 0.dp,
                         end = THUMBNAIL_END,
                     ),
         )
@@ -151,32 +146,6 @@ private fun CardFooter(subscription: Subscription) {
     )
     priceLabel(subscription)?.let {
       Text(text = it, style = MaterialTheme.typography.labelLarge, color = scheme.onSurface)
-    }
-  }
-}
-
-/** The 4 dp strip of alternating cranberry and white stripes on top of the active pass. */
-@Composable
-private fun CandyEdge() {
-  val red = MaterialTheme.poolColors.accentRed.copy(alpha = CANDY_STRIPE_ALPHA)
-  val white = MaterialTheme.poolColors.laneWhite.copy(alpha = CANDY_STRIPE_ALPHA)
-  Canvas(
-      modifier =
-          Modifier.fillMaxWidth()
-              .height(CANDY_EDGE_HEIGHT)
-              .testTag(SubscriptionScreenTestTags.CANDY_EDGE),
-  ) {
-    val stripe = CANDY_STRIPE_WIDTH.toPx()
-    var x = 0f
-    var isRed = true
-    while (x < size.width) {
-      drawRect(
-          color = if (isRed) red else white,
-          topLeft = Offset(x, 0f),
-          size = Size(stripe.coerceAtMost(size.width - x), size.height),
-      )
-      x += stripe
-      isRed = !isRed
     }
   }
 }

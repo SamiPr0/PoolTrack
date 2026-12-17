@@ -3,7 +3,6 @@ package com.github.se.pooltrack.ui.subscription.passes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -12,21 +11,19 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.style.TextAlign
 import com.github.se.pooltrack.model.subscription.Subscription
 import com.github.se.pooltrack.model.subscription.addedAt
 import com.github.se.pooltrack.model.subscription.hasPdf
 import com.github.se.pooltrack.ui.components.PoolButton
 import com.github.se.pooltrack.ui.components.PoolButtonHeight
 import com.github.se.pooltrack.ui.components.PoolButtonStyle
-import com.github.se.pooltrack.ui.components.PoolCard
+import com.github.se.pooltrack.ui.components.PoolDetail
+import com.github.se.pooltrack.ui.components.PoolDetailsCard
 import com.github.se.pooltrack.ui.components.PoolTopBar
 import com.github.se.pooltrack.ui.components.PoolTopBarAction
 import com.github.se.pooltrack.ui.subscription.SubscriptionScreenTestTags
@@ -134,39 +131,9 @@ fun PassDetailPage(
 @Composable
 private fun DetailsCard(subscription: Subscription) {
   val rows = buildList {
-    add("Added" to addedDateFormatter().format(subscription.addedAt))
-    priceLabel(subscription)?.let { add("Price" to it) }
-    pricePerEntryLabel(subscription)?.let { add("Per entry" to it) }
+    add(PoolDetail("Added", addedDateFormatter().format(subscription.addedAt)))
+    priceLabel(subscription)?.let { add(PoolDetail("Price", it)) }
+    pricePerEntryLabel(subscription)?.let { add(PoolDetail("Per entry", it)) }
   }
-  PoolCard(Modifier) {
-    Column(modifier = Modifier.padding(horizontal = MaterialTheme.spacing.lg)) {
-      rows.forEachIndexed { index, (label, value) ->
-        if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        DetailRow(label, value)
-      }
-    }
-  }
-}
-
-/** A label at the start and its value at the end. */
-@Composable
-private fun DetailRow(label: String, value: String) {
-  Row(
-      modifier = Modifier.fillMaxWidth().padding(vertical = MaterialTheme.spacing.s14),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.lg),
-  ) {
-    Text(
-        text = label,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    Text(
-        text = value,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurface,
-        textAlign = TextAlign.End,
-        modifier = Modifier.weight(1f),
-    )
-  }
+  PoolDetailsCard(rows)
 }
