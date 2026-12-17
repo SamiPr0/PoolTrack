@@ -1,4 +1,4 @@
-package com.github.se.pooltrack.ui.history
+package com.github.se.pooltrack.ui.history.entry
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import com.github.se.pooltrack.ui.history.HistoryScreenTestTags
 import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.spacing
 

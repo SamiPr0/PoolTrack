@@ -9,6 +9,7 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.test.platform.app.InstrumentationRegistry
 import com.github.se.pooltrack.model.entry.EntryRepositoryLocal
 import com.github.se.pooltrack.model.subscription.repository.SubscriptionRepositoryLocal
+import com.github.se.pooltrack.ui.history.entry.AddPastEntrySheetTestTags
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Before
 import org.junit.Rule

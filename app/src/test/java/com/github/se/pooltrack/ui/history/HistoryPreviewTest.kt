@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.history.entry.LINK_BANNER_TEXT
 import com.github.se.pooltrack.ui.theme.PoolTrackTheme
 import org.junit.Rule
 import org.junit.Test

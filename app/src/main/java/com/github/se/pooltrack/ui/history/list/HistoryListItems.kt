@@ -1,4 +1,4 @@
-package com.github.se.pooltrack.ui.history
+package com.github.se.pooltrack.ui.history.list
 
 import java.time.DayOfWeek
 import java.time.LocalDate

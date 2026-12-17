@@ -1,4 +1,4 @@
-package com.github.se.pooltrack.ui.history
+package com.github.se.pooltrack.ui.history.list
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.history.HistoryScreenTestTags
 import com.github.se.pooltrack.ui.theme.spacing
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter

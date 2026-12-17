@@ -1,4 +1,4 @@
-package com.github.se.pooltrack.ui.history.heatmap
+package com.github.se.pooltrack.ui.history.heatmap.year
 
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertCountEquals

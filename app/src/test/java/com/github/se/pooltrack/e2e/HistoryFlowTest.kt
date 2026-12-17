@@ -23,12 +23,12 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import com.github.se.pooltrack.model.entry.EntryRepositoryFirestore
 import com.github.se.pooltrack.ui.entry.EntryDetailsScreenTestTags
-import com.github.se.pooltrack.ui.history.AddPastEntrySheetTestTags
 import com.github.se.pooltrack.ui.history.HistoryScreenTestTags
+import com.github.se.pooltrack.ui.history.entry.AddPastEntrySheetTestTags
 import com.github.se.pooltrack.ui.history.heatmap.HistoryOverviewTestTags
-import com.github.se.pooltrack.ui.history.heatmap.MonthCalendarTestTags
 import com.github.se.pooltrack.ui.history.heatmap.WeekStripTestTags
-import com.github.se.pooltrack.ui.history.heatmap.YearCalendarTestTags
+import com.github.se.pooltrack.ui.history.heatmap.month.MonthCalendarTestTags
+import com.github.se.pooltrack.ui.history.heatmap.year.YearCalendarTestTags
 import com.github.se.pooltrack.ui.navigation.NavigationTestTags
 import java.time.DayOfWeek
 import java.time.YearMonth

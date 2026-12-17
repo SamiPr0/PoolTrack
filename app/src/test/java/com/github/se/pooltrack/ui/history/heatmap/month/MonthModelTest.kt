@@ -1,4 +1,4 @@
-package com.github.se.pooltrack.ui.history.heatmap
+package com.github.se.pooltrack.ui.history.heatmap.month
 
 import java.time.DayOfWeek
 import java.time.LocalDate
