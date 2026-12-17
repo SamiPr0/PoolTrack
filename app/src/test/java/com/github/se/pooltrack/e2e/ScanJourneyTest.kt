@@ -67,8 +67,7 @@ class ScanJourneyTest : EndToEndTest() {
     assertTrue(store.ids("entries").isEmpty())
 
     // Show it again and accept: the pool stay screen takes over the whole app.
-    click(HomeScreenTestTags.OPEN_SUBSCRIPTION_FAB)
-    waitForTag(SubscriptionQuickViewScreenTestTags.ACCEPT_BUTTON)
+    showThePass()
     click(SubscriptionQuickViewScreenTestTags.ACCEPT_BUTTON)
     tag(PoolStayScreenTestTags.ENJOY_MESSAGE).assertIsDisplayed()
     tag(PoolStayScreenTestTags.CANCEL_WINDOW_MESSAGE)
@@ -87,8 +86,7 @@ class ScanJourneyTest : EndToEndTest() {
     seedSubscription(maxEntries = 10, price = 50.0)
     launchApp()
 
-    click(HomeScreenTestTags.OPEN_SUBSCRIPTION_FAB)
-    waitForTag(SubscriptionQuickViewScreenTestTags.ACCEPT_BUTTON)
+    showThePass()
     click(SubscriptionQuickViewScreenTestTags.ACCEPT_BUTTON)
     tag(PoolStayScreenTestTags.CANCEL_BUTTON).assertIsDisplayed()
 
