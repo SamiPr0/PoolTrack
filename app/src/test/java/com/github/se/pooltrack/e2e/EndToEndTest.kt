@@ -8,6 +8,7 @@ import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasAnyDescendant
@@ -41,6 +42,8 @@ import com.github.se.pooltrack.model.subscription.zoom.PassZoomRepository
 import com.github.se.pooltrack.model.subscription.zoom.PassZoomRepositoryProvider
 import com.github.se.pooltrack.model.update.UpdateRepository
 import com.github.se.pooltrack.model.update.UpdateRepositoryProvider
+import com.github.se.pooltrack.ui.home.HomeScreenTestTags
+import com.github.se.pooltrack.ui.subscription.quickview.SubscriptionQuickViewScreenTestTags
 import com.github.se.pooltrack.ui.theme.PoolTrackTheme
 import com.github.se.pooltrack.utils.FakeAuthRepository
 import com.github.se.pooltrack.utils.FakeDocumentStore
@@ -52,12 +55,16 @@ import com.github.se.pooltrack.utils.MainDispatcherRule
 import io.mockk.every
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import java.util.Locale
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.runner.RunWith
@@ -90,6 +97,12 @@ abstract class EndToEndTest {
   protected val zone: ZoneId = ZoneId.systemDefault()
   protected val today: LocalDate = LocalDate.now(zone)
 
+  /**
+   * The moment the test started. Entries are seeded at this time of day, so they are never in the
+   * future whatever the hour the suite runs at (see [seedEntry]).
+   */
+  protected val startedAt: Instant = Instant.now()
+
   /** What the system document picker returns, `null` when the user backs out of it. */
   protected var pickedPdf: Uri? = Uri.parse("content://documents/pass.pdf")
 
@@ -101,6 +114,7 @@ abstract class EndToEndTest {
 
   @Before
   fun setUpWorld() {
+    assumeClockIsAwayFromMidnight()
     previousLocale = Locale.getDefault()
     Locale.setDefault(Locale.US)
     FirebaseTestApp.ensureInitialized(ApplicationProvider.getApplicationContext())
@@ -118,6 +132,20 @@ abstract class EndToEndTest {
         {
           Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888)
         }
+  }
+
+  /**
+   * The app reads the system clock itself, so a test that runs across midnight would see a
+   * different "today" than the one it seeded. Such a test is skipped rather than flaky.
+   */
+  private fun assumeClockIsAwayFromMidnight() {
+    val sinceMidnight = Duration.between(today.atStartOfDay(zone).toInstant(), startedAt)
+    val untilMidnight =
+        Duration.between(startedAt, today.plusDays(1).atStartOfDay(zone).toInstant())
+    assumeTrue(
+        "Skipped near midnight, the date would change during the test",
+        sinceMidnight >= MIDNIGHT_MARGIN && untilMidnight >= MIDNIGHT_MARGIN,
+    )
   }
 
   @After
@@ -177,24 +205,26 @@ abstract class EndToEndTest {
 
   // ---------- what is already in the account when the app starts ----------
 
-  /** An entry confirmed [daysAgo] days ago at [hour]:[minute], stored in the account. */
+  /**
+   * An entry confirmed [daysAgo] days ago, stored in the account. It is at the time of day the test
+   * started at, [minutesEarlier] minutes before it (to tell several entries of a day apart, at most
+   * [MAX_MINUTES_EARLIER]), or at [at] when a test needs a given time of day.
+   */
   protected fun seedEntry(
       daysAgo: Long,
-      hour: Int = 12,
-      minute: Int = 0,
+      minutesEarlier: Long = 0,
+      at: LocalTime? = null,
       subscriptionId: String? = null,
       distance: Int? = null,
       durationMillis: Long? = null,
   ): Entry {
+    require(minutesEarlier <= MAX_MINUTES_EARLIER) { "Entries must stay on their day" }
+    val moment =
+        at?.let { today.minusDays(daysAgo).atTime(it).atZone(zone).toInstant() }
+            ?: startedAt.atZone(zone).minusDays(daysAgo).minusMinutes(minutesEarlier).toInstant()
     val entry =
         Entry(
-            timestampEpochMilli =
-                today
-                    .minusDays(daysAgo)
-                    .atTime(hour, minute)
-                    .atZone(zone)
-                    .toInstant()
-                    .toEpochMilli(),
+            timestampEpochMilli = moment.toEpochMilli(),
             subscriptionId = subscriptionId,
             swimDistanceMeters = distance,
             swimDurationMillis = durationMillis,
@@ -207,7 +237,7 @@ abstract class EndToEndTest {
   protected fun seedWaitingEntry(minutesAgo: Long): Entry {
     val entry =
         Entry(
-            timestampEpochMilli = Instant.now().minusSeconds(minutesAgo * 60).toEpochMilli(),
+            timestampEpochMilli = startedAt.minus(Duration.ofMinutes(minutesAgo)).toEpochMilli(),
             awaitingDistance = true,
         )
     runBlocking { EntryRepositoryFirestore(store).addEntry(entry) }
@@ -277,6 +307,12 @@ abstract class EndToEndTest {
         .assertExists("$tag does not show '$text'")
   }
 
+  /** Opens the pass from Home and waits for its PDF and the scanner's verdict buttons. */
+  protected fun showThePass() {
+    click(HomeScreenTestTags.OPEN_SUBSCRIPTION_FAB)
+    waitForTag(SubscriptionQuickViewScreenTestTags.ACCEPT_BUTTON)
+  }
+
   /** The system Back button. */
   protected fun pressBack() {
     @Suppress("UNCHECKED_CAST")
@@ -298,11 +334,34 @@ abstract class EndToEndTest {
     composeRule.waitForIdle()
   }
 
+  /** The entries of the account, newest first. */
+  protected fun storedEntries(): List<Entry> = runBlocking {
+    EntryRepositoryFirestore(store).getEntries().first()
+  }
+
+  /** The text shown by the element tagged [tag]. */
+  protected fun textOf(tag: String): String =
+      tag(tag).fetchSemanticsNode().config[SemanticsProperties.Text].joinToString("") { it.text }
+
+  /** Waits, while the app keeps running, until [condition] holds. */
+  protected fun awaitUntil(timeoutMillis: Long = AWAIT_TIMEOUT_MILLIS, condition: () -> Boolean) {
+    composeRule.waitUntil(timeoutMillis, condition)
+  }
+
   protected fun tagExists(tag: String): Boolean =
       composeRule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()
 
   @OptIn(ExperimentalTestApi::class)
   protected fun waitForTag(tag: String) {
-    composeRule.waitUntilExactlyOneExists(hasTestTag(tag), timeoutMillis = 5_000)
+    composeRule.waitUntilExactlyOneExists(hasTestTag(tag), AWAIT_TIMEOUT_MILLIS)
+  }
+
+  protected companion object {
+    const val AWAIT_TIMEOUT_MILLIS = 5_000L
+
+    /** Entries seeded "earlier" than the start stay on their day: the suite skips near midnight. */
+    const val MAX_MINUTES_EARLIER = 5L
+
+    private val MIDNIGHT_MARGIN: Duration = Duration.ofMinutes(10)
   }
 }

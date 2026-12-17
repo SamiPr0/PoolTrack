@@ -125,15 +125,13 @@ class DeviceStorageFlowTest : EndToEndTest() {
 
   /** The device storage answers on its own thread, so a new pass takes a moment to be added. */
   private fun awaitSubscriptions(count: Int) {
-    composeRule.waitUntil(timeoutMillis = 5_000) { store.ids("subscriptions").size == count }
+    awaitUntil { store.ids("subscriptions").size == count }
     composeRule.waitForIdle()
   }
 
   /** The store count moves before the list recomposes, so wait for the name to be on screen. */
   private fun awaitText(text: String) {
-    composeRule.waitUntil(timeoutMillis = 5_000) {
-      composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
-    }
+    awaitUntil { composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
   }
 
   @Test
@@ -178,9 +176,7 @@ class DeviceStorageFlowTest : EndToEndTest() {
     click(SubscriptionScreenTestTags.DELETE_BUTTON)
     click(SubscriptionScreenTestTags.CONFIRM_DELETE_BUTTON)
 
-    composeRule.waitUntil(timeoutMillis = 5_000) {
-      runBlocking { localPdfFiles.uris.first() }.isEmpty()
-    }
+    awaitUntil { runBlocking { localPdfFiles.uris.first() }.isEmpty() }
   }
 
   @Test
@@ -203,9 +199,7 @@ class DeviceStorageFlowTest : EndToEndTest() {
     composeRule.waitForIdle()
     click(NavigationTestTags.GO_BACK_BUTTON)
 
-    composeRule.waitUntil(timeoutMillis = 5_000) {
-      (runBlocking { localPassZoom.load(uri) }?.scale ?: 0f) > 2f
-    }
+    awaitUntil { (runBlocking { localPassZoom.load(uri) }?.scale ?: 0f) > 2f }
     val saved = runBlocking { localPassZoom.load(uri) }
     assertNotNull(saved)
     assertTrue("zoom ${saved?.scale} did not build on the restored 2x", saved!!.scale > 2f)
