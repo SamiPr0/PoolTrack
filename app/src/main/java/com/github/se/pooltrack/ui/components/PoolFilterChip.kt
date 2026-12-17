@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.theme.PillShape
+import com.github.se.pooltrack.ui.theme.PoolDimens
+import com.github.se.pooltrack.ui.theme.spacing
 
 /**
  * A pill to filter or pick one of a few values. Mirrors the `Filter chip` component of the v2 Figma
@@ -42,8 +44,8 @@ fun PoolFilterChip(
               selected = selected,
               borderColor = scheme.outline,
               selectedBorderColor = Color.Transparent,
-              borderWidth = 1.dp,
-              selectedBorderWidth = 0.dp,
+              borderWidth = PoolDimens.BorderHairline,
+              selectedBorderWidth = MaterialTheme.spacing.none,
           ),
   )
 }

@@ -1,6 +1,5 @@
 package com.github.se.pooltrack.ui.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,7 +20,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import com.github.se.pooltrack.ui.theme.Elevation
-import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.spacing
 
 /** The dimming behind a dialog: `color/scrim` (black) at 45 %. */
@@ -55,7 +53,7 @@ fun PoolDialog(
         modifier = modifier.padding(MaterialTheme.spacing.lg).widthIn(max = PoolDialogWidth),
         shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = BorderStroke(PoolDimens.BorderHairline, MaterialTheme.colorScheme.outlineVariant),
+        border = poolHairlineBorder(),
         shadowElevation = Elevation.Overlay,
     ) {
       Column(

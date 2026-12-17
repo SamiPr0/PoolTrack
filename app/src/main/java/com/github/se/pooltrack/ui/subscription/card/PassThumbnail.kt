@@ -1,6 +1,5 @@
 package com.github.se.pooltrack.ui.subscription.card
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,8 +15,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.components.poolHairlineBorder
 import com.github.se.pooltrack.ui.subscription.SubscriptionScreenTestTags
-import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.poolColors
 
 /** The width of a pass thumbnail in the v2 Figma file. */
@@ -46,7 +45,7 @@ fun PassThumbnail(
               .clip(shape)
               .background(MaterialTheme.poolColors.qrPaper)
               .border(
-                  BorderStroke(PoolDimens.BorderHairline, MaterialTheme.colorScheme.outlineVariant),
+                  poolHairlineBorder(),
                   shape,
               )
               .testTag(SubscriptionScreenTestTags.THUMBNAIL),

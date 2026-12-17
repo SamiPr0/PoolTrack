@@ -1,6 +1,5 @@
 package com.github.se.pooltrack.ui.account
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,6 +31,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.github.se.pooltrack.ui.components.PoolButton
 import com.github.se.pooltrack.ui.components.PoolSnackbar
 import com.github.se.pooltrack.ui.components.poolGlows
+import com.github.se.pooltrack.ui.components.poolHairlineBorder
 import com.github.se.pooltrack.ui.theme.PillShape
 import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.spacing
@@ -83,8 +83,7 @@ fun SignInScreen(viewModel: AccountViewModel = viewModel()) {
             modifier = Modifier.size(MarkSize),
             shape = PillShape,
             color = MaterialTheme.colorScheme.surfaceContainer,
-            border =
-                BorderStroke(PoolDimens.BorderHairline, MaterialTheme.colorScheme.outlineVariant),
+            border = poolHairlineBorder(),
         ) {
           Box(contentAlignment = Alignment.Center) {
             Icon(

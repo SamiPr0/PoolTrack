@@ -1,6 +1,5 @@
 package com.github.se.pooltrack.ui.subscription.passes
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,11 +46,11 @@ import com.github.se.pooltrack.ui.components.PoolFilterChip
 import com.github.se.pooltrack.ui.components.PoolSegmentedControl
 import com.github.se.pooltrack.ui.components.PoolTopBar
 import com.github.se.pooltrack.ui.components.TopBarLeading
+import com.github.se.pooltrack.ui.components.poolHairlineBorder
 import com.github.se.pooltrack.ui.subscription.SubscriptionScreenTestTags
 import com.github.se.pooltrack.ui.subscription.card.PassThumbnail
 import com.github.se.pooltrack.ui.subscription.card.addedDateFormatter
 import com.github.se.pooltrack.ui.theme.PillShape
-import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.spacing
 import java.math.BigDecimal
 import java.time.Instant
@@ -300,7 +299,7 @@ private fun DateFields(
                 .testTag(SubscriptionScreenTestTags.EXPIRATION_PURCHASE_DATE_BUTTON),
         shape = MaterialTheme.shapes.medium,
         color = scheme.surfaceContainer,
-        border = BorderStroke(PoolDimens.BorderHairline, scheme.outlineVariant),
+        border = poolHairlineBorder(),
     ) {
       Row(
           modifier = Modifier.padding(horizontal = spacing.lg),
@@ -394,7 +393,7 @@ private fun StepButton(
       modifier = modifier.size(STEP_BUTTON_SIZE),
       shape = PillShape,
       color = Color.Transparent,
-      border = BorderStroke(PoolDimens.BorderHairline, MaterialTheme.colorScheme.outlineVariant),
+      border = poolHairlineBorder(),
   ) {
     Box(contentAlignment = Alignment.Center) { content() }
   }

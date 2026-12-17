@@ -30,8 +30,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.history.AddPastEntryError
+import com.github.se.pooltrack.ui.theme.spacing
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -86,12 +86,15 @@ fun AddPastEntrySheet(
       modifier = Modifier.testTag(AddPastEntrySheetTestTags.SHEET),
   ) {
     Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).navigationBarsPadding(),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier =
+            Modifier.fillMaxWidth()
+                .padding(horizontal = MaterialTheme.spacing.xl)
+                .navigationBarsPadding(),
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.lg),
     ) {
       Text("Add a past entry", style = MaterialTheme.typography.titleLarge)
 
-      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)) {
         FilterChip(
             selected = date == today,
             onClick = {
@@ -112,7 +115,7 @@ fun AddPastEntrySheet(
         )
       }
 
-      Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+      Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md)) {
         OutlinedButton(
             onClick = { showDatePicker = true },
             modifier = Modifier.weight(1f).testTag(AddPastEntrySheetTestTags.DATE_BUTTON),
@@ -140,7 +143,7 @@ fun AddPastEntrySheet(
           onClick = { onAdd(date, time) },
           modifier =
               Modifier.fillMaxWidth()
-                  .padding(bottom = 24.dp)
+                  .padding(bottom = MaterialTheme.spacing.xl)
                   .testTag(AddPastEntrySheetTestTags.ADD_BUTTON),
       ) {
         Text("Add entry")

@@ -1,6 +1,5 @@
 package com.github.se.pooltrack.ui.home
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,14 +11,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.github.se.pooltrack.ui.theme.PoolDimens
+import com.github.se.pooltrack.ui.components.PoolCard
 import com.github.se.pooltrack.ui.theme.spacing
 
 private val LineHeight = 10.dp
@@ -82,11 +80,10 @@ private fun SkeletonCard(
     content: @Composable () -> Unit,
 ) {
   val scheme = MaterialTheme.colorScheme
-  Surface(
-      modifier = Modifier.fillMaxWidth().height(height),
-      shape = shape,
+  PoolCard(
+      modifier = Modifier.height(height),
       color = scheme.surfaceContainer.copy(alpha = DIM),
-      border = BorderStroke(PoolDimens.BorderHairline, scheme.outlineVariant),
+      shape = shape,
   ) {
     Column(
         modifier = Modifier.padding(MaterialTheme.spacing.s20),

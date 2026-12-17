@@ -1,6 +1,5 @@
 package com.github.se.pooltrack.ui.navigation
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,6 +24,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.components.poolHairlineBorder
 import com.github.se.pooltrack.ui.theme.WaterDepth
 import com.github.se.pooltrack.ui.theme.poolColors
 import com.github.se.pooltrack.ui.theme.spacing
@@ -99,7 +99,7 @@ fun BottomNavigationMenu(
       color = pool.waterAt(depth),
       contentColor = pool.onWater,
       shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-      border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+      border = poolHairlineBorder(),
   ) {
     Row(
         modifier =

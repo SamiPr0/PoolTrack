@@ -1,6 +1,5 @@
 package com.github.se.pooltrack.ui.subscription.passes
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,7 +14,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -28,6 +26,7 @@ import com.github.se.pooltrack.model.subscription.hasPdf
 import com.github.se.pooltrack.ui.components.PoolButton
 import com.github.se.pooltrack.ui.components.PoolButtonHeight
 import com.github.se.pooltrack.ui.components.PoolButtonStyle
+import com.github.se.pooltrack.ui.components.PoolCard
 import com.github.se.pooltrack.ui.components.PoolTopBar
 import com.github.se.pooltrack.ui.components.PoolTopBarAction
 import com.github.se.pooltrack.ui.subscription.SubscriptionScreenTestTags
@@ -36,7 +35,6 @@ import com.github.se.pooltrack.ui.subscription.card.WalletCard
 import com.github.se.pooltrack.ui.subscription.card.addedDateFormatter
 import com.github.se.pooltrack.ui.subscription.card.priceLabel
 import com.github.se.pooltrack.ui.subscription.card.pricePerEntryLabel
-import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.spacing
 
 /**
@@ -140,12 +138,7 @@ private fun DetailsCard(subscription: Subscription) {
     priceLabel(subscription)?.let { add("Price" to it) }
     pricePerEntryLabel(subscription)?.let { add("Per entry" to it) }
   }
-  Surface(
-      modifier = Modifier.fillMaxWidth(),
-      shape = MaterialTheme.shapes.large,
-      color = MaterialTheme.colorScheme.surfaceContainer,
-      border = BorderStroke(PoolDimens.BorderHairline, MaterialTheme.colorScheme.outlineVariant),
-  ) {
+  PoolCard() {
     Column(modifier = Modifier.padding(horizontal = MaterialTheme.spacing.lg)) {
       rows.forEachIndexed { index, (label, value) ->
         if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

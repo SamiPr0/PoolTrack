@@ -1,6 +1,5 @@
 package com.github.se.pooltrack.ui.home.swims
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,13 +10,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import com.github.se.pooltrack.ui.components.PoolCard
 import com.github.se.pooltrack.ui.home.SwimTileSize
 import com.github.se.pooltrack.ui.home.state.RecentSwim
 import com.github.se.pooltrack.ui.home.stats.formatSwimKm
@@ -57,12 +56,7 @@ fun RecentSwims(
     locale: Locale = Locale.getDefault(),
 ) {
   val scheme = MaterialTheme.colorScheme
-  Surface(
-      modifier = modifier.fillMaxWidth(),
-      shape = MaterialTheme.shapes.large,
-      color = scheme.surfaceContainer,
-      border = BorderStroke(PoolDimens.BorderHairline, scheme.outlineVariant),
-  ) {
+  PoolCard(modifier = modifier) {
     Column {
       swims.forEachIndexed { index, swim ->
         if (index > 0)
