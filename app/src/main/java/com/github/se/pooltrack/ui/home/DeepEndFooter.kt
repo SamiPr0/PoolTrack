@@ -103,7 +103,7 @@ private val Pine700 = Color(0xFF175038)
 fun DeepEndFooter(onSwimBackUp: () -> Unit, modifier: Modifier = Modifier) {
   val scheme = MaterialTheme.colorScheme
   val pool = MaterialTheme.poolColors
-  PoolCard(modifier = modifier.height(FooterHeight), color = scheme.surfaceContainerLow) {
+  PoolCard(modifier.height(FooterHeight), scheme.surfaceContainerLow) {
     Box {
       Canvas(modifier = Modifier.fillMaxWidth().height(FooterHeight)) {
         drawFloor(pool.lane, scheme.background)

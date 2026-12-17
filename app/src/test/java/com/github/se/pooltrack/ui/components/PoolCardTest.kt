@@ -40,9 +40,7 @@ class PoolCardTest {
   fun showsItsContent_andFillsTheWidthItIsGiven() {
     composeRule.setContent {
       PoolTrackTheme(darkTheme = false) {
-        Box(Modifier.width(200.dp)) {
-          PoolCard(modifier = Modifier.testTag("card")) { Text("Inside") }
-        }
+        Box(Modifier.width(200.dp)) { PoolCard(Modifier.testTag("card")) { Text("Inside") } }
       }
     }
 
@@ -54,17 +52,13 @@ class PoolCardTest {
   fun acceptsAnotherColorAndShape() {
     composeRule.setContent {
       PoolTrackTheme(darkTheme = true) {
-        PoolCard(
-            modifier = Modifier.fillMaxWidth(),
-            color = Color.Red,
-            shape = RectangleShape,
-        ) {
-          Text("Custom")
-        }
+        PoolCard(Modifier.fillMaxWidth(), Color.Red, RectangleShape) { Text("Custom") }
+        PoolCard(Modifier, Color.Blue) { Text("Tinted") }
       }
     }
 
     composeRule.onNodeWithText("Custom").assertIsDisplayed()
+    composeRule.onNodeWithText("Tinted").assertIsDisplayed()
   }
 
   @Test
@@ -94,10 +88,8 @@ class PoolCardTest {
         ticks = remember { mutableIntStateOf(0) }
         Column {
           Text("tick ${ticks.intValue}")
-          PoolCard { Text("Default") }
-          PoolCard(modifier = Modifier, color = Color.Gray, shape = RectangleShape) {
-            Text("Explicit")
-          }
+          PoolCard(Modifier) { Text("Default") }
+          PoolCard(Modifier, Color.Gray, RectangleShape) { Text("Explicit") }
         }
       }
     }

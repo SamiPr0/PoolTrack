@@ -60,7 +60,7 @@ fun passBannerText(pass: PassSummary): PassBannerText? {
 @Composable
 fun PassBanner(text: PassBannerText, onAddPass: () -> Unit, modifier: Modifier = Modifier) {
   val scheme = MaterialTheme.colorScheme
-  PoolCard(modifier = modifier, color = scheme.surfaceContainerHigh) {
+  PoolCard(modifier, scheme.surfaceContainerHigh) {
     Row(
         modifier = Modifier.padding(MaterialTheme.spacing.lg),
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),

@@ -87,7 +87,7 @@ fun PassTicket(
 ) {
   val scheme = MaterialTheme.colorScheme
   val left = segmentsLeft(pass.fractionLeft)
-  PoolCard(modifier = modifier, color = scheme.surfaceContainerHigh) {
+  PoolCard(modifier, scheme.surfaceContainerHigh) {
     Box {
       Column(
           modifier =

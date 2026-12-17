@@ -23,7 +23,7 @@ fun LifetimeCard(
     modifier: Modifier = Modifier,
     locale: Locale = Locale.getDefault(),
 ) {
-  PoolCard(modifier = modifier) {
+  PoolCard(modifier) {
     DistanceFigure(
         label = "ALL TIME",
         value = formatKm(lifetimeKm, locale),

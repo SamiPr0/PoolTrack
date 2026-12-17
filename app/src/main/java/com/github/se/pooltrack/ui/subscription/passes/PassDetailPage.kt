@@ -138,7 +138,7 @@ private fun DetailsCard(subscription: Subscription) {
     priceLabel(subscription)?.let { add("Price" to it) }
     pricePerEntryLabel(subscription)?.let { add("Per entry" to it) }
   }
-  PoolCard() {
+  PoolCard(Modifier) {
     Column(modifier = Modifier.padding(horizontal = MaterialTheme.spacing.lg)) {
       rows.forEachIndexed { index, (label, value) ->
         if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

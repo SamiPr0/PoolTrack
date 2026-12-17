@@ -44,7 +44,7 @@ fun SwimsPlaceholder(modifier: Modifier = Modifier) {
       verticalArrangement = Arrangement.spacedBy(spacing.lg),
   ) {
     SectionHeader(title = "Your swims will show up here")
-    PoolCard(color = scheme.surfaceContainer.copy(alpha = PLACEHOLDER_ALPHA)) {
+    PoolCard(Modifier, scheme.surfaceContainer.copy(alpha = PLACEHOLDER_ALPHA)) {
       Column(
           modifier = Modifier.padding(spacing.lg),
           verticalArrangement = Arrangement.spacedBy(spacing.lg),

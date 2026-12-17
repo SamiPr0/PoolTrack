@@ -21,7 +21,7 @@ import com.github.se.pooltrack.ui.theme.spacing
 @Composable
 internal fun LinkBanner(onLink: () -> Unit, modifier: Modifier = Modifier) {
   val scheme = MaterialTheme.colorScheme
-  PoolCard(modifier = modifier.testTag(HistoryScreenTestTags.LINK_BANNER)) {
+  PoolCard(modifier.testTag(HistoryScreenTestTags.LINK_BANNER)) {
     Row(
         modifier =
             Modifier.padding(

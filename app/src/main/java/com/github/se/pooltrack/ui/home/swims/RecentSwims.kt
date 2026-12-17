@@ -56,7 +56,7 @@ fun RecentSwims(
     locale: Locale = Locale.getDefault(),
 ) {
   val scheme = MaterialTheme.colorScheme
-  PoolCard(modifier = modifier) {
+  PoolCard(modifier) {
     Column {
       swims.forEachIndexed { index, swim ->
         if (index > 0)

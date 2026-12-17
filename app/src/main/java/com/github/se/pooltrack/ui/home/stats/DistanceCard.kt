@@ -41,7 +41,7 @@ fun DistanceCard(
     modifier: Modifier = Modifier,
     locale: Locale = Locale.getDefault(),
 ) {
-  PoolCard(modifier = modifier) {
+  PoolCard(modifier) {
     Column(
         modifier =
             Modifier.padding(

@@ -24,16 +24,22 @@ fun poolHairlineBorder(): BorderStroke =
 
 /**
  * A full-width surface with the hairline outline: the shell of the v2 cards (`Distance card`, `Pass
- * banner`, the rows of a list, ...). Pass a [color] for a raised or tinted card and a [shape] for a
- * different corner radius.
+ * banner`, the rows of a list, ...), in the default card color and corner radius.
  */
 @Composable
-fun PoolCard(
-    modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.surfaceContainer,
-    shape: Shape = MaterialTheme.shapes.large,
-    content: @Composable () -> Unit,
-) {
+fun PoolCard(modifier: Modifier, content: @Composable () -> Unit) {
+  PoolCard(modifier, MaterialTheme.colorScheme.surfaceContainer, content)
+}
+
+/** A [PoolCard] in another [color], e.g. a raised or tinted card. */
+@Composable
+fun PoolCard(modifier: Modifier, color: Color, content: @Composable () -> Unit) {
+  PoolCard(modifier, color, MaterialTheme.shapes.large, content)
+}
+
+/** A [PoolCard] with its own [color] and corner [shape]. */
+@Composable
+fun PoolCard(modifier: Modifier, color: Color, shape: Shape, content: @Composable () -> Unit) {
   Surface(
       modifier = modifier.fillMaxWidth(),
       shape = shape,
@@ -50,8 +56,10 @@ private fun PoolCardSheet() {
       modifier = Modifier.padding(MaterialTheme.spacing.lg),
       verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
   ) {
-    PoolCard { Text("Default card", modifier = Modifier.padding(MaterialTheme.spacing.lg)) }
-    PoolCard(color = scheme.surfaceContainerHigh, shape = MaterialTheme.shapes.medium) {
+    PoolCard(Modifier) {
+      Text("Default card", modifier = Modifier.padding(MaterialTheme.spacing.lg))
+    }
+    PoolCard(Modifier, scheme.surfaceContainerHigh, MaterialTheme.shapes.medium) {
       Text("Raised card", modifier = Modifier.padding(MaterialTheme.spacing.lg))
     }
   }
