@@ -256,9 +256,9 @@ class HistoryFlowTest : EndToEndTest() {
     click(HistoryScreenTestTags.ADD_PAST_ENTRY_BUTTON)
 
     click(AddPastEntrySheetTestTags.DATE_BUTTON)
-    clickText("Cancel")
+    click(AddPastEntrySheetTestTags.PICKER_CANCEL)
     click(AddPastEntrySheetTestTags.TIME_BUTTON)
-    clickText("Cancel")
+    click(AddPastEntrySheetTestTags.PICKER_CANCEL)
 
     tag(AddPastEntrySheetTestTags.SHEET).assertIsDisplayed()
     assertTrue(storedEntries().isEmpty())

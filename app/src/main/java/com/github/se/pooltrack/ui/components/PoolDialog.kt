@@ -33,13 +33,13 @@ val PoolDialogWidth = 328.dp
 
 /**
  * A dialog centred in the middle of the page, used for short forms, confirmations, info panels and
- * pickers (never a bottom sheet). Mirrors the dialogs of the v2 Figma file: a [title], the
- * [content] and a row of [actions] at the end, e.g. a Text `Cancel` and a Confirm button, built
- * with [PoolButton] at [PoolButtonDialogHeight].
+ * pickers (never a bottom sheet). Mirrors the dialogs of the v2 Figma file: a [title] (none when
+ * the [content] brings its own, like a picker), the [content] and a row of [actions] at the end,
+ * e.g. a Text `Cancel` and a Confirm button, built with [PoolButton] at [PoolButtonDialogHeight].
  */
 @Composable
 fun PoolDialog(
-    title: String,
+    title: String?,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit,
@@ -63,11 +63,13 @@ fun PoolDialog(
           modifier = Modifier.padding(MaterialTheme.spacing.xl),
           verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.lg),
       ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
+        if (title != null) {
+          Text(
+              text = title,
+              style = MaterialTheme.typography.titleLarge,
+              color = MaterialTheme.colorScheme.onSurface,
+          )
+        }
         content()
         Row(
             modifier = Modifier.fillMaxWidth(),
