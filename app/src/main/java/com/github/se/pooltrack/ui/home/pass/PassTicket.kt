@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -17,11 +16,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.components.PoolCandyEdge
 import com.github.se.pooltrack.ui.components.PoolCard
 import com.github.se.pooltrack.ui.home.CardPaddingVertical
 import com.github.se.pooltrack.ui.home.state.PassKind
 import com.github.se.pooltrack.ui.home.state.PassSummary
-import com.github.se.pooltrack.ui.theme.poolColors
 import com.github.se.pooltrack.ui.theme.spacing
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -32,9 +31,6 @@ import kotlin.math.ceil
 const val PASS_SEGMENTS = 12
 private val SegmentGap = 3.dp
 private val SegmentHeight = 8.dp
-private val CandyStripe = 15.dp
-private val CandyHeight = 4.dp
-private const val CANDY_ALPHA = 0.9f
 private const val USED_ALPHA = 0.35f
 
 private fun LocalDate.format(locale: Locale): String =
@@ -116,7 +112,7 @@ fun PassTicket(
           )
         }
       }
-      CandyEdge()
+      PoolCandyEdge()
     }
   }
 }
@@ -141,21 +137,3 @@ private fun PassSegments(left: Int) {
     }
   }
 }
-
-/** The red and white stripe along the top edge of the ticket. */
-@Composable
-private fun CandyEdge() {
-  val pool = MaterialTheme.poolColors
-  Row(modifier = Modifier.fillMaxWidth().height(CandyHeight)) {
-    repeat(CANDY_STRIPES) { index ->
-      Box(
-          Modifier.width(CandyStripe)
-              .height(CandyHeight)
-              .alpha(CANDY_ALPHA)
-              .background(if (index % 2 == 0) pool.accentRed else pool.laneWhite)
-      )
-    }
-  }
-}
-
-private const val CANDY_STRIPES = 26
