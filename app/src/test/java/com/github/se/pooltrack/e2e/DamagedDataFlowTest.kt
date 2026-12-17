@@ -3,13 +3,12 @@ package com.github.se.pooltrack.e2e
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithTag
-import com.github.se.pooltrack.model.entry.EntryRepositoryFirestore
 import com.github.se.pooltrack.ui.history.HistoryScreenTestTags
 import com.github.se.pooltrack.ui.home.HomeScreenTestTags
 import com.github.se.pooltrack.ui.navigation.NavigationTestTags
 import com.github.se.pooltrack.ui.poolstay.PoolStayScreenTestTags
 import com.github.se.pooltrack.ui.subscription.SubscriptionScreenTestTags
-import kotlinx.coroutines.flow.first
+import java.time.Duration
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -66,7 +65,7 @@ class DamagedDataFlowTest : EndToEndTest() {
   @Test
   fun anEntryWhoseAwaitingFlagIsMissingOrNotABoolean_isSkipped_andNeverTrapsTheUser() {
     runBlocking {
-      val timestamp = System.currentTimeMillis() - 3 * 60 * 60 * 1000L
+      val timestamp = startedAt.minus(Duration.ofHours(AWAITING_FOR_HOURS)).toEpochMilli()
       store.set(
           "entries",
           "odd-1",
@@ -75,7 +74,10 @@ class DamagedDataFlowTest : EndToEndTest() {
       store.set(
           "entries",
           "odd-2",
-          mapOf("timestampEpochMilli" to timestamp - 1000, "swimDistanceMeters" to 400),
+          mapOf(
+              "timestampEpochMilli" to timestamp - ONE_SECOND_MILLIS,
+              "swimDistanceMeters" to 400,
+          ),
       )
     }
     seedEntry(daysAgo = 2, subscriptionId = null, distance = 300)
@@ -83,8 +85,13 @@ class DamagedDataFlowTest : EndToEndTest() {
 
     tag(PoolStayScreenTestTags.LOG_TITLE).assertDoesNotExist()
     tag(NavigationTestTags.BOTTOM_NAVIGATION_MENU).assertIsDisplayed()
-    val entries = runBlocking { EntryRepositoryFirestore(store).getEntries().first() }
+    val entries = storedEntries()
     assertEquals(1, entries.size)
     assertFalse(entries.any { it.awaitingDistance })
+  }
+
+  private companion object {
+    const val AWAITING_FOR_HOURS = 3L
+    const val ONE_SECOND_MILLIS = 1_000L
   }
 }

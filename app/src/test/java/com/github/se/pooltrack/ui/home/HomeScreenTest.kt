@@ -19,6 +19,7 @@ import com.github.se.pooltrack.model.entry.Entry
 import com.github.se.pooltrack.model.entry.EntryRepository
 import com.github.se.pooltrack.model.subscription.Subscription
 import com.github.se.pooltrack.ui.account.AccountViewModel
+import com.github.se.pooltrack.ui.home.state.HomeViewModel
 import com.github.se.pooltrack.ui.navigation.NavigationActions
 import com.github.se.pooltrack.ui.navigation.NavigationTestTags
 import com.github.se.pooltrack.ui.navigation.Screen
