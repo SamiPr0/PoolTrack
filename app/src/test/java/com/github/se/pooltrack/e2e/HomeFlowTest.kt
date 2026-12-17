@@ -2,7 +2,6 @@ package com.github.se.pooltrack.e2e
 
 import androidx.compose.ui.test.assertIsDisplayed
 import com.github.se.pooltrack.ui.home.HomeScreenTestTags
-import java.time.LocalTime
 import org.junit.Test
 
 /** Home: what the hero, the pass ticket, its banner and the distances say about the account. */
@@ -36,28 +35,19 @@ class HomeFlowTest : EndToEndTest() {
 
   @Test
   fun lastSwimYesterday_isWordedAsOneDay() {
-    seedEntryAtThisTime(daysAgo = 1)
+    seedEntry(daysAgo = 1)
     launchApp()
     assertShows(HomeScreenTestTags.LAST_SWIM_HERO, "day ago")
   }
 
   @Test
   fun lastSwimNineDaysAgo_isWordedInDays() {
-    seedEntryAtThisTime(daysAgo = 9)
-    seedEntryAtThisTime(daysAgo = 10)
+    seedEntry(daysAgo = 9)
+    seedEntry(daysAgo = 10)
     launchApp()
 
     assertShows(HomeScreenTestTags.LAST_SWIM_HERO, "9")
     assertShows(HomeScreenTestTags.LAST_SWIM_HERO, "days ago")
-  }
-
-  /**
-   * The hero counts elapsed time, not calendar days: an entry at noon is under a day old at 00:30
-   * the next day. Seeding at the current time of day keeps these tests independent of the hour.
-   */
-  private fun seedEntryAtThisTime(daysAgo: Long) {
-    val now = LocalTime.now()
-    seedEntry(daysAgo = daysAgo, hour = now.hour, minute = now.minute)
   }
 
   private fun passWith(expiresInDays: Long?, maxEntries: Int? = null, used: Int = 0) {
