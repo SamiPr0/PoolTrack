@@ -99,6 +99,6 @@ class SubscriptionRepositoryFirestore(
       store.observe(SETTINGS_COLLECTION).map { documents ->
         documents
             .find { it.id == SETTINGS_DOCUMENT_ID }
-            ?.let { activeSubscriptionIdFromDocument(it.id, it.data) }
+            ?.let { activeSubscriptionFromDocument(it.id, it.data)?.subscriptionId }
       }
 }

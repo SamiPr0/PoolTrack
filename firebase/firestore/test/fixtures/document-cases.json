@@ -1,0 +1,828 @@
+{
+ "_about": "Documents shared by the Firestore rules tests (firebase/firestore/test) and the Kotlin decoder tests (DocumentRulesParityTest). valid=true means firestore.rules accepts the document AND the app decodes it. {\"$now\": n} is the current time plus n milliseconds; id 'auto' is the id derived from the document.",
+ "cases": [
+  {
+   "collection": "entries",
+   "name": "untagged entry",
+   "id": "auto",
+   "valid": true,
+   "data": {
+    "timestampEpochMilli": {
+     "$now": -1000
+    },
+    "subscriptionId": null
+   }
+  },
+  {
+   "collection": "entries",
+   "name": "tagged entry",
+   "id": "auto",
+   "valid": true,
+   "data": {
+    "timestampEpochMilli": {
+     "$now": -1000
+    },
+    "subscriptionId": "0b9e3c56-1f0d-4f0e-9a52-7d7c2b1e4a11"
+   }
+  },
+  {
+   "collection": "entries",
+   "name": "entry with every optional field",
+   "id": "auto",
+   "valid": true,
+   "data": {
+    "timestampEpochMilli": {
+     "$now": -1000
+    },
+    "subscriptionId": "0b9e3c56-1f0d-4f0e-9a52-7d7c2b1e4a11",
+    "swimDurationMillis": 60000,
+    "swimDistanceMeters": 750,
+    "awaitingDistance": true
+   }
+  },
+  {
+   "collection": "entries",
+   "name": "entry with explicit null swim fields",
+   "id": "auto",
+   "valid": true,
+   "data": {
+    "timestampEpochMilli": {
+     "$now": -1000
+    },
+    "subscriptionId": null,
+    "swimDurationMillis": null,
+    "swimDistanceMeters": null
+   }
+  },
+  {
+   "collection": "entries",
+   "name": "longest swim duration",
+   "id": "auto",
+   "valid": true,
+   "data": {
+    "timestampEpochMilli": {
+     "$now": -1000
+    },
+    "subscriptionId": null,
+    "swimDurationMillis": 21600000
+   }
+  },
+  {
+   "collection": "entries",
+   "name": "longest swim distance",
+   "id": "auto",
+   "valid": true,
+   "data": {
+    "timestampEpochMilli": {
+     "$now": -1000
+    },
+    "subscriptionId": null,
+    "swimDistanceMeters": 50000
+   }
+  },
+  {
+   "collection": "entries",
+   "name": "64-character subscription id",
+   "id": "auto",
+   "valid": true,
+   "data": {
+    "timestampEpochMilli": {
+     "$now": -1000
+    },
+    "subscriptionId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  {
+   "collection": "entries",
+   "name": "timestamp before 2000",
+   "id": "946684799999_none",
+   "valid": false,
+   "data": {
+    "timestampEpochMilli": 946684799999,
+    "subscriptionId": null
+   }
+  },
+  {
+   "collection": "entries",
+   "name": "timestamp in the future",
+   "id": "auto",
+   "valid": false,
+   "data": {
+    "timestampEpochMilli": {
+     "$now": 172800000
+    },
+    "subscriptionId": null
+   }
+  },
+  {
+   "collection": "entries",
+   "name": "zero swim duration",
+   "id": "auto",
+   "valid": false,
+   "data": {
+    "timestampEpochMilli": {
+     "$now": -1000
+    },
+    "subscriptionId": null,
+    "swimDurationMillis": 0
+   }
+  },
+  {
+   "collection": "entries",
+   "name": "too long swim duration",
+   "id": "auto",
+   "valid": false,
+   "data": {
+    "timestampEpochMilli": {
+     "$now": -1000
+    },
+    "subscriptionId": null,
+    "swimDurationMillis": 21600001
+   }
+  },
+  {
+   "collection": "entries",
+   "name": "fractional swim duration",
+   "id": "auto",
+   "valid": false,
+   "data": {
+    "timestampEpochMilli": {
+     "$now": -1000
+    },
+    "subscriptionId": null,
+    "swimDurationMillis": 1.5
+   }
+  },
+  {
+   "collection": "entries",
+   "name": "zero swim distance",
+   "id": "auto",
+   "valid": false,
+   "data": {
+    "timestampEpochMilli": {
+     "$now": -1000
+    },
+    "subscriptionId": null,
+    "swimDistanceMeters": 0
+   }
+  },
+  {
+   "collection": "entries",
+   "name": "too long swim distance",
+   "id": "auto",
+   "valid": false,
+   "data": {
+    "timestampEpochMilli": {
+     "$now": -1000
+    },
+    "subscriptionId": null,
+    "swimDistanceMeters": 50001
+   }
+  },
+  {
+   "collection": "entries",
+   "name": "fractional swim distance",
+   "id": "auto",
+   "valid": false,
+   "data": {
+    "timestampEpochMilli": {
+     "$now": -1000
+    },
+    "subscriptionId": null,
+    "swimDistanceMeters": 2.5
+   }
+  },
+  {
+   "collection": "entries",
+   "name": "string swim distance",
+   "id": "auto",
+   "valid": false,
+   "data": {
+    "timestampEpochMilli": {
+     "$now": -1000
+    },
+    "subscriptionId": null,
+    "swimDistanceMeters": "750"
+   }
+  },
+  {
+   "collection": "entries",
+   "name": "non-boolean awaiting marker",
+   "id": "auto",
+   "valid": false,
+   "data": {
+    "timestampEpochMilli": {
+     "$now": -1000
+    },
+    "subscriptionId": null,
+    "awaitingDistance": "yes"
+   }
+  },
+  {
+   "collection": "entries",
+   "name": "entry without subscriptionId key",
+   "id": "auto",
+   "valid": false,
+   "data": {
+    "timestampEpochMilli": {
+     "$now": -1000
+    }
+   }
+  },
+  {
+   "collection": "entries",
+   "name": "entry without timestamp",
+   "id": "missing",
+   "valid": false,
+   "data": {
+    "subscriptionId": null
+   }
+  },
+  {
+   "collection": "entries",
+   "name": "entry with unknown field",
+   "id": "auto",
+   "valid": false,
+   "data": {
+    "timestampEpochMilli": {
+     "$now": -1000
+    },
+    "subscriptionId": null,
+    "extra": 1
+   }
+  },
+  {
+   "collection": "entries",
+   "name": "entry whose id does not match",
+   "id": "wrong-id",
+   "valid": false,
+   "data": {
+    "timestampEpochMilli": {
+     "$now": -1000
+    },
+    "subscriptionId": null
+   }
+  },
+  {
+   "collection": "entries",
+   "name": "empty subscription id on entry",
+   "id": "auto",
+   "valid": false,
+   "data": {
+    "timestampEpochMilli": {
+     "$now": -1000
+    },
+    "subscriptionId": ""
+   }
+  },
+  {
+   "collection": "entries",
+   "name": "65-character subscription id on entry",
+   "id": "auto",
+   "valid": false,
+   "data": {
+    "timestampEpochMilli": {
+     "$now": -1000
+    },
+    "subscriptionId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  {
+   "collection": "entries",
+   "name": "numeric subscription id on entry",
+   "id": "auto",
+   "valid": false,
+   "data": {
+    "timestampEpochMilli": {
+     "$now": -1000
+    },
+    "subscriptionId": 5
+   }
+  },
+  {
+   "collection": "subscriptions",
+   "name": "full subscription",
+   "id": "auto",
+   "valid": true,
+   "data": {
+    "id": "9a9a9a9a-0000-4000-8000-000000000001",
+    "displayName": "Pass.pdf",
+    "addedAtEpochMilli": {
+     "$now": -1000
+    },
+    "expiresAtEpochMilli": {
+     "$now": 2592000000
+    },
+    "maxEntries": null,
+    "price": 60.5
+   }
+  },
+  {
+   "collection": "subscriptions",
+   "name": "entry-limited subscription without date or price",
+   "id": "auto",
+   "valid": true,
+   "data": {
+    "id": "9a9a9a9a-0000-4000-8000-000000000002",
+    "displayName": "Pass.pdf",
+    "addedAtEpochMilli": {
+     "$now": -1000
+    },
+    "expiresAtEpochMilli": null,
+    "maxEntries": 10,
+    "price": null
+   }
+  },
+  {
+   "collection": "subscriptions",
+   "name": "expired subscription",
+   "id": "auto",
+   "valid": true,
+   "data": {
+    "id": "9a9a9a9a-0000-4000-8000-000000000003",
+    "displayName": "Pass.pdf",
+    "addedAtEpochMilli": {
+     "$now": -1000
+    },
+    "expiresAtEpochMilli": 946684800000,
+    "maxEntries": null,
+    "price": 60.5
+   }
+  },
+  {
+   "collection": "subscriptions",
+   "name": "free subscription",
+   "id": "auto",
+   "valid": true,
+   "data": {
+    "id": "9a9a9a9a-0000-4000-8000-000000000004",
+    "displayName": "Pass.pdf",
+    "addedAtEpochMilli": {
+     "$now": -1000
+    },
+    "expiresAtEpochMilli": {
+     "$now": 2592000000
+    },
+    "maxEntries": null,
+    "price": 0
+   }
+  },
+  {
+   "collection": "subscriptions",
+   "name": "most expensive subscription",
+   "id": "auto",
+   "valid": true,
+   "data": {
+    "id": "9a9a9a9a-0000-4000-8000-000000000005",
+    "displayName": "Pass.pdf",
+    "addedAtEpochMilli": {
+     "$now": -1000
+    },
+    "expiresAtEpochMilli": {
+     "$now": 2592000000
+    },
+    "maxEntries": null,
+    "price": 100000
+   }
+  },
+  {
+   "collection": "subscriptions",
+   "name": "most entries",
+   "id": "auto",
+   "valid": true,
+   "data": {
+    "id": "9a9a9a9a-0000-4000-8000-000000000006",
+    "displayName": "Pass.pdf",
+    "addedAtEpochMilli": {
+     "$now": -1000
+    },
+    "expiresAtEpochMilli": {
+     "$now": 2592000000
+    },
+    "maxEntries": 100000,
+    "price": 60.5
+   }
+  },
+  {
+   "collection": "subscriptions",
+   "name": "latest expiration",
+   "id": "auto",
+   "valid": true,
+   "data": {
+    "id": "9a9a9a9a-0000-4000-8000-000000000007",
+    "displayName": "Pass.pdf",
+    "addedAtEpochMilli": {
+     "$now": -1000
+    },
+    "expiresAtEpochMilli": 4102444800000,
+    "maxEntries": null,
+    "price": 60.5
+   }
+  },
+  {
+   "collection": "subscriptions",
+   "name": "500-character name",
+   "id": "auto",
+   "valid": true,
+   "data": {
+    "id": "9a9a9a9a-0000-4000-8000-000000000008",
+    "displayName": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "addedAtEpochMilli": {
+     "$now": -1000
+    },
+    "expiresAtEpochMilli": {
+     "$now": 2592000000
+    },
+    "maxEntries": null,
+    "price": 60.5
+   }
+  },
+  {
+   "collection": "subscriptions",
+   "name": "empty name",
+   "id": "auto",
+   "valid": false,
+   "data": {
+    "id": "9a9a9a9a-0000-4000-8000-000000000009",
+    "displayName": "",
+    "addedAtEpochMilli": {
+     "$now": -1000
+    },
+    "expiresAtEpochMilli": {
+     "$now": 2592000000
+    },
+    "maxEntries": null,
+    "price": 60.5
+   }
+  },
+  {
+   "collection": "subscriptions",
+   "name": "501-character name",
+   "id": "auto",
+   "valid": false,
+   "data": {
+    "id": "9a9a9a9a-0000-4000-8000-000000000010",
+    "displayName": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "addedAtEpochMilli": {
+     "$now": -1000
+    },
+    "expiresAtEpochMilli": {
+     "$now": 2592000000
+    },
+    "maxEntries": null,
+    "price": 60.5
+   }
+  },
+  {
+   "collection": "subscriptions",
+   "name": "numeric name",
+   "id": "auto",
+   "valid": false,
+   "data": {
+    "id": "9a9a9a9a-0000-4000-8000-000000000011",
+    "displayName": 7,
+    "addedAtEpochMilli": {
+     "$now": -1000
+    },
+    "expiresAtEpochMilli": {
+     "$now": 2592000000
+    },
+    "maxEntries": null,
+    "price": 60.5
+   }
+  },
+  {
+   "collection": "subscriptions",
+   "name": "negative price",
+   "id": "auto",
+   "valid": false,
+   "data": {
+    "id": "9a9a9a9a-0000-4000-8000-000000000012",
+    "displayName": "Pass.pdf",
+    "addedAtEpochMilli": {
+     "$now": -1000
+    },
+    "expiresAtEpochMilli": {
+     "$now": 2592000000
+    },
+    "maxEntries": null,
+    "price": -1
+   }
+  },
+  {
+   "collection": "subscriptions",
+   "name": "too expensive",
+   "id": "auto",
+   "valid": false,
+   "data": {
+    "id": "9a9a9a9a-0000-4000-8000-000000000013",
+    "displayName": "Pass.pdf",
+    "addedAtEpochMilli": {
+     "$now": -1000
+    },
+    "expiresAtEpochMilli": {
+     "$now": 2592000000
+    },
+    "maxEntries": null,
+    "price": 100001
+   }
+  },
+  {
+   "collection": "subscriptions",
+   "name": "string price",
+   "id": "auto",
+   "valid": false,
+   "data": {
+    "id": "9a9a9a9a-0000-4000-8000-000000000014",
+    "displayName": "Pass.pdf",
+    "addedAtEpochMilli": {
+     "$now": -1000
+    },
+    "expiresAtEpochMilli": {
+     "$now": 2592000000
+    },
+    "maxEntries": null,
+    "price": "60"
+   }
+  },
+  {
+   "collection": "subscriptions",
+   "name": "zero max entries",
+   "id": "auto",
+   "valid": false,
+   "data": {
+    "id": "9a9a9a9a-0000-4000-8000-000000000015",
+    "displayName": "Pass.pdf",
+    "addedAtEpochMilli": {
+     "$now": -1000
+    },
+    "expiresAtEpochMilli": {
+     "$now": 2592000000
+    },
+    "maxEntries": 0,
+    "price": 60.5
+   }
+  },
+  {
+   "collection": "subscriptions",
+   "name": "fractional max entries",
+   "id": "auto",
+   "valid": false,
+   "data": {
+    "id": "9a9a9a9a-0000-4000-8000-000000000016",
+    "displayName": "Pass.pdf",
+    "addedAtEpochMilli": {
+     "$now": -1000
+    },
+    "expiresAtEpochMilli": {
+     "$now": 2592000000
+    },
+    "maxEntries": 2.5,
+    "price": 60.5
+   }
+  },
+  {
+   "collection": "subscriptions",
+   "name": "too many entries",
+   "id": "auto",
+   "valid": false,
+   "data": {
+    "id": "9a9a9a9a-0000-4000-8000-000000000017",
+    "displayName": "Pass.pdf",
+    "addedAtEpochMilli": {
+     "$now": -1000
+    },
+    "expiresAtEpochMilli": {
+     "$now": 2592000000
+    },
+    "maxEntries": 100001,
+    "price": 60.5
+   }
+  },
+  {
+   "collection": "subscriptions",
+   "name": "expiration before 2000",
+   "id": "auto",
+   "valid": false,
+   "data": {
+    "id": "9a9a9a9a-0000-4000-8000-000000000018",
+    "displayName": "Pass.pdf",
+    "addedAtEpochMilli": {
+     "$now": -1000
+    },
+    "expiresAtEpochMilli": 946684799999,
+    "maxEntries": null,
+    "price": 60.5
+   }
+  },
+  {
+   "collection": "subscriptions",
+   "name": "expiration after 2100",
+   "id": "auto",
+   "valid": false,
+   "data": {
+    "id": "9a9a9a9a-0000-4000-8000-000000000019",
+    "displayName": "Pass.pdf",
+    "addedAtEpochMilli": {
+     "$now": -1000
+    },
+    "expiresAtEpochMilli": 4102444800001,
+    "maxEntries": null,
+    "price": 60.5
+   }
+  },
+  {
+   "collection": "subscriptions",
+   "name": "string expiration",
+   "id": "auto",
+   "valid": false,
+   "data": {
+    "id": "9a9a9a9a-0000-4000-8000-000000000020",
+    "displayName": "Pass.pdf",
+    "addedAtEpochMilli": {
+     "$now": -1000
+    },
+    "expiresAtEpochMilli": "soon",
+    "maxEntries": null,
+    "price": 60.5
+   }
+  },
+  {
+   "collection": "subscriptions",
+   "name": "added before 2000",
+   "id": "auto",
+   "valid": false,
+   "data": {
+    "id": "9a9a9a9a-0000-4000-8000-000000000021",
+    "displayName": "Pass.pdf",
+    "addedAtEpochMilli": 0,
+    "expiresAtEpochMilli": {
+     "$now": 2592000000
+    },
+    "maxEntries": null,
+    "price": 60.5
+   }
+  },
+  {
+   "collection": "subscriptions",
+   "name": "added in the future",
+   "id": "auto",
+   "valid": false,
+   "data": {
+    "id": "9a9a9a9a-0000-4000-8000-000000000022",
+    "displayName": "Pass.pdf",
+    "addedAtEpochMilli": {
+     "$now": 172800000
+    },
+    "expiresAtEpochMilli": {
+     "$now": 2592000000
+    },
+    "maxEntries": null,
+    "price": 60.5
+   }
+  },
+  {
+   "collection": "subscriptions",
+   "name": "subscription without price",
+   "id": "9a9a9a9a-0000-4000-8000-000000000023",
+   "valid": false,
+   "data": {
+    "id": "9a9a9a9a-0000-4000-8000-000000000023",
+    "displayName": "Pass.pdf",
+    "addedAtEpochMilli": {
+     "$now": -1000
+    },
+    "expiresAtEpochMilli": {
+     "$now": 2592000000
+    },
+    "maxEntries": null
+   }
+  },
+  {
+   "collection": "subscriptions",
+   "name": "subscription with unknown field",
+   "id": "auto",
+   "valid": false,
+   "data": {
+    "id": "9a9a9a9a-0000-4000-8000-000000000024",
+    "displayName": "Pass.pdf",
+    "addedAtEpochMilli": {
+     "$now": -1000
+    },
+    "expiresAtEpochMilli": {
+     "$now": 2592000000
+    },
+    "maxEntries": null,
+    "price": 60.5,
+    "uri": "content://x"
+   }
+  },
+  {
+   "collection": "subscriptions",
+   "name": "subscription whose id differs from the document id",
+   "id": "other-id",
+   "valid": false,
+   "data": {
+    "id": "9a9a9a9a-0000-4000-8000-000000000025",
+    "displayName": "Pass.pdf",
+    "addedAtEpochMilli": {
+     "$now": -1000
+    },
+    "expiresAtEpochMilli": {
+     "$now": 2592000000
+    },
+    "maxEntries": null,
+    "price": 60.5
+   }
+  },
+  {
+   "collection": "subscriptions",
+   "name": "subscription with 65-character id",
+   "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "valid": false,
+   "data": {
+    "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "displayName": "Pass.pdf",
+    "addedAtEpochMilli": {
+     "$now": -1000
+    },
+    "expiresAtEpochMilli": {
+     "$now": 2592000000
+    },
+    "maxEntries": null,
+    "price": 60.5
+   }
+  },
+  {
+   "collection": "settings",
+   "name": "active subscription",
+   "id": "state",
+   "valid": true,
+   "data": {
+    "activeSubscriptionId": "0b9e3c56-1f0d-4f0e-9a52-7d7c2b1e4a11"
+   }
+  },
+  {
+   "collection": "settings",
+   "name": "no active subscription",
+   "id": "state",
+   "valid": true,
+   "data": {
+    "activeSubscriptionId": null
+   }
+  },
+  {
+   "collection": "settings",
+   "name": "settings document with another id",
+   "id": "other",
+   "valid": false,
+   "data": {
+    "activeSubscriptionId": "0b9e3c56-1f0d-4f0e-9a52-7d7c2b1e4a11"
+   }
+  },
+  {
+   "collection": "settings",
+   "name": "settings without the key",
+   "id": "state",
+   "valid": false,
+   "data": {}
+  },
+  {
+   "collection": "settings",
+   "name": "settings with unknown field",
+   "id": "state",
+   "valid": false,
+   "data": {
+    "activeSubscriptionId": null,
+    "extra": 1
+   }
+  },
+  {
+   "collection": "settings",
+   "name": "empty active id",
+   "id": "state",
+   "valid": false,
+   "data": {
+    "activeSubscriptionId": ""
+   }
+  },
+  {
+   "collection": "settings",
+   "name": "65-character active id",
+   "id": "state",
+   "valid": false,
+   "data": {
+    "activeSubscriptionId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   }
+  },
+  {
+   "collection": "settings",
+   "name": "numeric active id",
+   "id": "state",
+   "valid": false,
+   "data": {
+    "activeSubscriptionId": 12
+   }
+  }
+ ]
+}

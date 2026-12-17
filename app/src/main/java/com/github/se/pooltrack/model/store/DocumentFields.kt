@@ -37,10 +37,12 @@ class DocumentFields(private val data: Map<String, Any?>, private val nowEpochMi
     fail(unknown.isNotEmpty()) { "unknown fields $unknown" }
   }
 
-  /** A non-null string of 1..[maxLength] characters. */
+  /** A non-null string of 1..[maxLength] characters (code points, as `size()` counts in rules). */
   fun string(key: String, maxLength: Int): String {
     val value = data[key]
-    fail(value !is String || value.length !in 1..maxLength) { "$key must be 1..$maxLength chars" }
+    fail(value !is String || value.codePointCount(0, value.length) !in 1..maxLength) {
+      "$key must be 1..$maxLength chars"
+    }
     return value as String
   }
 

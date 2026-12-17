@@ -127,41 +127,33 @@ class SubscriptionDocumentTest {
   }
 
   @Test
-  fun activeSubscriptionIdFromDocument_readsTheActiveId() {
-    assertEquals(
-        "pass-a",
-        activeSubscriptionIdFromDocument(
-            SETTINGS_DOCUMENT_ID,
-            activeSubscriptionDocument("pass-a"),
-        ),
-    )
+  fun activeSubscriptionFromDocument_readsTheActiveId() {
+    val setting =
+        activeSubscriptionFromDocument(SETTINGS_DOCUMENT_ID, activeSubscriptionDocument("pass-a"))
+
+    assertEquals(ActiveSubscriptionSetting("pass-a"), setting)
   }
 
   @Test
-  fun activeSubscriptionIdFromDocument_isNull_whenNoneIsActive() {
-    assertNull(
-        activeSubscriptionIdFromDocument(SETTINGS_DOCUMENT_ID, activeSubscriptionDocument(null))
-    )
+  fun activeSubscriptionFromDocument_hasNoId_whenNoneIsActive() {
+    val setting =
+        activeSubscriptionFromDocument(SETTINGS_DOCUMENT_ID, activeSubscriptionDocument(null))
+
+    assertEquals(ActiveSubscriptionSetting(null), setting)
   }
 
   @Test
-  fun activeSubscriptionIdFromDocument_isNull_forAnInvalidDocument() {
+  fun activeSubscriptionFromDocument_isNull_forAnInvalidDocument() {
     val valid = activeSubscriptionDocument("pass-a")
+    val tooLong = activeSubscriptionDocument("x".repeat(65))
 
-    assertNull(activeSubscriptionIdFromDocument("other", valid))
-    assertNull(activeSubscriptionIdFromDocument(SETTINGS_DOCUMENT_ID, valid + ("extra" to 1)))
-    assertNull(activeSubscriptionIdFromDocument(SETTINGS_DOCUMENT_ID, emptyMap()))
+    assertNull(activeSubscriptionFromDocument("other", valid))
+    assertNull(activeSubscriptionFromDocument(SETTINGS_DOCUMENT_ID, valid + ("extra" to 1)))
+    assertNull(activeSubscriptionFromDocument(SETTINGS_DOCUMENT_ID, emptyMap()))
+    assertNull(activeSubscriptionFromDocument(SETTINGS_DOCUMENT_ID, activeSubscriptionDocument("")))
+    assertNull(activeSubscriptionFromDocument(SETTINGS_DOCUMENT_ID, tooLong))
     assertNull(
-        activeSubscriptionIdFromDocument(SETTINGS_DOCUMENT_ID, activeSubscriptionDocument(""))
-    )
-    assertNull(
-        activeSubscriptionIdFromDocument(
-            SETTINGS_DOCUMENT_ID,
-            activeSubscriptionDocument("x".repeat(65)),
-        )
-    )
-    assertNull(
-        activeSubscriptionIdFromDocument(SETTINGS_DOCUMENT_ID, mapOf("activeSubscriptionId" to 5))
+        activeSubscriptionFromDocument(SETTINGS_DOCUMENT_ID, mapOf("activeSubscriptionId" to 5))
     )
   }
 }

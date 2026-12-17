@@ -1,6 +1,7 @@
 import { describe, test, afterAll, beforeEach } from 'vitest';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import { collection, deleteDoc, doc, getDoc, getDocs, increment, setDoc, updateDoc } from 'firebase/firestore';
+import { documentCases } from './document-cases.js';
 import { setup } from './setup.js';
 
 // Documents shaped exactly like the ones the app writes (see FirestoreBackup.kt and the
@@ -430,6 +431,53 @@ describe('Firestore rules tests', async () => {
     test('Subscriptions cannot be updated into an invalid state', async () => {
       await assertFails(updateDoc(mySubscription(), { displayName: 'x'.repeat(100000) }));
       await assertFails(updateDoc(mySubscription(), { isAdmin: true }));
+    });
+  });
+  // The same documents are decoded by the app (DocumentRulesParityTest), so the rules and the
+  // decoders cannot drift apart: change one, and this fixture fails on the other.
+  describe('Rules and app decoders agree', () => {
+    for (const c of documentCases(now)) {
+      test(`${c.collection}: ${c.name}`, async () => {
+        const write = setDoc(doc(me, `users/alice/${c.collection}/${c.id}`), c.data);
+        await (c.valid ? assertSucceeds(write) : assertFails(write));
+      });
+    }
+  });
+
+  describe('Rule gaps', () => {
+    test('Only the state settings document can be deleted', async () => {
+      await env.withSecurityRulesDisabled(async ctx => {
+        await setDoc(doc(ctx.firestore(), 'users/alice/settings/other'), { activeSubscriptionId: null });
+      });
+      await assertFails(deleteDoc(doc(me, 'users/alice/settings/other')));
+    });
+
+    test('Nobody else can delete my settings', async () => {
+      await env.withSecurityRulesDisabled(async ctx => {
+        await setDoc(doc(ctx.firestore(), 'users/alice/settings/state'), { activeSubscriptionId: null });
+      });
+      await assertFails(deleteDoc(doc(other, 'users/alice/settings/state')));
+      await assertFails(deleteDoc(doc(anonymous, 'users/alice/settings/state')));
+      await assertFails(deleteDoc(doc(anonymousAccount, 'users/alice/settings/state')));
+    });
+
+    test('A price that is not a number is refused', async () => {
+      await assertFails(setDoc(mySubscription(), { ...subscription, price: NaN }));
+    });
+
+    test('Nobody else can delete my entries or subscriptions', async () => {
+      await assertFails(deleteDoc(doc(other, `users/alice/entries/${entryId}`)));
+      await assertFails(deleteDoc(doc(anonymous, `users/alice/subscriptions/${subscriptionId}`)));
+    });
+
+    test('Deleting a document that does not exist is allowed for its owner', async () => {
+      await assertSucceeds(deleteDoc(myEntry('1_none')));
+    });
+
+    test('Collections the app does not use are closed', async () => {
+      await assertFails(setDoc(doc(me, 'users/alice/notes/1'), { text: 'hi' }));
+      await assertFails(getDoc(doc(me, 'users/alice/notes/1')));
+      await assertFails(setDoc(doc(me, 'other/1'), { text: 'hi' }));
     });
   });
 });
