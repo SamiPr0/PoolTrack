@@ -2,18 +2,19 @@ package com.github.se.pooltrack.ui.update
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +33,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.github.se.pooltrack.model.update.AppUpdate
 import com.github.se.pooltrack.ui.components.PoolButton
 import com.github.se.pooltrack.ui.components.PoolButtonStyle
+import com.github.se.pooltrack.ui.components.poolGlows
 import com.github.se.pooltrack.ui.theme.spacing
 import java.util.Locale
 
@@ -47,11 +49,22 @@ object UpdateRequiredScreenTestTags {
   const val SKIP_BUTTON = "UpdateRequiredSkipButton"
 }
 
+/** Bytes in a megabyte, to show the size of the update. */
 private const val BYTES_PER_MB = 1024.0 * 1024.0
+/** Converts a download fraction (0 to 1) to the percentage shown. */
 private const val PERCENT = 100
+/** The side of the gift, check and error icons above the title. */
 private val ICON_SIZE = 64.dp
+/** The height of the download progress bar. */
 private val PROGRESS_HEIGHT = 8.dp
+/** The release notes scroll beyond this height. */
 private val NOTES_MAX_HEIGHT = 240.dp
+/** A Markdown heading marker, `#` to `######`, with the space after it. */
+private val HEADING_MARKER = Regex("^#{1,6}\\s*")
+/** A Markdown list marker, `-` or `*`, at the start of a line. */
+private val LIST_MARKER = Regex("^[-*]\\s+")
+/** Three or more line breaks in a row, i.e. two or more blank lines. */
+private val EXTRA_BLANK_LINES = Regex("\n{3,}")
 
 /**
  * Shown instead of the whole app while a newer release exists: the user must install it before
@@ -93,6 +106,7 @@ fun UpdateRequiredContent(
             title = "Downloading update",
             confirmText = null,
             onConfirm = onConfirm,
+            icon = null,
             cancelText = "Cancel",
             onCancel = onCancelDownload,
         ) {
@@ -119,13 +133,13 @@ fun UpdateRequiredContent(
             title = "Update failed",
             confirmText = "Retry",
             onConfirm = onConfirm,
-            icon = Icons.Filled.Warning,
+            icon = ErrorIcon,
             isError = true,
             cancelText = if (state.canSkip) "Continue without updating" else null,
             onCancel = onSkip,
             cancelTag = UpdateRequiredScreenTestTags.SKIP_BUTTON,
         ) {
-          Message(state.message)
+          Message("Couldn't download the update. Check your connection and try again.")
           if (state.canSkip) {
             Message("You can use PoolTrack now. The update is offered again next time you open it.")
           }
@@ -138,7 +152,7 @@ private fun Screen(
     title: String,
     confirmText: String?,
     onConfirm: () -> Unit,
-    icon: ImageVector = GiftIcon,
+    icon: ImageVector? = GiftIcon,
     isError: Boolean = false,
     cancelText: String? = null,
     onCancel: () -> Unit = {},
@@ -146,26 +160,27 @@ private fun Screen(
     content: @Composable () -> Unit,
 ) {
   val spacing = MaterialTheme.spacing
-  Column(
+  Box(
       modifier =
           Modifier.fillMaxSize()
               .background(MaterialTheme.colorScheme.background)
-              .padding(horizontal = spacing.xl, vertical = spacing.xl)
-              .testTag(UpdateRequiredScreenTestTags.SCREEN),
-      horizontalAlignment = Alignment.CenterHorizontally,
+              .poolGlows()
+              .testTag(UpdateRequiredScreenTestTags.SCREEN)
   ) {
     Column(
-        modifier = Modifier.weight(1f).fillMaxWidth(),
+        modifier = Modifier.fillMaxSize().padding(horizontal = spacing.xl, vertical = spacing.xxl),
         verticalArrangement = Arrangement.spacedBy(spacing.lg, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-      Icon(
-          icon,
-          contentDescription = null,
-          modifier = Modifier.size(ICON_SIZE),
-          tint =
-              if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-      )
+      if (icon != null) {
+        Icon(
+            icon,
+            contentDescription = null,
+            modifier = Modifier.size(ICON_SIZE),
+            tint =
+                if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+        )
+      }
       Text(
           title,
           style = MaterialTheme.typography.headlineMedium,
@@ -175,20 +190,29 @@ private fun Screen(
       )
       content()
     }
-    if (confirmText != null) {
-      PoolButton(
-          text = confirmText,
-          onClick = onConfirm,
-          modifier = Modifier.fillMaxWidth().testTag(UpdateRequiredScreenTestTags.CONFIRM_BUTTON),
-      )
-    }
-    if (cancelText != null) {
-      PoolButton(
-          text = cancelText,
-          onClick = onCancel,
-          style = PoolButtonStyle.Text,
-          modifier = Modifier.fillMaxWidth().testTag(cancelTag),
-      )
+    Column(
+        modifier =
+            Modifier.align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(start = spacing.lg, end = spacing.lg, bottom = spacing.s20),
+        verticalArrangement = Arrangement.spacedBy(spacing.sm),
+    ) {
+      if (confirmText != null) {
+        PoolButton(
+            text = confirmText,
+            onClick = onConfirm,
+            modifier = Modifier.fillMaxWidth().testTag(UpdateRequiredScreenTestTags.CONFIRM_BUTTON),
+        )
+      }
+      if (cancelText != null) {
+        PoolButton(
+            text = cancelText,
+            onClick = onCancel,
+            style = PoolButtonStyle.Text,
+            modifier = Modifier.fillMaxWidth().testTag(cancelTag),
+        )
+      }
     }
   }
 }
@@ -205,7 +229,10 @@ private fun VersionAndNotes(update: AppUpdate) {
   val notes = update.notes.toPlainNotes()
   if (notes.isNotEmpty()) {
     Column(
-        modifier = Modifier.heightIn(max = NOTES_MAX_HEIGHT).verticalScroll(rememberScrollState())
+        modifier =
+            Modifier.fillMaxWidth()
+                .heightIn(max = NOTES_MAX_HEIGHT)
+                .verticalScroll(rememberScrollState())
     ) {
       Text(
           notes,
@@ -250,8 +277,8 @@ private fun fractionOf(fraction: Float): () -> Float = { fraction }
 private fun ProgressLabel(text: String) {
   Text(
       text,
-      style = MaterialTheme.typography.bodyLarge,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      style = MaterialTheme.typography.titleLarge,
+      color = MaterialTheme.colorScheme.onSurface,
   )
 }
 
@@ -259,7 +286,7 @@ private fun ProgressLabel(text: String) {
 private fun Message(text: String) {
   Text(
       text,
-      style = MaterialTheme.typography.bodyLarge,
+      style = MaterialTheme.typography.bodyMedium,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
       textAlign = TextAlign.Center,
       modifier = Modifier.testTag(UpdateRequiredScreenTestTags.MESSAGE),
@@ -279,11 +306,11 @@ internal fun String.toPlainNotes(): String =
         .map { line ->
           line
               .trim()
-              .replace(Regex("^#{1,6}\\s*"), "")
-              .replace(Regex("^[-*]\\s+"), "• ")
+              .replace(HEADING_MARKER, "")
+              .replace(LIST_MARKER, "• ")
               .replace("**", "")
               .replace("__", "")
         }
         .joinToString("\n")
-        .replace(Regex("\n{3,}"), "\n\n")
+        .replace(EXTRA_BLANK_LINES, "\n\n")
         .trim()
