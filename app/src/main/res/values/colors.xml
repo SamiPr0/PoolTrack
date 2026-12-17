@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App icon (v2 logo): snow tile, blue scanner corners and snowflake, cranberry wave. -->
+    <color name="logo_background_top">#FFF7FBFD</color>
+    <color name="logo_background_bottom">#FFC3DBE7</color>
+    <color name="logo_scanner">#FF00668A</color>
+    <color name="logo_snowflake">#FF004D68</color>
+    <color name="logo_wave">#FFD13447</color>
+</resources>
