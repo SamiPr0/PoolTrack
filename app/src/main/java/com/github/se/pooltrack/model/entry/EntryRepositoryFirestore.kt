@@ -29,7 +29,7 @@ class EntryRepositoryFirestore(private val store: DocumentStore) : EntryReposito
     store.update(
         ENTRIES_COLLECTION,
         entry.documentId,
-        mapOf("swimDurationMillis" to durationMillis),
+        mapOf(SWIM_DURATION_FIELD to durationMillis),
     )
   }
 
@@ -37,7 +37,7 @@ class EntryRepositoryFirestore(private val store: DocumentStore) : EntryReposito
     store.update(
         ENTRIES_COLLECTION,
         entry.documentId,
-        mapOf("swimDistanceMeters" to meters, "awaitingDistance" to false),
+        mapOf(SWIM_DISTANCE_FIELD to meters, AWAITING_DISTANCE_FIELD to false),
     )
   }
 }

@@ -1,6 +1,7 @@
 package com.github.se.pooltrack.model.usage
 
 import com.github.se.pooltrack.model.backup.awaitResult
+import com.github.se.pooltrack.model.store.USERS_COLLECTION
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FieldValue
@@ -27,7 +28,7 @@ class UsageRepositoryFirestore(
     val uid = Firebase.auth.currentUser?.uid ?: return
     runCatching {
       Firebase.firestore
-          .collection("users")
+          .collection(USERS_COLLECTION)
           .document(uid)
           .set(usageDocument(now(), appVersion), SetOptions.merge())
           .awaitResult()

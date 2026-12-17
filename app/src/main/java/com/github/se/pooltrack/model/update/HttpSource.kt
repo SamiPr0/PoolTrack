@@ -1,5 +1,6 @@
 package com.github.se.pooltrack.model.update
 
+import java.io.ByteArrayOutputStream
 import java.io.Closeable
 import java.io.IOException
 import java.io.InputStream
@@ -9,6 +10,11 @@ import java.net.URL
 private const val CONNECT_TIMEOUT_MS = 10_000
 private const val READ_TIMEOUT_MS = 20_000
 private const val MAX_REDIRECTS = 5
+private const val READ_CHUNK_BYTES = 8 * 1024
+private const val ACCEPT_HEADER = "application/vnd.github+json"
+private const val USER_AGENT = "PoolTrack"
+private val SUCCESS_STATUSES = 200..299
+private val REDIRECT_STATUSES = 300..399
 
 /** An open HTTP response. [contentLength] is -1 when the server did not send one. */
 class HttpResponse(val body: InputStream, val contentLength: Long) : Closeable by body
@@ -49,12 +55,13 @@ class UrlConnectionSource(private val isTrusted: (URL) -> Boolean = ::isTrustedG
       connection.instanceFollowRedirects = false
       connection.connectTimeout = CONNECT_TIMEOUT_MS
       connection.readTimeout = READ_TIMEOUT_MS
-      connection.setRequestProperty("Accept", "application/vnd.github+json")
-      connection.setRequestProperty("User-Agent", "PoolTrack")
+      connection.setRequestProperty("Accept", ACCEPT_HEADER)
+      connection.setRequestProperty("User-Agent", USER_AGENT)
       val status = connection.responseCode
       when (status) {
-        in 200..299 -> return HttpResponse(connection.inputStream, connection.contentLengthLong)
-        in 300..399 -> {
+        in SUCCESS_STATUSES ->
+            return HttpResponse(connection.inputStream, connection.contentLengthLong)
+        in REDIRECT_STATUSES -> {
           val location = connection.getHeaderField("Location")
           connection.disconnect()
           target =
@@ -76,8 +83,8 @@ class UrlConnectionSource(private val isTrusted: (URL) -> Boolean = ::isTrustedG
  * [maxBytes] bytes, so a hostile or broken server can't make the app read without end.
  */
 fun InputStream.readTextLimited(maxBytes: Long): String {
-  val buffer = java.io.ByteArrayOutputStream()
-  val chunk = ByteArray(8 * 1024)
+  val buffer = ByteArrayOutputStream()
+  val chunk = ByteArray(READ_CHUNK_BYTES)
   var total = 0L
   while (true) {
     val read = read(chunk)

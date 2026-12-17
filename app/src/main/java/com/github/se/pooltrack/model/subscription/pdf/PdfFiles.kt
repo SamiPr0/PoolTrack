@@ -1,10 +1,9 @@
 package com.github.se.pooltrack.model.subscription.pdf
 
 import android.content.Context
-import android.content.Intent
 import android.net.Uri
-import android.provider.OpenableColumns
 import android.util.Log
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -63,6 +62,9 @@ private val Context.pdfFilesDataStore by preferencesDataStore(name = "pdf_files"
 
 private fun urisKey(uid: String) = stringPreferencesKey("pdf_uris_json_$uid")
 
+private fun readUris(prefs: Preferences, uid: String): Map<String, String> =
+    prefs[urisKey(uid)]?.let { Json.decodeFromString<Map<String, String>>(it) } ?: emptyMap()
+
 /**
  * [PdfFiles] on-device, using Jetpack DataStore, separately for each account. Each PDF is copied
  * into the app's private storage; a PDF that can't be copied (yet) is kept as the original link,
@@ -90,9 +92,7 @@ class PdfFilesLocal(
       }
 
   private fun storedUris(uid: String): Flow<Map<String, String>> =
-      context.pdfFilesDataStore.data.map { prefs ->
-        prefs[urisKey(uid)]?.let { Json.decodeFromString<Map<String, String>>(it) } ?: emptyMap()
-      }
+      context.pdfFilesDataStore.data.map { prefs -> readUris(prefs, uid) }
 
   private val copyLock = Mutex()
 
@@ -124,7 +124,7 @@ class PdfFilesLocal(
       if (uri != null && uri.startsWith(CONTENT_SCHEME) && uri !in rest.values) released = uri
       rest
     }
-    released?.let { releasePermission(it) }
+    released?.let { context.contentResolver.releaseReadable(Uri.parse(it)) }
     removed?.let { deleteCopy(it) }
   }
 
@@ -211,46 +211,15 @@ class PdfFilesLocal(
     if (file.parentFile == File(context.filesDir, PDF_DIRECTORY)) deleteFile(file)
   }
 
-  /** Gives back the long-lived read permission taken by [keepReadable], so they don't pile up. */
-  private fun releasePermission(uri: String) {
-    try {
-      context.contentResolver.releasePersistableUriPermission(
-          Uri.parse(uri),
-          Intent.FLAG_GRANT_READ_URI_PERMISSION,
-      )
-    } catch (_: SecurityException) {
-      // The permission was not held (any more), so there is nothing to give back.
-    }
-  }
+  override fun keepReadable(uri: String) = context.contentResolver.keepReadable(Uri.parse(uri))
 
-  override fun keepReadable(uri: String) {
-    context.contentResolver.takePersistableUriPermission(
-        Uri.parse(uri),
-        Intent.FLAG_GRANT_READ_URI_PERMISSION,
-    )
-  }
-
-  /** Looks up [uri]'s display name via the content provider, falling back to a generic label. */
-  override fun displayNameOf(uri: String): String {
-    context.contentResolver
-        .query(Uri.parse(uri), arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
-        ?.use { cursor ->
-          val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-          if (nameIndex >= 0 && cursor.moveToFirst()) {
-            cursor.getString(nameIndex)?.let {
-              return it
-            }
-          }
-        }
-    return "Subscription"
-  }
+  override fun displayNameOf(uri: String): String =
+      context.contentResolver.displayNameOf(Uri.parse(uri))
 
   private suspend fun change(transform: (Map<String, String>) -> Map<String, String>) {
     val uid = checkNotNull(currentUid.first()) { "PDFs can only be changed while signed in" }
     context.pdfFilesDataStore.edit { prefs ->
-      val current =
-          prefs[urisKey(uid)]?.let { Json.decodeFromString<Map<String, String>>(it) } ?: emptyMap()
-      prefs[urisKey(uid)] = Json.encodeToString(transform(current))
+      prefs[urisKey(uid)] = Json.encodeToString(transform(readUris(prefs, uid)))
     }
   }
 }

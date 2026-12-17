@@ -74,7 +74,7 @@ class FirestoreDocumentStore(
       checkNotNull(currentUid.first()) { "Data can only be changed while signed in" }
 
   private fun collectionOf(uid: String, collection: String): CollectionReference =
-      firestore().collection("users").document(uid).collection(collection)
+      firestore().userCollection(uid, collection)
 
   private fun documentOf(uid: String, collection: String, id: String): DocumentReference =
       collectionOf(uid, collection).document(id)

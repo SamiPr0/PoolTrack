@@ -1,5 +1,6 @@
 package com.github.se.pooltrack.model.migration
 
+import com.github.se.pooltrack.model.entry.ENTRIES_COLLECTION
 import com.github.se.pooltrack.model.entry.EntryRepository
 import com.github.se.pooltrack.model.entry.documentId
 import com.github.se.pooltrack.model.entry.toDocument
@@ -8,6 +9,7 @@ import com.github.se.pooltrack.model.subscription.hasPdf
 import com.github.se.pooltrack.model.subscription.pdf.PdfFiles
 import com.github.se.pooltrack.model.subscription.repository.SETTINGS_COLLECTION
 import com.github.se.pooltrack.model.subscription.repository.SETTINGS_DOCUMENT_ID
+import com.github.se.pooltrack.model.subscription.repository.SUBSCRIPTIONS_COLLECTION
 import com.github.se.pooltrack.model.subscription.repository.SubscriptionRepository
 import com.github.se.pooltrack.model.subscription.repository.activeSubscriptionDocument
 import com.github.se.pooltrack.model.subscription.repository.toDocument
@@ -47,9 +49,9 @@ class LocalDataMigration(
 
     subscriptions.forEach { subscription ->
       if (subscription.hasPdf) pdfFiles.save(subscription.id, subscription.uri)
-      store.set("subscriptions", subscription.id, subscription.toDocument())
+      store.set(SUBSCRIPTIONS_COLLECTION, subscription.id, subscription.toDocument())
     }
-    entries.forEach { entry -> store.set("entries", entry.documentId, entry.toDocument()) }
+    entries.forEach { entry -> store.set(ENTRIES_COLLECTION, entry.documentId, entry.toDocument()) }
     active?.let {
       store.set(SETTINGS_COLLECTION, SETTINGS_DOCUMENT_ID, activeSubscriptionDocument(it.id))
     }
