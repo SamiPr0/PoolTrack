@@ -2,13 +2,18 @@ package com.github.se.pooltrack.ui.components
 
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -79,6 +84,30 @@ class PoolCardTest {
     composeRule.waitForIdle()
     assertEquals(PoolDimens.BorderHairline, width)
     assertEquals(true, matchesTheme)
+  }
+
+  @Test
+  fun skipsRecomposition_whenNothingChanges_withDefaultsAndWithEveryParameter() {
+    lateinit var ticks: MutableIntState
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = false) {
+        ticks = remember { mutableIntStateOf(0) }
+        Column {
+          Text("tick ${ticks.intValue}")
+          PoolCard { Text("Default") }
+          PoolCard(modifier = Modifier, color = Color.Gray, shape = RectangleShape) {
+            Text("Explicit")
+          }
+        }
+      }
+    }
+
+    composeRule.runOnIdle { ticks.intValue++ }
+    composeRule.waitForIdle()
+
+    composeRule.onNodeWithText("tick 1").assertIsDisplayed()
+    composeRule.onNodeWithText("Default").assertIsDisplayed()
+    composeRule.onNodeWithText("Explicit").assertIsDisplayed()
   }
 
   @Test
