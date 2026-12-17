@@ -6,8 +6,8 @@ import com.github.se.pooltrack.model.entry.Entry
 import com.github.se.pooltrack.model.entry.EntryRepositoryLocal
 import com.github.se.pooltrack.model.entry.entryFromBackup
 import com.github.se.pooltrack.model.subscription.Subscription
-import com.github.se.pooltrack.model.subscription.SubscriptionRepositoryLocal
 import com.github.se.pooltrack.model.subscription.hasPdf
+import com.github.se.pooltrack.model.subscription.repository.SubscriptionRepositoryLocal
 import com.github.se.pooltrack.model.subscription.subscriptionFromBackup
 import io.mockk.unmockkAll
 import io.mockk.verify
@@ -65,7 +65,7 @@ class RestoreFromBackupTest {
     )
     clearPreferencesDataStore(
         appContext,
-        "com.github.se.pooltrack.model.subscription.SubscriptionRepositoryLocalKt",
+        "com.github.se.pooltrack.model.subscription.repository.SubscriptionRepositoryLocalKt",
         "subscriptionDataStore",
     )
     firebase = FirebaseMocks(uid = "user-1")

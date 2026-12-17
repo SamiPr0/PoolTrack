@@ -4,8 +4,8 @@ import android.content.Context
 import com.github.se.pooltrack.model.auth.AuthRepositoryProvider
 import com.github.se.pooltrack.model.entry.EntryRepositoryLocal
 import com.github.se.pooltrack.model.store.FirestoreDocumentStore
-import com.github.se.pooltrack.model.subscription.PdfFilesLocal
-import com.github.se.pooltrack.model.subscription.SubscriptionRepositoryLocal
+import com.github.se.pooltrack.model.subscription.pdf.PdfFilesLocal
+import com.github.se.pooltrack.model.subscription.repository.SubscriptionRepositoryLocal
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOf

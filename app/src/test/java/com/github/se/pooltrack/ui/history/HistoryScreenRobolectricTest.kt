@@ -26,7 +26,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.github.se.pooltrack.model.entry.Entry
 import com.github.se.pooltrack.model.entry.EntryRepositoryProvider
 import com.github.se.pooltrack.model.subscription.Subscription
-import com.github.se.pooltrack.model.subscription.SubscriptionRepositoryProvider
+import com.github.se.pooltrack.model.subscription.repository.SubscriptionRepositoryProvider
 import com.github.se.pooltrack.ui.account.AccountButtonTestTags
 import com.github.se.pooltrack.ui.account.AccountViewModel
 import com.github.se.pooltrack.ui.history.heatmap.HistoryOverviewTestTags

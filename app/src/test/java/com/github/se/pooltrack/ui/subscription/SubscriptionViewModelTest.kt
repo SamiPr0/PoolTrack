@@ -2,6 +2,7 @@ package com.github.se.pooltrack.ui.subscription
 
 import com.github.se.pooltrack.model.entry.Entry
 import com.github.se.pooltrack.model.subscription.Subscription
+import com.github.se.pooltrack.ui.subscription.passes.expiresAtEpochMilli
 import com.github.se.pooltrack.utils.FakeEntryRepository
 import com.github.se.pooltrack.utils.FakeSubscriptionRepository
 import com.github.se.pooltrack.utils.MainDispatcherRule

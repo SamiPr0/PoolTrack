@@ -31,14 +31,14 @@ import com.github.se.pooltrack.model.entry.Entry
 import com.github.se.pooltrack.model.entry.EntryRepositoryFirestore
 import com.github.se.pooltrack.model.entry.EntryRepositoryProvider
 import com.github.se.pooltrack.model.store.DocumentStore
-import com.github.se.pooltrack.model.subscription.PassZoomRepository
-import com.github.se.pooltrack.model.subscription.PassZoomRepositoryProvider
-import com.github.se.pooltrack.model.subscription.PdfFiles
 import com.github.se.pooltrack.model.subscription.Subscription
-import com.github.se.pooltrack.model.subscription.SubscriptionRepositoryFirestore
-import com.github.se.pooltrack.model.subscription.SubscriptionRepositoryProvider
-import com.github.se.pooltrack.model.subscription.renderPassFirstPage
-import com.github.se.pooltrack.model.subscription.toDocument
+import com.github.se.pooltrack.model.subscription.pdf.PdfFiles
+import com.github.se.pooltrack.model.subscription.pdf.renderPassFirstPage
+import com.github.se.pooltrack.model.subscription.repository.SubscriptionRepositoryFirestore
+import com.github.se.pooltrack.model.subscription.repository.SubscriptionRepositoryProvider
+import com.github.se.pooltrack.model.subscription.repository.toDocument
+import com.github.se.pooltrack.model.subscription.zoom.PassZoomRepository
+import com.github.se.pooltrack.model.subscription.zoom.PassZoomRepositoryProvider
 import com.github.se.pooltrack.model.update.UpdateRepository
 import com.github.se.pooltrack.model.update.UpdateRepositoryProvider
 import com.github.se.pooltrack.ui.theme.PoolTrackTheme
@@ -113,7 +113,7 @@ abstract class EndToEndTest {
     pickerLaunches = 0
     // PdfRenderer is a native Android class that Robolectric cannot run: the renderer is the
     // boundary to the outside world here, and it "renders" a tiny bitmap.
-    mockkStatic("com.github.se.pooltrack.model.subscription.PdfThumbnailKt")
+    mockkStatic("com.github.se.pooltrack.model.subscription.pdf.PdfThumbnailKt")
     every { renderPassFirstPage(any(), any()) } answers
         {
           Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888)
@@ -122,7 +122,7 @@ abstract class EndToEndTest {
 
   @After
   fun tearDownWorld() {
-    unmockkStatic("com.github.se.pooltrack.model.subscription.PdfThumbnailKt")
+    unmockkStatic("com.github.se.pooltrack.model.subscription.pdf.PdfThumbnailKt")
     AuthRepositoryProvider.repository = originalAuth
     Locale.setDefault(previousLocale)
   }
