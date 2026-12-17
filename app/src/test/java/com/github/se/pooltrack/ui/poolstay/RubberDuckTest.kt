@@ -3,14 +3,17 @@ package com.github.se.pooltrack.ui.poolstay
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class RubberDuckTest {
 
   @get:Rule val composeTestRule = createComposeRule()
@@ -27,5 +30,12 @@ class RubberDuckTest {
     composeTestRule.setContent { RubberDuck(Modifier.testTag("custom-duck")) }
 
     composeTestRule.onNodeWithTag("custom-duck").assertIsDisplayed()
+  }
+
+  @Test
+  fun rubberDuck_drawsItsShapes() {
+    composeTestRule.setContent { RubberDuck() }
+
+    composeTestRule.onNodeWithTag(PoolStayScreenTestTags.DUCK).captureToImage()
   }
 }
