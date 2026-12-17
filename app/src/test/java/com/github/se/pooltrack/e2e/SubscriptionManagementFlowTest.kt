@@ -88,7 +88,7 @@ class SubscriptionManagementFlowTest : EndToEndTest() {
     val stored = subscriptionDocument(id)!!
     assertNotNull(stored["expiresAtEpochMilli"])
     assertEquals(12.5, (stored["price"] as Number).toDouble(), 0.0)
-    unmerged(SubscriptionScreenTestTags.ACTIVE_BADGE).assertExists()
+    unmerged(SubscriptionScreenTestTags.CANDY_EDGE).assertExists()
     assertShowsAnywhere("months left")
 
     click(NavigationTestTags.HOME_TAB)
@@ -140,9 +140,9 @@ class SubscriptionManagementFlowTest : EndToEndTest() {
     openSubscriptions()
 
     assertShowsAnywhere("9 left")
-    assertShowsAnywhere("Price: 50.00")
+    assertShowsAnywhere("50.00")
     openRow(0)
-    assertShowsAnywhere("5.00 / entry")
+    assertShowsAnywhere("5.00")
     click(SubscriptionScreenTestTags.DETAIL_BACK_BUTTON)
     tag(SubscriptionScreenTestTags.DETAIL_PAGE).assertDoesNotExist()
   }
@@ -236,7 +236,7 @@ class SubscriptionManagementFlowTest : EndToEndTest() {
     openRow(0)
 
     click(SubscriptionScreenTestTags.EDIT_BUTTON)
-    tag(SubscriptionScreenTestTags.EXPIRATION_KEEP_BUTTON).assertExists()
+    tag(SubscriptionScreenTestTags.EXPIRES_LINE).assertExists()
     click(SubscriptionScreenTestTags.EXPIRATION_CONFIRM_BUTTON)
 
     assertNotNull(subscriptionDocument("sub-1")!!["expiresAtEpochMilli"])
@@ -255,7 +255,7 @@ class SubscriptionManagementFlowTest : EndToEndTest() {
 
     click(SubscriptionScreenTestTags.DELETE_BUTTON)
     tag(SubscriptionScreenTestTags.DELETE_ENTRIES_NOTE)
-        .assertTextContains("Its 2 entries stay in your history.")
+        .assertTextContains("Its swims stay in your history.")
     click(SubscriptionScreenTestTags.CANCEL_DELETE_BUTTON)
     assertEquals(1, store.ids("subscriptions").size)
 
@@ -287,7 +287,7 @@ class SubscriptionManagementFlowTest : EndToEndTest() {
     composeRule.waitForIdle()
     click(SubscriptionScreenTestTags.DELETE_BUTTON)
     tag(SubscriptionScreenTestTags.DELETE_ENTRIES_NOTE)
-        .assertTextContains("Its 1 entry stays in your history.")
+        .assertTextContains("Its swims stay in your history.")
   }
 
   @Test
@@ -308,7 +308,7 @@ class SubscriptionManagementFlowTest : EndToEndTest() {
     assertEquals(
         1,
         composeRule
-            .onAllNodes(hasTestTag(SubscriptionScreenTestTags.ACTIVE_BADGE), useUnmergedTree = true)
+            .onAllNodes(hasTestTag(SubscriptionScreenTestTags.CANDY_EDGE), useUnmergedTree = true)
             .fetchSemanticsNodes()
             .size,
     )

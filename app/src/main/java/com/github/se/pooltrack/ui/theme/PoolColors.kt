@@ -16,6 +16,9 @@ import androidx.compose.ui.graphics.Color
  * @property highlightStrong Gold dark enough for text and icons on the page background.
  * @property accentRed Cranberry: decoration and destructive actions only.
  * @property onAccentRed The content on [accentRed].
+ * @property laneWhite The white of the candy edge on the active pass (`color/lane-white`).
+ * @property barMuted The unfilled segments of a pass's validity bar (`color/chart/bar-muted`).
+ * @property qrPaper The paper of a pass preview, white in both modes (`color/qr-paper`).
  * @property disabledContainer The fill of a disabled control.
  * @property onDisabled The content of a disabled control.
  * @property heatmap The five calendar levels, from no visit (0) to the busiest (4).
@@ -41,6 +44,9 @@ data class PoolColors(
     val highlightStrong: Color,
     val accentRed: Color,
     val onAccentRed: Color,
+    val laneWhite: Color,
+    val barMuted: Color,
+    val qrPaper: Color,
     val disabledContainer: Color,
     val onDisabled: Color,
     val heatmap: List<Color>,
@@ -80,6 +86,9 @@ val LightPoolColors =
         highlightStrong = Color(0xFF805E00),
         accentRed = Color(0xFFB3263A),
         onAccentRed = Color(0xFFFFFFFF),
+        laneWhite = Color(0xFFE3EFF6),
+        barMuted = Color(0xFFC3DBE7),
+        qrPaper = Color(0xFFFFFFFF),
         disabledContainer = Color(0xFFDBE6EC),
         onDisabled = Color(0xFF6A7F8E),
         heatmap =
@@ -118,6 +127,9 @@ val DarkPoolColors =
         highlightStrong = Color(0xFFF2C94C),
         accentRed = Color(0xFFD13447),
         onAccentRed = Color(0xFFF7FBFD),
+        laneWhite = Color(0xFFF7FBFD),
+        barMuted = Color(0xFF2C4A68),
+        qrPaper = Color(0xFFFFFFFF),
         disabledContainer = Color(0xFF1A2A3B),
         onDisabled = Color(0xFF5D7488),
         heatmap =

@@ -48,7 +48,7 @@ class ScanJourneyTest : EndToEndTest() {
     click(SubscriptionScreenTestTags.EXPIRATION_CONFIRM_BUTTON)
 
     tag(SubscriptionScreenTestTags.SUBSCRIPTION_ITEM).assertIsDisplayed()
-    unmerged(SubscriptionScreenTestTags.ACTIVE_BADGE).assertExists()
+    unmerged(SubscriptionScreenTestTags.CANDY_EDGE).assertExists()
     assertEquals(listOf("content://documents/pass.pdf"), pdfFiles.keptReadable)
     assertEquals(1, store.ids("subscriptions").size)
 

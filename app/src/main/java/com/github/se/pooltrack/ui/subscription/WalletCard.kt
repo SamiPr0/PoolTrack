@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,18 +24,30 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.model.subscription.Subscription
+import com.github.se.pooltrack.ui.theme.Elevation
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.poolColors
 import com.github.se.pooltrack.ui.theme.spacing
 
+/** Height of the candy edge on top of the active pass. */
 private val CANDY_EDGE_HEIGHT = 4.dp
-private val CANDY_STRIPE_WIDTH = 8.dp
-private val BAR_SEGMENT_HEIGHT = 6.dp
+/** Width of one red or white stripe of the candy edge. */
+private val CANDY_STRIPE_WIDTH = 15.dp
+/** Opacity of the candy stripes. */
+private const val CANDY_STRIPE_ALPHA = 0.9f
+/** Height of a segment of the validity bar. */
+private val BAR_SEGMENT_HEIGHT = 8.dp
+/** Gap above the thumbnail, inside the card (below the candy edge on the active pass). */
+private val THUMBNAIL_TOP = 15.dp
+/** Gap between the thumbnail and the end of the card. */
+private val THUMBNAIL_END = 17.dp
 
 /**
- * A pass as a card, the `Wallet card` of the v2 Figma file: its name, whether it is active or
- * expired, how much of it is left as text and a segmented bar, and (with [showFooter]) the date it
- * was added and its price. The active pass wears a candy edge on top; there is no other highlight.
- * Pass [onClick] to make the whole card open the pass; the detail page shows it without.
+ * A pass as a card, the `Wallet card` of the v2 Figma file: its name, what kind of validity it has
+ * (the date it runs to, or "Entry pass"), how much of it is left as text and a segmented bar, and
+ * (with [showExtras]) a thumbnail of the file on the right and a footer with the date it was added
+ * and its price. The active pass wears a candy edge on top; there is no other highlight. Pass
+ * [onClick] to make the whole card open the pass; the detail page shows it without.
  *
  * @param usedCount how many entries were recorded against the pass, for an entry-limited one.
  */
@@ -45,71 +58,68 @@ fun WalletCard(
     usedCount: Int,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
-    showFooter: Boolean = true,
+    showExtras: Boolean = true,
 ) {
   val scheme = MaterialTheme.colorScheme
   val validity = passValidity(subscription, usedCount)
+  // The name leaves room at its end for the thumbnail.
+  val nameEndPadding = PASS_THUMBNAIL_WIDTH + MaterialTheme.spacing.sm
   val content: @Composable () -> Unit = {
-    Column {
-      if (isActive) CandyEdge()
-      Column(
-          modifier = Modifier.padding(MaterialTheme.spacing.lg),
-          verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
-      ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    Box {
+      Column {
+        if (isActive) CandyEdge()
+        Column(
+            modifier = Modifier.padding(MaterialTheme.spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
+        ) {
           Text(
               text = subscription.displayName,
               style = MaterialTheme.typography.titleMedium,
               color = scheme.onSurface,
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
-              modifier = Modifier.weight(1f),
+              modifier =
+                  Modifier.fillMaxWidth().padding(end = if (showExtras) nameEndPadding else 0.dp),
           )
-          if (validity?.isOver == true) {
+          if (validity != null) {
             Text(
-                text = EXPIRED_LABEL,
-                style = MaterialTheme.typography.labelLarge,
-                color = scheme.error,
+                text = validity.subtitle,
+                style = MaterialTheme.typography.labelMedium,
+                color = scheme.onSurfaceVariant,
             )
-          } else if (isActive) {
-            Text(
-                text = "Active",
-                style = MaterialTheme.typography.labelLarge,
-                color = scheme.primary,
-                modifier = Modifier.testTag(SubscriptionScreenTestTags.ACTIVE_BADGE),
-            )
-          }
-        }
-        if (validity != null) {
-          // "Expired" already sits in the header, so the line only says what is left.
-          if (validity.label != EXPIRED_LABEL) {
             Text(
                 text = validity.label,
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (validity.isOver) scheme.error else scheme.onSurfaceVariant,
+                style = MaterialTheme.typography.titleLarge,
+                color = if (validity.isOver) scheme.error else scheme.onSurface,
                 modifier = Modifier.testTag(SubscriptionScreenTestTags.VALIDITY_LABEL),
             )
+            ValidityBar(validity)
           }
-          ValidityBar(validity)
+          if (showExtras) CardFooter(subscription)
         }
-        if (showFooter) {
-          Text(
-              text = footerLabel(subscription),
-              style = MaterialTheme.typography.bodySmall,
-              color = scheme.onSurfaceVariant,
-          )
-        }
+      }
+      if (showExtras) {
+        PassThumbnail(
+            uri = subscription.uri,
+            modifier =
+                Modifier.align(Alignment.TopEnd)
+                    .padding(
+                        top = THUMBNAIL_TOP + if (isActive) CANDY_EDGE_HEIGHT else 0.dp,
+                        end = THUMBNAIL_END,
+                    ),
+        )
       }
     }
   }
   val shape = MaterialTheme.shapes.large
-  val border = BorderStroke(1.dp, scheme.outlineVariant)
+  val border = BorderStroke(PoolDimens.BorderHairline, scheme.outlineVariant)
   if (onClick == null) {
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = shape,
         color = scheme.surfaceContainer,
         border = border,
+        shadowElevation = Elevation.Card,
         content = content,
     )
   } else {
@@ -119,16 +129,37 @@ fun WalletCard(
         shape = shape,
         color = scheme.surfaceContainer,
         border = border,
+        shadowElevation = Elevation.Card,
         content = content,
     )
+  }
+}
+
+/** The date the pass was added at the start and its price, when it has one, at the end. */
+@Composable
+private fun CardFooter(subscription: Subscription) {
+  val scheme = MaterialTheme.colorScheme
+  Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.SpaceBetween,
+      verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Text(
+        text = addedLabel(subscription),
+        style = MaterialTheme.typography.bodySmall,
+        color = scheme.onSurfaceVariant,
+    )
+    priceLabel(subscription)?.let {
+      Text(text = it, style = MaterialTheme.typography.labelLarge, color = scheme.onSurface)
+    }
   }
 }
 
 /** The 4 dp strip of alternating cranberry and white stripes on top of the active pass. */
 @Composable
 private fun CandyEdge() {
-  val red = MaterialTheme.poolColors.accentRed
-  val white = MaterialTheme.poolColors.onAccentRed
+  val red = MaterialTheme.poolColors.accentRed.copy(alpha = CANDY_STRIPE_ALPHA)
+  val white = MaterialTheme.poolColors.laneWhite.copy(alpha = CANDY_STRIPE_ALPHA)
   Canvas(
       modifier =
           Modifier.fillMaxWidth()
@@ -151,25 +182,27 @@ private fun CandyEdge() {
 }
 
 /**
- * The segmented bar: [PassValidity.filled] of its segments in the primary color, the rest muted.
+ * The segmented bar: [PassValidity.filled] of its segments in the primary color, the last ones, as
+ * the bar drains from the start; the rest muted.
  */
 @Composable
 private fun ValidityBar(validity: PassValidity) {
   val scheme = MaterialTheme.colorScheme
+  val muted = MaterialTheme.poolColors.barMuted
   Row(
       modifier = Modifier.fillMaxWidth().testTag(SubscriptionScreenTestTags.VALIDITY_BAR),
       horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs),
   ) {
     repeat(validity.segments) { index ->
-      Row(
+      Box(
           modifier =
               Modifier.weight(1f)
                   .height(BAR_SEGMENT_HEIGHT)
                   .clip(CircleShape)
                   .background(
-                      if (index < validity.filled) scheme.primary else scheme.outlineVariant
+                      if (index >= validity.segments - validity.filled) scheme.primary else muted
                   )
-      ) {}
+      )
     }
   }
 }
