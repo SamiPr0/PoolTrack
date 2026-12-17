@@ -1,6 +1,8 @@
 package com.github.se.pooltrack.ui.components
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -48,8 +50,12 @@ class PoolDetailsCardTest {
   }
 
   @Test
-  fun anEmptyList_showsNoRow() {
-    composeRule.setContent { PoolTrackTheme { PoolDetailsCard(emptyList()) } }
+  fun anEmptyList_showsNoRow_andTakesTheModifierItIsGiven() {
+    composeRule.setContent {
+      PoolTrackTheme { PoolDetailsCard(emptyList(), modifier = Modifier.testTag("card")) }
+    }
+
+    composeRule.onNodeWithTag("card").assertExists()
 
     composeRule.onAllNodesWithText("Pass").assertCountEquals(0)
   }
