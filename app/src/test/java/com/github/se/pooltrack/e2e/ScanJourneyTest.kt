@@ -5,6 +5,8 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextInput
 import com.github.se.pooltrack.model.entry.EntryRepositoryFirestore
@@ -111,7 +113,8 @@ class ScanJourneyTest : EndToEndTest() {
     // Back in the app: Home counts the swim, which used one of the 10 entries.
     tag(NavigationTestTags.BOTTOM_NAVIGATION_MENU).assertIsDisplayed()
     assertShows(HomeScreenTestTags.PASS_TICKET, "9 left")
-    assertShows(HomeScreenTestTags.LAST_SWIM_HERO, "Today")
+    // Home counts elapsed time, so a swim half an hour ago is "Just now" at any hour.
+    assertShows(HomeScreenTestTags.LAST_SWIM_HERO, "Just")
 
     // The pass is locked for a while after an entry: the FAB explains instead of opening it.
     click(HomeScreenTestTags.OPEN_SUBSCRIPTION_FAB)
@@ -121,7 +124,7 @@ class ScanJourneyTest : EndToEndTest() {
     // History lists it with its distance, and the entry's page shows the same.
     click(NavigationTestTags.HISTORY_TAB)
     tag(HistoryScreenTestTags.ENTRY_ITEM).assertIsDisplayed()
-    composeRule.onNodeWithText("12 m").assertIsDisplayed()
+    composeRule.onAllNodesWithText("0.01 km").onFirst().assertIsDisplayed()
     click(HistoryScreenTestTags.ENTRY_ITEM)
     tag(NavigationTestTags.TOP_BAR_TITLE).assertTextEquals("Swim")
     composeRule.onNodeWithText("12 m").assertIsDisplayed()
@@ -195,9 +198,14 @@ class ScanJourneyTest : EndToEndTest() {
     runBlocking {
       val waiting = repository.getEntries().first().single()
       repository.deleteEntry(waiting)
-      val older = waiting.copy(timestampEpochMilli = waiting.timestampEpochMilli - 30 * 60_000L)
+      val older =
+          waiting.copy(timestampEpochMilli = waiting.timestampEpochMilli - HALF_AN_HOUR_MILLIS)
       store.set("entries", older.documentId, older.toDocument())
     }
     composeRule.waitForIdle()
+  }
+
+  private companion object {
+    const val HALF_AN_HOUR_MILLIS = 30 * 60_000L
   }
 }

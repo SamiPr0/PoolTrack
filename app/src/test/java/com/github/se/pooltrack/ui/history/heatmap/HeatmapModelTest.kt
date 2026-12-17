@@ -41,4 +41,22 @@ class HeatmapModelTest {
 
     assertEquals(mapOf(LocalDate.of(2026, 10, 5) to 2, LocalDate.of(2026, 10, 6) to 1), counts)
   }
+
+  @Test
+  fun entryMetersByDay_addsUpTheDistanceOfADay_countingUnloggedEntriesAsZero() {
+    val zone = ZoneId.of("UTC")
+    fun at(day: Int, hour: Int, meters: Int?) =
+        Entry(
+            LocalDate.of(2026, 10, day).atTime(hour, 0).atZone(zone).toInstant().toEpochMilli(),
+            swimDistanceMeters = meters,
+        )
+
+    val meters =
+        entryMetersByDay(
+            listOf(at(5, 8, 800), at(5, 18, 400), at(5, 19, null), at(6, 9, null)),
+            zone,
+        )
+
+    assertEquals(mapOf(LocalDate.of(2026, 10, 5) to 1200, LocalDate.of(2026, 10, 6) to 0), meters)
+  }
 }

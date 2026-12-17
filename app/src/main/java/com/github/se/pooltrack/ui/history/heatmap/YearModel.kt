@@ -52,8 +52,9 @@ fun buildYearTiles(
 fun yearsBetween(first: Int, last: Int): List<Int> =
     if (first > last) listOf(last) else (first..last).toList()
 
-/** "5 visits" (or "1 visit"). */
-fun visitsLabel(count: Int): String = if (count == 1) "1 visit" else "$count visits"
+/** Sums [metersByDay] per month. */
+fun monthMeters(metersByDay: Map<LocalDate, Int>): Map<YearMonth, Int> =
+    metersByDay.entries.groupingBy { YearMonth.from(it.key) }.fold(0) { sum, e -> sum + e.value }
 
 /**
  * The month to open when zooming in from [year]: [current] if it is in that year, otherwise the

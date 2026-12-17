@@ -25,6 +25,7 @@ enum class CalendarZoom {
  *
  * @param months The months that can be shown, oldest first.
  * @param countsByDay Entries per day, see [entryCountsByDay].
+ * @param metersByDay Distance per day in metres, see [entryMetersByDay].
  * @param today The current day.
  * @param selectedDate The highlighted day, if any.
  * @param onDayClick Called with the tapped day.
@@ -34,6 +35,7 @@ enum class CalendarZoom {
 fun HistoryCalendar(
     months: List<YearMonth>,
     countsByDay: Map<LocalDate, Int>,
+    metersByDay: Map<LocalDate, Int>,
     today: LocalDate,
     selectedDate: LocalDate?,
     onDayClick: (LocalDate) -> Unit,
@@ -60,6 +62,7 @@ fun HistoryCalendar(
           MonthCalendar(
               months = months,
               countsByDay = countsByDay,
+              metersByDay = metersByDay,
               today = today,
               selectedDate = selectedDate,
               onDayClick = onDayClick,
@@ -75,6 +78,7 @@ fun HistoryCalendar(
           YearCalendar(
               years = years,
               countsByDay = countsByDay,
+              metersByDay = metersByDay,
               today = today,
               initialYear = focusedMonth.year,
               onYearChanged = { year -> focusedMonth = monthToFocus(focusedMonth, year, months) },

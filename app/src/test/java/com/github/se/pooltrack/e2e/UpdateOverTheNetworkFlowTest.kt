@@ -152,7 +152,9 @@ class UpdateOverTheNetworkFlowTest : EndToEndTest() {
 
     click(UpdateRequiredScreenTestTags.CONFIRM_BUTTON)
     waitForTitle("Update failed")
-    composeRule.onNodeWithText("Checksum mismatch").assertIsDisplayed()
+    composeRule
+        .onNodeWithText("Couldn't download the update. Check your connection and try again.")
+        .assertIsDisplayed()
     assertTrue(installedApks.isEmpty())
 
     serveApk()
@@ -170,7 +172,9 @@ class UpdateOverTheNetworkFlowTest : EndToEndTest() {
 
     click(UpdateRequiredScreenTestTags.CONFIRM_BUTTON)
     waitForTitle("Update failed")
-    composeRule.onNodeWithText("Connection reset").assertIsDisplayed()
+    composeRule
+        .onNodeWithText("Couldn't download the update. Check your connection and try again.")
+        .assertIsDisplayed()
 
     serveApk()
     click(UpdateRequiredScreenTestTags.CONFIRM_BUTTON)

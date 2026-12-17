@@ -5,15 +5,17 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -31,9 +33,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.history.formatTotalDistance
+import com.github.se.pooltrack.ui.theme.PoolDimens
+import com.github.se.pooltrack.ui.theme.poolColors
+import com.github.se.pooltrack.ui.theme.spacing
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -59,6 +64,7 @@ object MonthCalendarTestTags {
  *
  * @param months The months that can be shown, oldest first; it opens on the last one.
  * @param countsByDay Entries per day, see [entryCountsByDay].
+ * @param metersByDay Distance per day in metres, see [entryMetersByDay].
  * @param today The current day, marked with a ring; later days can't be selected.
  * @param selectedDate The highlighted day, if any.
  * @param onDayClick Called with the tapped day.
@@ -71,6 +77,7 @@ object MonthCalendarTestTags {
 fun MonthCalendar(
     months: List<YearMonth>,
     countsByDay: Map<LocalDate, Int>,
+    metersByDay: Map<LocalDate, Int>,
     today: LocalDate,
     selectedDate: LocalDate?,
     onDayClick: (LocalDate) -> Unit,
@@ -101,6 +108,7 @@ fun MonthCalendar(
             Icons.AutoMirrored.Filled.KeyboardArrowLeft,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(ZOOM_ICON_SIZE),
         )
         Text(
             text = current.year.toString(),
@@ -118,17 +126,11 @@ fun MonthCalendar(
             text =
                 "${current.month.getDisplayName(TextStyle.FULL_STANDALONE, locale)} ${current.year}",
             style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
             modifier = Modifier.testTag(MonthCalendarTestTags.TITLE),
         )
-        val visits = countsByDay.filterKeys { YearMonth.from(it) == current }.values.sum()
+        val meters = metersByDay.filterKeys { YearMonth.from(it) == current }.values.sum()
         Text(
-            text =
-                when (visits) {
-                  0 -> "No visits"
-                  1 -> "1 visit"
-                  else -> "$visits visits"
-                },
+            text = if (meters > 0) formatTotalDistance(meters) else "No distance logged",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -138,18 +140,29 @@ fun MonthCalendar(
           enabled = pagerState.currentPage > 0,
           modifier = Modifier.testTag(MonthCalendarTestTags.PREVIOUS),
       ) {
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Previous month")
+        Icon(
+            Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+            contentDescription = "Previous month",
+            modifier = Modifier.size(NAV_ICON_SIZE),
+        )
       }
       IconButton(
           onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) } },
           enabled = pagerState.currentPage < months.lastIndex,
           modifier = Modifier.testTag(MonthCalendarTestTags.NEXT),
       ) {
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Next month")
+        Icon(
+            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = "Next month",
+            modifier = Modifier.size(NAV_ICON_SIZE),
+        )
       }
     }
 
-    Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = MaterialTheme.spacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(GRID_GAP),
+    ) {
       (0 until 7).forEach { offset ->
         Text(
             text = firstDayOfWeek.plus(offset.toLong()).getDisplayName(TextStyle.NARROW, locale),
@@ -170,19 +183,18 @@ fun MonthCalendar(
           remember(months[page], countsByDay, today, firstDayOfWeek, maxCount) {
             buildMonthGrid(months[page], countsByDay, today, firstDayOfWeek, maxCount)
           }
-      // The light lines between the tiles, like the grout of a pool floor.
       Column(
-          modifier =
-              Modifier.fillMaxWidth()
-                  .padding(top = 4.dp)
-                  .background(groutColor(), RoundedCornerShape(10.dp))
-                  .padding(3.dp),
+          modifier = Modifier.fillMaxWidth().padding(top = GRID_GAP),
+          verticalArrangement = Arrangement.spacedBy(GRID_GAP),
       ) {
         grid.weeks.forEach { week ->
-          Row(modifier = Modifier.fillMaxWidth()) {
+          Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.spacedBy(GRID_GAP),
+          ) {
             (0 until 7).forEach { column ->
               val day = week[column]
-              Box(modifier = Modifier.weight(1f).aspectRatio(1f).padding(3.dp)) {
+              Box(modifier = Modifier.weight(1f).height(DAY_TILE_HEIGHT)) {
                 if (day != null) {
                   DayCell(
                       day,
@@ -199,6 +211,9 @@ fun MonthCalendar(
   }
 }
 
+private val GRID_GAP = 3.dp
+private val DAY_TILE_HEIGHT = 38.dp
+
 @Composable
 internal fun DayCell(
     day: MonthDay,
@@ -207,15 +222,17 @@ internal fun DayCell(
     testTag: String = MonthCalendarTestTags.day(day.date),
 ) {
   val scheme = MaterialTheme.colorScheme
+  val pool = MaterialTheme.poolColors
   val textColor =
       when {
-        day.isFuture -> scheme.onSurface.copy(alpha = 0.3f)
+        day.isFuture -> scheme.onSurface.copy(alpha = FUTURE_ALPHA)
+        day.level == MAX_LEVEL -> pool.onHeatmapBusiest
         else -> scheme.onSurface
       }
   val ring =
       when {
-        selected -> BorderStroke(2.dp, scheme.onSurface)
-        day.isToday -> BorderStroke(1.5.dp, scheme.primary)
+        selected -> BorderStroke(SELECTED_BORDER_WIDTH, scheme.onSurface)
+        day.isToday -> BorderStroke(PoolDimens.BorderStrong, scheme.primary)
         else -> null
       }
   val description =
@@ -227,14 +244,9 @@ internal fun DayCell(
   Box(
       contentAlignment = Alignment.Center,
       modifier =
-          Modifier.fillMaxWidth()
-              .aspectRatio(1f)
-              .background(
-                  if (day.level == 0 && !day.isFuture) emptyTileColor()
-                  else heatmapColor(day.level),
-                  PoolTileShape,
-              )
-              .then(if (ring != null) Modifier.border(ring, PoolTileShape) else Modifier)
+          Modifier.fillMaxSize()
+              .background(pool.heatmapLevel(if (day.isFuture) 0 else day.level), DayTileShape)
+              .then(if (ring != null) Modifier.border(ring, DayTileShape) else Modifier)
               .then(if (day.isFuture) Modifier else Modifier.clickable(onClick = onClick))
               .semantics { contentDescription = description }
               .testTag(testTag),
@@ -242,8 +254,13 @@ internal fun DayCell(
     Text(
         text = day.date.dayOfMonth.toString(),
         style = MaterialTheme.typography.bodyMedium,
-        fontWeight = if (day.isToday) FontWeight.Bold else FontWeight.Normal,
         color = textColor,
     )
   }
 }
+
+/** The size of the "back to the year" chevron. */
+private val ZOOM_ICON_SIZE = 20.dp
+
+/** The outline of the picked day. */
+private val SELECTED_BORDER_WIDTH = 2.dp

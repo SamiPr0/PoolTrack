@@ -193,7 +193,8 @@ class AccessAndUpdateFlowTest : EndToEndTest() {
 
     click(UpdateRequiredScreenTestTags.CONFIRM_BUTTON)
     tag(UpdateRequiredScreenTestTags.TITLE).assertTextEquals("Update failed")
-    tag(UpdateRequiredScreenTestTags.MESSAGE).assertTextEquals("Connection lost")
+    tag(UpdateRequiredScreenTestTags.MESSAGE)
+        .assertTextEquals("Couldn't download the update. Check your connection and try again.")
 
     click(UpdateRequiredScreenTestTags.CONFIRM_BUTTON)
     assertEquals(listOf(apk), updates.installedApks)

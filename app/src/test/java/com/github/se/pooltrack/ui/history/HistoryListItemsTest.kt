@@ -1,6 +1,5 @@
 package com.github.se.pooltrack.ui.history
 
-import com.github.se.pooltrack.ui.history.heatmap.visitsLabel
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.util.Locale
@@ -55,12 +54,5 @@ class HistoryListItemsTest {
     // With Sunday first, "this week" began on Sunday 2026-10-04.
     assertEquals("This week", label(LocalDate.of(2026, 10, 4), DayOfWeek.SUNDAY))
     assertEquals("Last week", label(LocalDate.of(2026, 9, 27), DayOfWeek.SUNDAY))
-  }
-
-  @Test
-  fun visitsLabel_isSingularOnlyForOne() {
-    assertEquals("1 visit", visitsLabel(1))
-    assertEquals("2 visits", visitsLabel(2))
-    assertEquals("0 visits", visitsLabel(0))
   }
 }

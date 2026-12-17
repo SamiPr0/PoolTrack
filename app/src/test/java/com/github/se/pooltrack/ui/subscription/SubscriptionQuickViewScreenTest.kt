@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -40,6 +41,18 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
+/** How far each finger starts from the centre of a pinch, in px. */
+private const val PINCH_START_GAP = 20f
+
+/** How far each finger ends from the centre of a pinch, in px. */
+private const val PINCH_END_GAP = 80f
+
+/** How long to wait for the stubbed page render, in ms. */
+private const val RENDER_TIMEOUT_MILLIS = 5_000L
+
+/** The side of the stubbed page bitmap, in px. */
+private const val STUB_PAGE_SIZE = 4
+
 @RunWith(RobolectricTestRunner::class)
 class SubscriptionQuickViewScreenTest {
 
@@ -65,7 +78,7 @@ class SubscriptionQuickViewScreenTest {
     mockkStatic("com.github.se.pooltrack.model.subscription.PdfThumbnailKt")
     every { renderPassFirstPage(any(), any()) } answers
         {
-          Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888)
+          Bitmap.createBitmap(STUB_PAGE_SIZE, STUB_PAGE_SIZE, Bitmap.Config.ARGB_8888)
         }
   }
 
@@ -91,7 +104,7 @@ class SubscriptionQuickViewScreenTest {
       Entry(Instant.now().minus(ago).toEpochMilli(), subscriptionId = subscription.id)
 
   private fun waitForPdfImage() {
-    composeTestRule.waitUntil(5_000) {
+    composeTestRule.waitUntil(RENDER_TIMEOUT_MILLIS) {
       composeTestRule
           .onAllNodesWithTag(SubscriptionQuickViewScreenTestTags.PDF_IMAGE)
           .fetchSemanticsNodes()
@@ -122,7 +135,7 @@ class SubscriptionQuickViewScreenTest {
     every { renderPassFirstPage(any(), any()) } returns null
     show(awaitPass = false)
 
-    verify(timeout = 5_000) { renderPassFirstPage(any(), any()) }
+    verify(timeout = RENDER_TIMEOUT_MILLIS) { renderPassFirstPage(any(), any()) }
     composeTestRule.waitForIdle()
     composeTestRule
         .onNodeWithTag(SubscriptionQuickViewScreenTestTags.LOADING_INDICATOR)
@@ -138,10 +151,10 @@ class SubscriptionQuickViewScreenTest {
 
     composeTestRule.onNodeWithTag(SubscriptionQuickViewScreenTestTags.PDF_IMAGE).performTouchInput {
       pinch(
-          start0 = Offset(centerX - 20f, centerY),
-          end0 = Offset(centerX - 80f, centerY),
-          start1 = Offset(centerX + 20f, centerY),
-          end1 = Offset(centerX + 80f, centerY),
+          start0 = Offset(centerX - PINCH_START_GAP, centerY),
+          end0 = Offset(centerX - PINCH_END_GAP, centerY),
+          start1 = Offset(centerX + PINCH_START_GAP, centerY),
+          end1 = Offset(centerX + PINCH_END_GAP, centerY),
       )
     }
 
@@ -298,5 +311,34 @@ class SubscriptionQuickViewScreenTest {
     composeTestRule.onNodeWithTag(SubscriptionQuickViewScreenTestTags.ACCEPT_BUTTON).performClick()
 
     assertEquals(1, entries.storedEntries.size)
+  }
+
+  @Test
+  fun quickViewScreen_showsFigmaTitle_inTheTopBar() {
+    show()
+
+    composeTestRule.onNodeWithText("Your pass").assertIsDisplayed()
+  }
+
+  @Test
+  fun quickViewScreen_keepsAcceptedButtonShown_whilePassLoads() {
+    every { renderPassFirstPage(any(), any()) } returns null
+    show(awaitPass = false)
+    composeTestRule.waitForIdle()
+
+    composeTestRule
+        .onNodeWithTag(SubscriptionQuickViewScreenTestTags.LOADING_INDICATOR)
+        .assertIsDisplayed()
+    composeTestRule
+        .onNodeWithTag(SubscriptionQuickViewScreenTestTags.ACCEPT_BUTTON)
+        .assertIsDisplayed()
+  }
+
+  @Test
+  fun quickViewScreen_recomposes_whenPassArrives() {
+    show()
+
+    composeTestRule.onNodeWithTag(SubscriptionQuickViewScreenTestTags.PDF_IMAGE).assertIsDisplayed()
+    composeTestRule.onNodeWithContentDescription("Back").assertIsDisplayed()
   }
 }

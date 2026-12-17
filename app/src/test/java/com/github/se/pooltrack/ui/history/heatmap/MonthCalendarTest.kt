@@ -28,6 +28,7 @@ class MonthCalendarTest {
 
   private fun show(
       countsByDay: Map<LocalDate, Int> = emptyMap(),
+      metersByDay: Map<LocalDate, Int> = emptyMap(),
       selectedDate: LocalDate? = null,
       onDayClick: (LocalDate) -> Unit = {},
       initialMonth: YearMonth = months.last(),
@@ -38,6 +39,7 @@ class MonthCalendarTest {
       MonthCalendar(
           months = months,
           countsByDay = countsByDay,
+          metersByDay = metersByDay,
           today = today,
           selectedDate = selectedDate,
           onDayClick = onDayClick,
@@ -61,6 +63,7 @@ class MonthCalendarTest {
         MonthCalendar(
             months = emptyList(),
             countsByDay = emptyMap(),
+            metersByDay = emptyMap(),
             today = today,
             selectedDate = null,
             onDayClick = {},
@@ -118,24 +121,24 @@ class MonthCalendarTest {
   }
 
   @Test
-  fun monthCalendar_countsTheVisitsOfTheMonthOnScreen() {
-    show(countsByDay = mapOf(LocalDate.of(2026, 10, 3) to 1, LocalDate.of(2026, 9, 3) to 4))
+  fun monthCalendar_totalsTheDistanceOfTheMonthOnScreen() {
+    show(metersByDay = mapOf(LocalDate.of(2026, 10, 3) to 1200, LocalDate.of(2026, 9, 3) to 4000))
 
-    composeTestRule.onNodeWithText("1 visit").assertIsDisplayed()
+    composeTestRule.onNodeWithText("1.2 km").assertIsDisplayed()
   }
 
   @Test
-  fun monthCalendar_saysThereWereNoVisits_andPluralizesTheCount() {
+  fun monthCalendar_saysNoDistanceWasLogged_andAddsUpTheDays() {
     show(
-        countsByDay = mapOf(LocalDate.of(2026, 10, 3) to 2, LocalDate.of(2026, 10, 4) to 1),
+        metersByDay = mapOf(LocalDate.of(2026, 10, 3) to 700, LocalDate.of(2026, 10, 4) to 500),
         initialMonth = YearMonth.of(2026, 9),
     )
-    composeTestRule.onNodeWithText("No visits").assertIsDisplayed()
+    composeTestRule.onNodeWithText("No distance logged").assertIsDisplayed()
 
     composeTestRule.onNodeWithTag(MonthCalendarTestTags.NEXT).performClick()
     composeTestRule.waitForIdle()
 
-    composeTestRule.onNodeWithText("3 visits").assertIsDisplayed()
+    composeTestRule.onNodeWithText("1.2 km").assertIsDisplayed()
   }
 
   @Test

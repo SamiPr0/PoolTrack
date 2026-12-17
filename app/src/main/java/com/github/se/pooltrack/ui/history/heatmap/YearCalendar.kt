@@ -7,12 +7,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -29,9 +29,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.history.formatTotalDistance
+import com.github.se.pooltrack.ui.theme.PoolDimens
+import com.github.se.pooltrack.ui.theme.poolColors
+import com.github.se.pooltrack.ui.theme.spacing
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.TextStyle
@@ -48,7 +51,7 @@ object YearCalendarTestTags {
 }
 
 private const val COLUMNS = 3
-private val TileShape = RoundedCornerShape(14.dp)
+private val TILE_HEIGHT = 56.dp
 
 /**
  * The zoomed-out calendar: a year as twelve tiles, each shaded by how often the user went that
@@ -57,6 +60,7 @@ private val TileShape = RoundedCornerShape(14.dp)
  *
  * @param years The years that can be shown, oldest first; it opens on [initialYear].
  * @param countsByDay Entries per day, see [entryCountsByDay].
+ * @param metersByDay Distance per day in metres, see [entryMetersByDay].
  * @param today The current day; months after it are dimmed and can't be opened.
  * @param onMonthClick Called with the tapped month.
  * @param onYearChanged Called with the year on screen, on opening and after every swipe.
@@ -65,6 +69,7 @@ private val TileShape = RoundedCornerShape(14.dp)
 fun YearCalendar(
     years: List<Int>,
     countsByDay: Map<LocalDate, Int>,
+    metersByDay: Map<LocalDate, Int>,
     today: LocalDate,
     onMonthClick: (YearMonth) -> Unit,
     modifier: Modifier = Modifier,
@@ -77,6 +82,7 @@ fun YearCalendar(
   val pagerState = rememberPagerState(initialPage = initialPage) { years.size }
   val scope = rememberCoroutineScope()
   val monthCounts = remember(countsByDay) { monthCounts(countsByDay) }
+  val monthMeters = remember(metersByDay) { monthMeters(metersByDay) }
   val maxCount = remember(monthCounts) { monthCounts.values.maxOrNull() ?: 0 }
   val year = years[pagerState.currentPage]
   LaunchedEffect(year) { onYearChanged(year) }
@@ -87,11 +93,10 @@ fun YearCalendar(
         Text(
             text = year.toString(),
             style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
             modifier = Modifier.testTag(YearCalendarTestTags.TITLE),
         )
         Text(
-            text = visitsLabel(monthCounts.filterKeys { it.year == year }.values.sum()),
+            text = distanceOrNone(monthMeters.filterKeys { it.year == year }.values.sum()),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -101,31 +106,40 @@ fun YearCalendar(
           enabled = pagerState.currentPage > 0,
           modifier = Modifier.testTag(YearCalendarTestTags.PREVIOUS),
       ) {
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Previous year")
+        Icon(
+            Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+            contentDescription = "Previous year",
+            modifier = Modifier.size(NAV_ICON_SIZE),
+        )
       }
       IconButton(
           onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) } },
           enabled = pagerState.currentPage < years.lastIndex,
           modifier = Modifier.testTag(YearCalendarTestTags.NEXT),
       ) {
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Next year")
+        Icon(
+            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = "Next year",
+            modifier = Modifier.size(NAV_ICON_SIZE),
+        )
       }
     }
 
     HorizontalPager(
         state = pagerState,
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = MaterialTheme.spacing.sm),
     ) { page ->
       val tiles =
           remember(years[page], monthCounts, today, maxCount) {
             buildYearTiles(years[page], monthCounts, today, maxCount)
           }
-      Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+      Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)) {
         tiles.chunked(COLUMNS).forEach { rowTiles ->
-          Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)) {
             rowTiles.forEach { tile ->
               MonthTileCell(
                   tile = tile,
+                  meters = monthMeters[tile.month] ?: 0,
                   today = today,
                   locale = locale,
                   onClick = { onMonthClick(tile.month) },
@@ -142,51 +156,62 @@ fun YearCalendar(
 @Composable
 private fun MonthTileCell(
     tile: MonthTile,
+    meters: Int,
     today: LocalDate,
     locale: Locale,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
   val scheme = MaterialTheme.colorScheme
+  val pool = MaterialTheme.poolColors
   val isThisMonth = tile.month == YearMonth.from(today)
   val name = tile.month.month.getDisplayName(TextStyle.SHORT_STANDALONE, locale)
   val textColor =
       when {
-        tile.isFuture -> scheme.onSurface.copy(alpha = 0.3f)
+        tile.isFuture -> scheme.onSurface.copy(alpha = FUTURE_ALPHA)
+        tile.level == MAX_LEVEL -> pool.onHeatmapBusiest
         else -> scheme.onSurface
       }
   Box(
       contentAlignment = Alignment.Center,
       modifier =
           modifier
-              .aspectRatio(1.35f)
+              .fillMaxWidth()
+              .height(TILE_HEIGHT)
               .background(
-                  if (tile.level == 0) scheme.onSurface.copy(alpha = 0.06f)
-                  else heatmapColor(tile.level, YearPalette),
-                  TileShape,
+                  pool.heatmapLevel(if (tile.isFuture) 0 else tile.level),
+                  MaterialTheme.shapes.large,
               )
               .then(
-                  if (isThisMonth) Modifier.border(1.5.dp, scheme.primary, TileShape) else Modifier
+                  if (isThisMonth)
+                      Modifier.border(
+                          PoolDimens.BorderStrong,
+                          scheme.primary,
+                          MaterialTheme.shapes.large,
+                      )
+                  else Modifier
               )
               .then(if (tile.isFuture) Modifier else Modifier.clickable(onClick = onClick))
               .semantics {
-                contentDescription = "$name ${tile.month.year}: ${visitsLabel(tile.count)}"
+                contentDescription = "$name ${tile.month.year}: ${distanceOrNone(meters)}"
               }
               .testTag(YearCalendarTestTags.month(tile.month)),
   ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
       Text(
           text = name,
-          style = MaterialTheme.typography.titleMedium,
-          fontWeight = if (isThisMonth) FontWeight.Bold else FontWeight.Medium,
+          style = MaterialTheme.typography.bodyMedium,
           color = textColor,
           textAlign = TextAlign.Center,
       )
       Text(
-          text = if (tile.isFuture) "" else tile.count.toString(),
-          style = MaterialTheme.typography.labelMedium,
+          text = if (tile.isFuture || meters == 0) "" else formatTotalDistance(meters),
+          style = MaterialTheme.typography.labelSmall,
           color = textColor,
       )
     }
   }
 }
+
+private fun distanceOrNone(meters: Int): String =
+    if (meters > 0) formatTotalDistance(meters) else "No distance logged"

@@ -17,6 +17,9 @@ import com.github.se.pooltrack.ui.components.PoolButtonStyle
 import com.github.se.pooltrack.ui.components.PoolDialog
 import com.github.se.pooltrack.ui.theme.spacing
 
+/** Both dialog buttons take the same share of the row. */
+private const val ActionWeight = 1f
+
 /** The name shown for [user]: their display name, else their email, else a generic label. */
 internal fun accountName(user: AuthUser): String =
     user.displayName?.takeIf { it.isNotBlank() }
@@ -37,19 +40,20 @@ fun AccountDialog(user: AuthUser, onDismiss: () -> Unit, onSignOut: () -> Unit) 
         PoolButton(
             text = "Close",
             onClick = onDismiss,
+            modifier = Modifier.weight(ActionWeight),
             style = PoolButtonStyle.Text,
             height = PoolButtonDialogHeight,
         )
         PoolButton(
             text = "Sign out",
             onClick = onSignOut,
-            modifier = Modifier.testTag(AccountButtonTestTags.SIGN_OUT_BUTTON),
-            style = PoolButtonStyle.Text,
+            modifier = Modifier.weight(ActionWeight).testTag(AccountButtonTestTags.SIGN_OUT_BUTTON),
+            style = PoolButtonStyle.Confirm,
             height = PoolButtonDialogHeight,
         )
       },
   ) {
-    Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md)) {
+    Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.lg)) {
       Row(
           horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
           verticalAlignment = Alignment.CenterVertically,
