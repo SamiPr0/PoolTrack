@@ -42,6 +42,8 @@ import com.github.se.pooltrack.model.subscription.renderPassFirstPage
 import com.github.se.pooltrack.model.subscription.toDocument
 import com.github.se.pooltrack.model.update.UpdateRepository
 import com.github.se.pooltrack.model.update.UpdateRepositoryProvider
+import com.github.se.pooltrack.ui.home.HomeScreenTestTags
+import com.github.se.pooltrack.ui.subscription.SubscriptionQuickViewScreenTestTags
 import com.github.se.pooltrack.ui.theme.PoolTrackTheme
 import com.github.se.pooltrack.utils.FakeAuthRepository
 import com.github.se.pooltrack.utils.FakeDocumentStore
@@ -303,6 +305,12 @@ abstract class EndToEndTest {
     composeRule
         .onNode(hasTestTag(tag) and hasAnyDescendant(hasText(text, substring = true)))
         .assertExists("$tag does not show '$text'")
+  }
+
+  /** Opens the pass from Home and waits for its PDF and the scanner's verdict buttons. */
+  protected fun showThePass() {
+    click(HomeScreenTestTags.OPEN_SUBSCRIPTION_FAB)
+    waitForTag(SubscriptionQuickViewScreenTestTags.ACCEPT_BUTTON)
   }
 
   /** The system Back button. */
