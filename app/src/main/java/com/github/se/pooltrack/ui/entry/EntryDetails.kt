@@ -13,11 +13,8 @@ import java.time.temporal.ChronoUnit
  *
  * @property entry The entry itself.
  * @property swimDuration How long the swim lasted, or `null` if it was not recorded.
- * @property swimNumber The entry's 1-based position among every entry, oldest first.
  * @property subscription The subscription the entry counted against, or `null` if there was none or
  *   it has since been deleted.
- * @property entryNumberOnSubscription The entry's 1-based position among the entries of
- *   [subscription], oldest first, or `null` if there is no [subscription].
  * @property costOfEntry What this entry cost on an entry-limited [subscription], or `null` if that
  *   can't be known.
  * @property daysSincePreviousSwim Calendar days between the previous entry and this one, or `null`
@@ -28,9 +25,7 @@ import java.time.temporal.ChronoUnit
 data class EntryDetails(
     val entry: Entry,
     val swimDuration: Duration?,
-    val swimNumber: Int,
     val subscription: Subscription?,
-    val entryNumberOnSubscription: Int?,
     val costOfEntry: Double?,
     val daysSincePreviousSwim: Long?,
     val subscriptionDeleted: Boolean = false,
@@ -52,9 +47,6 @@ fun computeEntryDetails(
   val entry = oldestFirst[index]
 
   val subscription = subscriptions.find { it.id == entry.subscriptionId }
-  val entryNumberOnSubscription = subscription?.let { sub ->
-    oldestFirst.take(index + 1).count { it.subscriptionId == sub.id }
-  }
   val daysSincePreviousSwim =
       oldestFirst.getOrNull(index - 1)?.let { previous ->
         ChronoUnit.DAYS.between(localDate(previous, zone), localDate(entry, zone))
@@ -63,9 +55,7 @@ fun computeEntryDetails(
   return EntryDetails(
       entry = entry,
       swimDuration = entry.swimDurationMillis?.let { Duration.ofMillis(it) },
-      swimNumber = index + 1,
       subscription = subscription,
-      entryNumberOnSubscription = entryNumberOnSubscription,
       costOfEntry = subscription?.pricePerEntry,
       daysSincePreviousSwim = daysSincePreviousSwim,
       subscriptionDeleted = entry.subscriptionId != null && subscription == null,

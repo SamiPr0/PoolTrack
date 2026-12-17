@@ -347,10 +347,10 @@ class HistoryFlowTest : EndToEndTest() {
     // The newer swim is the second one of the pass, the older one the first.
     composeRule.onAllNodesWithTag(HistoryScreenTestTags.ENTRY_ITEM)[0].performClick()
     composeRule.waitForIdle()
-    tag(NavigationTestTags.TOP_BAR_TITLE).assertTextEquals("Swim")
+    composeRule.onNodeWithText("Entry details").assertIsDisplayed()
     unmerged(EntryDetailsScreenTestTags.DATE).assertExists()
-    tag(EntryDetailsScreenTestTags.SWIM_DISTANCE).assertTextContains("600", substring = true)
-    assertShows(EntryDetailsScreenTestTags.SUBSCRIPTION, "Season pass")
+    tag(EntryDetailsScreenTestTags.SWIM_DISTANCE).assertTextContains("0.60", substring = true)
+    tag(EntryDetailsScreenTestTags.SUBSCRIPTION).assertTextContains("Season pass", substring = true)
     unmerged(EntryDetailsScreenTestTags.COST).assertExists()
     unmerged(EntryDetailsScreenTestTags.SINCE_PREVIOUS).assertExists()
 
@@ -368,9 +368,9 @@ class HistoryFlowTest : EndToEndTest() {
     tag(EntryDetailsScreenTestTags.DISTANCE_FIELD).performTextInput("750")
     click(EntryDetailsScreenTestTags.SAVE_DISTANCE_BUTTON)
     assertEquals(750, storedEntries().first().swimDistanceMeters)
-    tag(EntryDetailsScreenTestTags.SWIM_DISTANCE).assertTextContains("750", substring = true)
+    tag(EntryDetailsScreenTestTags.SWIM_DISTANCE).assertTextContains("0.75", substring = true)
 
-    click(NavigationTestTags.GO_BACK_BUTTON)
+    click(EntryDetailsScreenTestTags.BACK_BUTTON)
     tag(HistoryScreenTestTags.ENTRY_LIST).assertIsDisplayed()
     composeRule.onAllNodesWithText("0.75 km").onFirst().assertIsDisplayed()
   }
@@ -533,18 +533,18 @@ class HistoryFlowTest : EndToEndTest() {
     val items = composeRule.onAllNodesWithTag(HistoryScreenTestTags.ENTRY_ITEM)
     items[0].performClick()
     composeRule.waitForIdle()
-    assertShows(EntryDetailsScreenTestTags.SINCE_PREVIOUS, "1 day")
-    assertShows(EntryDetailsScreenTestTags.SWIM_NUMBER, "#3")
-    click(NavigationTestTags.GO_BACK_BUTTON)
+    tag(EntryDetailsScreenTestTags.SINCE_PREVIOUS).assertTextContains("1 day", substring = true)
+    click(EntryDetailsScreenTestTags.BACK_BUTTON)
 
     composeRule.onAllNodesWithTag(HistoryScreenTestTags.ENTRY_ITEM)[1].performClick()
     composeRule.waitForIdle()
-    assertShows(EntryDetailsScreenTestTags.SINCE_PREVIOUS, "Same day")
-    click(NavigationTestTags.GO_BACK_BUTTON)
+    tag(EntryDetailsScreenTestTags.SINCE_PREVIOUS).assertTextContains("Same day", substring = true)
+    click(EntryDetailsScreenTestTags.BACK_BUTTON)
 
     composeRule.onAllNodesWithTag(HistoryScreenTestTags.ENTRY_ITEM)[2].performClick()
     composeRule.waitForIdle()
-    assertShows(EntryDetailsScreenTestTags.SINCE_PREVIOUS, "First swim")
+    tag(EntryDetailsScreenTestTags.SINCE_PREVIOUS)
+        .assertTextContains("First swim", substring = true)
   }
 
   private companion object {

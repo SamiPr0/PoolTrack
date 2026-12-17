@@ -15,16 +15,11 @@ import com.github.se.pooltrack.model.entry.EntryRepositoryProvider
 import com.github.se.pooltrack.model.subscription.Subscription
 import com.github.se.pooltrack.model.subscription.repository.SubscriptionRepositoryProvider
 import com.github.se.pooltrack.ui.navigation.NavigationActions
-import com.github.se.pooltrack.ui.navigation.NavigationTestTags
 import com.github.se.pooltrack.utils.FakeEntryRepository
 import com.github.se.pooltrack.utils.FakeSubscriptionRepository
 import com.github.se.pooltrack.utils.MainDispatcherRule
 import io.mockk.mockk
 import io.mockk.verify
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -66,20 +61,15 @@ class EntryDetailsScreenTest {
   fun entryDetailsScreen_showsEveryDetail_whenEntryExists() {
     show(second.timestampEpochMilli)
 
-    val date =
-        DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)
-            .withLocale(Locale.getDefault())
-            .withZone(ZoneId.systemDefault())
-            .format(Instant.ofEpochMilli(second.timestampEpochMilli))
-    composeTestRule.onNodeWithTag(NavigationTestTags.TOP_BAR_TITLE).assertTextContains("Swim")
-    composeTestRule.onNodeWithTag(EntryDetailsScreenTestTags.DATE).assertTextContains(date)
+    composeTestRule.onNodeWithText("Entry details").assertIsDisplayed()
     composeTestRule
-        .onNodeWithTag(EntryDetailsScreenTestTags.SWIM_DURATION)
-        .assertTextContains("1h 12min")
+        .onNodeWithTag(EntryDetailsScreenTestTags.DATE)
+        .assertTextContains("SEPTEMBER", substring = true)
+    composeTestRule.onNodeWithTag(EntryDetailsScreenTestTags.SWIM_DURATION).assertTextContains("72")
     composeTestRule.onNodeWithText("in the water").assertIsDisplayed()
-    composeTestRule.onNodeWithTag(EntryDetailsScreenTestTags.SWIM_NUMBER).assertIsDisplayed()
-    composeTestRule.onNodeWithText("#2").assertIsDisplayed()
-    composeTestRule.onNodeWithText("Pool 10x · entry 2 of 10").assertIsDisplayed()
+    composeTestRule
+        .onNodeWithTag(EntryDetailsScreenTestTags.SUBSCRIPTION)
+        .assertTextContains("Pool 10x")
     composeTestRule.onNodeWithTag(EntryDetailsScreenTestTags.COST).assertIsDisplayed()
     composeTestRule
         .onNodeWithText(String.format(Locale.getDefault(), "%.2f", 5.0))
@@ -106,7 +96,7 @@ class EntryDetailsScreenTest {
 
     composeTestRule
         .onNodeWithTag(EntryDetailsScreenTestTags.SWIM_DISTANCE)
-        .assertTextContains("1200 m")
+        .assertTextContains("1.20")
     composeTestRule.onNodeWithText("swum").assertIsDisplayed()
     composeTestRule.onAllNodesWithTag(EntryDetailsScreenTestTags.SWIM_DURATION).assertCountEquals(0)
   }
@@ -116,16 +106,7 @@ class EntryDetailsScreenTest {
     show(second.timestampEpochMilli)
 
     composeTestRule.onAllNodesWithTag(EntryDetailsScreenTestTags.SWIM_DISTANCE).assertCountEquals(0)
-    composeTestRule
-        .onNodeWithTag(EntryDetailsScreenTestTags.SWIM_DURATION)
-        .assertTextContains("1h 12min")
-  }
-
-  @Test
-  fun entryDetailsScreen_omitsTheEntryNumberLimit_whenSubscriptionHasNone() {
-    show(first.timestampEpochMilli, subscriptions = listOf(subscription.copy(maxEntries = null)))
-
-    composeTestRule.onNodeWithText("Pool 10x · entry 1").assertIsDisplayed()
+    composeTestRule.onNodeWithTag(EntryDetailsScreenTestTags.SWIM_DURATION).assertTextContains("72")
   }
 
   @Test
@@ -169,7 +150,7 @@ class EntryDetailsScreenTest {
     val navigationActions = mockk<NavigationActions>(relaxed = true)
     show(second.timestampEpochMilli, navigationActions = navigationActions)
 
-    composeTestRule.onNodeWithTag(NavigationTestTags.GO_BACK_BUTTON).performClick()
+    composeTestRule.onNodeWithTag(EntryDetailsScreenTestTags.BACK_BUTTON).performClick()
 
     verify(exactly = 1) { navigationActions.goBack() }
   }

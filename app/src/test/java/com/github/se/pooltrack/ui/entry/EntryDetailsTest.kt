@@ -50,9 +50,7 @@ class EntryDetailsTest {
         EntryDetails(
             entry = first,
             swimDuration = Duration.ofMinutes(50),
-            swimNumber = 1,
             subscription = tenEntries,
-            entryNumberOnSubscription = 1,
             costOfEntry = 5.0,
             daysSincePreviousSwim = null,
         ),
@@ -61,7 +59,7 @@ class EntryDetailsTest {
   }
 
   @Test
-  fun computeEntryDetails_countsOnlyEntriesOfTheSameSubscription_andDaysSincePrevious() {
+  fun computeEntryDetails_countsTheDaysSincePrevious() {
     val details =
         computeEntryDetails(third.timestampEpochMilli, entries, listOf(tenEntries, yearly), zone)
 
@@ -69,9 +67,7 @@ class EntryDetailsTest {
         EntryDetails(
             entry = third,
             swimDuration = null,
-            swimNumber = 3,
             subscription = tenEntries,
-            entryNumberOnSubscription = 2,
             costOfEntry = 5.0,
             daysSincePreviousSwim = 0L,
         ),
@@ -88,9 +84,7 @@ class EntryDetailsTest {
         EntryDetails(
             entry = second,
             swimDuration = null,
-            swimNumber = 2,
             subscription = yearly,
-            entryNumberOnSubscription = 1,
             costOfEntry = null,
             daysSincePreviousSwim = 3L,
         ),
@@ -108,9 +102,7 @@ class EntryDetailsTest {
         EntryDetails(
             entry = orphan,
             swimDuration = null,
-            swimNumber = 1,
             subscription = null,
-            entryNumberOnSubscription = null,
             costOfEntry = null,
             daysSincePreviousSwim = null,
         ),
@@ -126,7 +118,6 @@ class EntryDetailsTest {
         computeEntryDetails(orphan.timestampEpochMilli, listOf(orphan), emptyList(), zone)!!
 
     assertNull(details.subscription)
-    assertNull(details.entryNumberOnSubscription)
     assertNull(details.costOfEntry)
     assertTrue(details.subscriptionDeleted)
   }
