@@ -8,6 +8,7 @@ import com.github.se.pooltrack.model.clearPreferencesDataStore
 import com.github.se.pooltrack.model.entry.Entry
 import com.github.se.pooltrack.model.entry.EntryRepositoryLocal
 import com.github.se.pooltrack.model.entry.timestamp
+import com.github.se.pooltrack.model.subscription.repository.SubscriptionRepositoryLocal
 import io.mockk.mockk
 import io.mockk.unmockkAll
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -68,7 +69,7 @@ class DeletingSubscriptionKeepsEntriesTest {
 
   private companion object {
     const val SUBSCRIPTION_FILE_CLASS =
-        "com.github.se.pooltrack.model.subscription.SubscriptionRepositoryLocalKt"
+        "com.github.se.pooltrack.model.subscription.repository.SubscriptionRepositoryLocalKt"
     const val ENTRY_FILE_CLASS = "com.github.se.pooltrack.model.entry.EntryRepositoryLocalKt"
   }
 }

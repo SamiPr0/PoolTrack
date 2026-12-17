@@ -2,8 +2,8 @@ package com.github.se.pooltrack.model.store
 
 import android.util.Log
 import com.github.se.pooltrack.model.entry.entryFromDocument
-import com.github.se.pooltrack.model.subscription.activeSubscriptionFromDocument
-import com.github.se.pooltrack.model.subscription.subscriptionFromDocument
+import com.github.se.pooltrack.model.subscription.repository.activeSubscriptionFromDocument
+import com.github.se.pooltrack.model.subscription.repository.subscriptionFromDocument
 import io.mockk.every
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
