@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App icon (v2 logo): night-navy tile, ice scanner corners, snow flake, gold wave. -->
+    <color name="logo_background_top">#FF2C4A68</color>
+    <color name="logo_background_bottom">#FF050A14</color>
+    <color name="logo_scanner">#FF8FCBE3</color>
+    <color name="logo_snowflake">#FFFFFFFF</color>
+    <color name="logo_wave">#FFF2C94C</color>
+</resources>
