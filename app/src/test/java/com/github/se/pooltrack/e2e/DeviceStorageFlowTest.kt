@@ -19,15 +19,15 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.test.core.app.ApplicationProvider
 import com.github.se.pooltrack.model.clearPreferencesDataStore
 import com.github.se.pooltrack.model.productionPreferencesDataStore
-import com.github.se.pooltrack.model.subscription.PassZoomRepository
-import com.github.se.pooltrack.model.subscription.PassZoomRepositoryLocal
-import com.github.se.pooltrack.model.subscription.PdfFiles
-import com.github.se.pooltrack.model.subscription.PdfFilesLocal
-import com.github.se.pooltrack.model.subscription.SavedPassZoom
+import com.github.se.pooltrack.model.subscription.pdf.PdfFiles
+import com.github.se.pooltrack.model.subscription.pdf.PdfFilesLocal
+import com.github.se.pooltrack.model.subscription.zoom.PassZoomRepository
+import com.github.se.pooltrack.model.subscription.zoom.PassZoomRepositoryLocal
+import com.github.se.pooltrack.model.subscription.zoom.SavedPassZoom
 import com.github.se.pooltrack.ui.home.HomeScreenTestTags
 import com.github.se.pooltrack.ui.navigation.NavigationTestTags
-import com.github.se.pooltrack.ui.subscription.SubscriptionQuickViewScreenTestTags
 import com.github.se.pooltrack.ui.subscription.SubscriptionScreenTestTags
+import com.github.se.pooltrack.ui.subscription.quickview.SubscriptionQuickViewScreenTestTags
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -99,12 +99,12 @@ class DeviceStorageFlowTest : EndToEndTest() {
     runBlocking {
       clearPreferencesDataStore(
           application,
-          "com.github.se.pooltrack.model.subscription.PdfFilesKt",
+          "com.github.se.pooltrack.model.subscription.pdf.PdfFilesKt",
           "pdfFilesDataStore",
       )
       clearPreferencesDataStore(
           application,
-          "com.github.se.pooltrack.model.subscription.PassZoomRepositoryLocalKt",
+          "com.github.se.pooltrack.model.subscription.zoom.PassZoomRepositoryLocalKt",
           "passZoomDataStore",
       )
     }
@@ -219,7 +219,7 @@ class DeviceStorageFlowTest : EndToEndTest() {
     runBlocking {
       productionPreferencesDataStore(
               application,
-              "com.github.se.pooltrack.model.subscription.PassZoomRepositoryLocalKt",
+              "com.github.se.pooltrack.model.subscription.zoom.PassZoomRepositoryLocalKt",
               "passZoomDataStore",
           )
           .edit { prefs ->

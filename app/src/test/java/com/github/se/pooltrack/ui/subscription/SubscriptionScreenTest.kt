@@ -35,7 +35,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.github.se.pooltrack.model.entry.Entry
 import com.github.se.pooltrack.model.subscription.Subscription
-import com.github.se.pooltrack.model.subscription.renderPassFirstPage
+import com.github.se.pooltrack.model.subscription.pdf.renderPassFirstPage
 import com.github.se.pooltrack.ui.account.AccountViewModel
 import com.github.se.pooltrack.ui.navigation.NavigationActions
 import com.github.se.pooltrack.ui.navigation.NavigationTestTags
@@ -86,7 +86,7 @@ class SubscriptionScreenTest {
     Locale.setDefault(Locale.US)
     // PdfRenderer is a native Android class Robolectric cannot run, and renderPassFirstPage has no
     // injection seam, so the PDF boundary itself is stubbed: it "renders" a tiny bitmap.
-    mockkStatic("com.github.se.pooltrack.model.subscription.PdfThumbnailKt")
+    mockkStatic("com.github.se.pooltrack.model.subscription.pdf.PdfThumbnailKt")
     every { renderPassFirstPage(any(), any()) } answers
         {
           renderedUris += secondArg<Uri>().toString()
@@ -106,7 +106,7 @@ class SubscriptionScreenTest {
   @After
   fun tearDown() {
     Locale.setDefault(previousLocale)
-    unmockkStatic("com.github.se.pooltrack.model.subscription.PdfThumbnailKt")
+    unmockkStatic("com.github.se.pooltrack.model.subscription.pdf.PdfThumbnailKt")
   }
 
   /** Registry that answers every launch with [result], recording the launched input. */
