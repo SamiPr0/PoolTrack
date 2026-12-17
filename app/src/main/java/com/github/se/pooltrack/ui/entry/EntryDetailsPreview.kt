@@ -11,6 +11,7 @@ import java.time.ZoneId
 
 // Sample data of the previews, after the frames of the Entry details set of the Figma file.
 private const val SWUM_METERS = 1250
+private const val INVALID_DISTANCE = "0"
 private const val OLD_SWIM_MINUTES = 55L
 private const val OLD_ENTRY_COST = 8.5
 private const val OLD_ENTRY_GAP_DAYS = 12L
@@ -85,3 +86,40 @@ private fun Page(details: EntryDetails?) {
 @PoolPreviews @Composable internal fun EntryOldEntryPreview() = Page(oldEntry)
 
 @PoolPreviews @Composable internal fun EntryNoPassPreview() = Page(noPass)
+
+@PoolPreviews
+@Composable
+internal fun EntryEditDistancePreview() {
+  Page(swum)
+  PoolTrackTheme {
+    EditDistanceDialog(
+        input = SWUM_METERS.toString(),
+        isValid = true,
+        onInputChange = {},
+        onSave = {},
+        onCancel = {},
+    )
+  }
+}
+
+@PoolPreviews
+@Composable
+internal fun EntryEditDistanceInvalidPreview() {
+  Page(swum)
+  PoolTrackTheme {
+    EditDistanceDialog(
+        input = INVALID_DISTANCE,
+        isValid = false,
+        onInputChange = {},
+        onSave = {},
+        onCancel = {},
+    )
+  }
+}
+
+@PoolPreviews
+@Composable
+internal fun EntryDeletePreview() {
+  Page(swum)
+  PoolTrackTheme { DeleteEntryDialog(onConfirm = {}, onDismiss = {}) }
+}
