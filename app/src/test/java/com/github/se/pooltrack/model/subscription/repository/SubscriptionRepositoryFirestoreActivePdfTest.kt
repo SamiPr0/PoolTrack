@@ -4,6 +4,7 @@ import com.github.se.pooltrack.model.subscription.Subscription
 import com.github.se.pooltrack.model.subscription.addedAt
 import com.github.se.pooltrack.utils.FakeDocumentStore
 import com.github.se.pooltrack.utils.FakePdfFiles
+import com.github.se.pooltrack.utils.T0
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -26,8 +27,8 @@ class SubscriptionRepositoryFirestoreActivePdfTest {
 
   @Test
   fun getActiveSubscription_prefersAPassWithAPdf_whenTheActiveOneHasNone() = runTest {
-    backUp("old", addedAt = 1_000L)
-    backUp("new", addedAt = 2_000L)
+    backUp("old", addedAt = T0 + 1_000L)
+    backUp("new", addedAt = T0 + 2_000L)
     pdfFiles.save("old", "content://docs/old.pdf")
     repository.setActiveSubscription("new")
 
@@ -36,8 +37,8 @@ class SubscriptionRepositoryFirestoreActivePdfTest {
 
   @Test
   fun getActiveSubscription_keepsTheActiveOne_whenNoPassHasAPdf() = runTest {
-    backUp("a", addedAt = 1_000L)
-    backUp("b", addedAt = 2_000L)
+    backUp("a", addedAt = T0 + 1_000L)
+    backUp("b", addedAt = T0 + 2_000L)
     repository.setActiveSubscription("b")
 
     assertEquals("b", repository.getActiveSubscription().first()?.id)
@@ -45,8 +46,8 @@ class SubscriptionRepositoryFirestoreActivePdfTest {
 
   @Test
   fun getActiveSubscription_keepsTheActiveOne_whenItHasAPdf() = runTest {
-    backUp("a", addedAt = 1_000L)
-    backUp("b", addedAt = 2_000L)
+    backUp("a", addedAt = T0 + 1_000L)
+    backUp("b", addedAt = T0 + 2_000L)
     pdfFiles.save("a", "content://docs/a.pdf")
     pdfFiles.save("b", "content://docs/b.pdf")
     repository.setActiveSubscription("a")
@@ -56,7 +57,7 @@ class SubscriptionRepositoryFirestoreActivePdfTest {
 
   @Test
   fun getActiveSubscription_isNull_whenNoneWasChosen() = runTest {
-    backUp("a", addedAt = 1_000L)
+    backUp("a", addedAt = T0 + 1_000L)
     pdfFiles.save("a", "content://docs/a.pdf")
 
     assertNull(repository.getActiveSubscription().first())

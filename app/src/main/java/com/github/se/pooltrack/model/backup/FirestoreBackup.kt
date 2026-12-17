@@ -1,5 +1,6 @@
 package com.github.se.pooltrack.model.backup
 
+import com.github.se.pooltrack.model.store.StoredDocument
 import com.google.android.gms.tasks.Task
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
@@ -25,14 +26,16 @@ suspend fun deleteFromFirestore(collection: String, docId: String) {
 }
 
 /**
- * The best-effort counterpart of [mirrorToFirestore] for restoring: the fields of every document
+ * The best-effort counterpart of [mirrorToFirestore] for restoring: every document (id and fields)
  * under `users/{uid}/{collection}`, or `null` if nobody is signed in or the read failed (e.g.
  * offline), so a failed restore is never worse than having no backup.
  */
-suspend fun fetchFromFirestore(collection: String): List<Map<String, Any?>>? {
+suspend fun fetchFromFirestore(collection: String): List<StoredDocument>? {
   val uid = Firebase.auth.currentUser?.uid ?: return null
   return runCatching {
-    userCollection(uid, collection).get().awaitResult().documents.mapNotNull { it.data }
+    userCollection(uid, collection).get().awaitResult().documents.mapNotNull { doc ->
+      doc.data?.let { StoredDocument(doc.id, it) }
+    }
   }
       .getOrNull()
 }
