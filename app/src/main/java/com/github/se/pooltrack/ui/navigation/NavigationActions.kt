@@ -47,7 +47,7 @@ sealed class Screen(
   object EntryDetails :
       Screen(
           route = "entry_details/{$ENTRY_TIMESTAMP_ARG}",
-          name = "Swim",
+          name = "Entry details",
       ) {
     /** The route of the details of the entry confirmed at [timestampEpochMilli]. */
     fun routeFor(timestampEpochMilli: Long): String = "entry_details/$timestampEpochMilli"

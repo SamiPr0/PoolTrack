@@ -48,9 +48,7 @@ class EntryDetailsViewModelTest {
         EntryDetails(
             entry = newer,
             swimDuration = null,
-            swimNumber = 2,
             subscription = subscription,
-            entryNumberOnSubscription = 2,
             costOfEntry = 5.0,
             daysSincePreviousSwim = 0L,
         ),
