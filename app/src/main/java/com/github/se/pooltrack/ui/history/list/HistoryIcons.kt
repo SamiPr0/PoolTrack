@@ -1,4 +1,4 @@
-package com.github.se.pooltrack.ui.history
+package com.github.se.pooltrack.ui.history.list
 
 import androidx.compose.material.icons.materialIcon
 import androidx.compose.material.icons.materialPath

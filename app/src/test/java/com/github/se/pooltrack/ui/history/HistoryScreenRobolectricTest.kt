@@ -29,10 +29,11 @@ import com.github.se.pooltrack.model.subscription.Subscription
 import com.github.se.pooltrack.model.subscription.repository.SubscriptionRepositoryProvider
 import com.github.se.pooltrack.ui.account.AccountButtonTestTags
 import com.github.se.pooltrack.ui.account.AccountViewModel
+import com.github.se.pooltrack.ui.history.entry.AddPastEntrySheetTestTags
 import com.github.se.pooltrack.ui.history.heatmap.HistoryOverviewTestTags
-import com.github.se.pooltrack.ui.history.heatmap.MonthCalendarTestTags
 import com.github.se.pooltrack.ui.history.heatmap.WeekStripTestTags
-import com.github.se.pooltrack.ui.history.heatmap.YearCalendarTestTags
+import com.github.se.pooltrack.ui.history.heatmap.month.MonthCalendarTestTags
+import com.github.se.pooltrack.ui.history.heatmap.year.YearCalendarTestTags
 import com.github.se.pooltrack.ui.navigation.NavigationActions
 import com.github.se.pooltrack.ui.navigation.NavigationTestTags
 import com.github.se.pooltrack.ui.navigation.Screen

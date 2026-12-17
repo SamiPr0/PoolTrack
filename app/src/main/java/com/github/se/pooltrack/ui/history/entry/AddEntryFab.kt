@@ -1,4 +1,4 @@
-package com.github.se.pooltrack.ui.history
+package com.github.se.pooltrack.ui.history.entry
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row

@@ -1,4 +1,4 @@
-package com.github.se.pooltrack.ui.history.heatmap
+package com.github.se.pooltrack.ui.history.heatmap.month
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled

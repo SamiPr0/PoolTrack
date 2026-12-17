@@ -1,4 +1,4 @@
-package com.github.se.pooltrack.ui.history.heatmap
+package com.github.se.pooltrack.ui.history.heatmap.month
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
@@ -35,7 +35,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.github.se.pooltrack.ui.history.formatTotalDistance
+import com.github.se.pooltrack.ui.history.heatmap.DayTileShape
+import com.github.se.pooltrack.ui.history.heatmap.FUTURE_ALPHA
+import com.github.se.pooltrack.ui.history.heatmap.MAX_LEVEL
+import com.github.se.pooltrack.ui.history.heatmap.NAV_ICON_SIZE
+import com.github.se.pooltrack.ui.history.heatmap.entryCountsByDay
+import com.github.se.pooltrack.ui.history.heatmap.entryMetersByDay
+import com.github.se.pooltrack.ui.history.list.formatTotalDistance
 import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.poolColors
 import com.github.se.pooltrack.ui.theme.spacing

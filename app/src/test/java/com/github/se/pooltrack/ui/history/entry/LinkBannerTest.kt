@@ -1,10 +1,11 @@
-package com.github.se.pooltrack.ui.history
+package com.github.se.pooltrack.ui.history.entry
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.github.se.pooltrack.ui.history.HistoryScreenTestTags
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

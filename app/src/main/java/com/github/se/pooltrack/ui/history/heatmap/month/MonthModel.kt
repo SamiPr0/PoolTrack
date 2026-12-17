@@ -1,5 +1,8 @@
-package com.github.se.pooltrack.ui.history.heatmap
+package com.github.se.pooltrack.ui.history.heatmap.month
 
+import com.github.se.pooltrack.ui.history.heatmap.MAX_LEVEL
+import com.github.se.pooltrack.ui.history.heatmap.entryCountsByDay
+import com.github.se.pooltrack.ui.history.heatmap.intensityLevel
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth

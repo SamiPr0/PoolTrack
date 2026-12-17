@@ -7,8 +7,8 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performTextInput
 import com.github.se.pooltrack.ui.account.AccountButtonTestTags
 import com.github.se.pooltrack.ui.account.SignInScreenTestTags
-import com.github.se.pooltrack.ui.history.AddPastEntrySheetTestTags
 import com.github.se.pooltrack.ui.history.HistoryScreenTestTags
+import com.github.se.pooltrack.ui.history.entry.AddPastEntrySheetTestTags
 import com.github.se.pooltrack.ui.home.HomeScreenTestTags
 import com.github.se.pooltrack.ui.navigation.NavigationTestTags
 import com.github.se.pooltrack.ui.subscription.SubscriptionScreenTestTags

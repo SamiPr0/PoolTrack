@@ -1,4 +1,4 @@
-package com.github.se.pooltrack.ui.history
+package com.github.se.pooltrack.ui.history.list
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.getValue
@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.history.HistoryScreenTestTags
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
