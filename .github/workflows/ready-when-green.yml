@@ -1,0 +1,65 @@
+name: Ready when green
+
+# Opt-in: only pull requests labelled `auto-ready` are ever touched (see scripts/ready-when-green.mjs).
+# A labelled pull request is marked ready for review when its checks are green, and goes back to
+# draft when it is not. This workflow never merges.
+
+on:
+  pull_request:
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - labeled
+  # Runs when a check finishes, since the checks end after the push that started them.
+  check_run:
+    types:
+      - completed
+
+# Only the pull request is changed; the checks and the code are read.
+permissions:
+  contents: read
+  checks: read
+  pull-requests: write
+
+concurrency:
+  group: ready-when-green-${{ github.event.pull_request.number || github.event.check_run.head_sha }}
+  cancel-in-progress: true
+
+jobs:
+  ready-when-green:
+    name: Ready when green
+    runs-on: ubuntu-latest
+    # A cheap filter; the script checks the label again on the live pull request.
+    if: github.event_name == 'check_run' || contains(github.event.pull_request.labels.*.name, 'auto-ready')
+
+    steps:
+      # Always the default branch, never the pull request: its code would run with write access.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      # The script reaches the default branch with the pull request that adds it; until then there
+      # is nothing to run. Any other failure of the steps below still fails the job.
+      - name: Look for the script
+        id: script
+        run: |
+          if [ -f scripts/ready-when-green.mjs ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::scripts/ready-when-green.mjs is not on the default branch yet: nothing to do."
+          fi
+
+      - name: Setup Node
+        if: steps.script.outputs.found == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Mark ready or back to draft
+        if: steps.script.outputs.found == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/ready-when-green.mjs
