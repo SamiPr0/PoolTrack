@@ -96,4 +96,19 @@ class YearModelTest {
         monthToFocus(YearMonth.of(2026, 1), 2020, listOf(YearMonth.of(2026, 1))),
     )
   }
+
+  @Test
+  fun monthMeters_sumsDaysPerMonth() {
+    val meters =
+        mapOf(
+            LocalDate.of(2026, 10, 1) to 800,
+            LocalDate.of(2026, 10, 9) to 500,
+            LocalDate.of(2026, 9, 30) to 1000,
+        )
+
+    assertEquals(
+        mapOf(YearMonth.of(2026, 10) to 1300, YearMonth.of(2026, 9) to 1000),
+        monthMeters(meters),
+    )
+  }
 }

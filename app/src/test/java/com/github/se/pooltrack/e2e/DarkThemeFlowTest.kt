@@ -2,7 +2,8 @@ package com.github.se.pooltrack.e2e
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
-import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import com.github.se.pooltrack.ui.home.HomeScreenTestTags
 import com.github.se.pooltrack.ui.navigation.NavigationTestTags
 import com.github.se.pooltrack.ui.subscription.SubscriptionScreenTestTags
@@ -27,6 +28,6 @@ class DarkThemeFlowTest : EndToEndTest() {
 
     click(NavigationTestTags.HISTORY_TAB)
     tag(NavigationTestTags.TOP_BAR_TITLE).assertTextEquals("History")
-    composeRule.onNodeWithText("400 m").assertIsDisplayed()
+    composeRule.onAllNodesWithText("0.40 km").onFirst().assertIsDisplayed()
   }
 }

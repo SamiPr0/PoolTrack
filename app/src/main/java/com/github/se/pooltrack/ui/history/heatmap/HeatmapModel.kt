@@ -14,6 +14,15 @@ fun entryCountsByDay(
     zone: ZoneId = ZoneId.systemDefault(),
 ): Map<LocalDate, Int> = entries.groupingBy { it.timestamp.atZone(zone).toLocalDate() }.eachCount()
 
+/** Adds up the swim distance of [entries] per calendar day, in metres; unlogged ones count 0. */
+fun entryMetersByDay(
+    entries: List<Entry>,
+    zone: ZoneId = ZoneId.systemDefault(),
+): Map<LocalDate, Int> =
+    entries
+        .groupBy { it.timestamp.atZone(zone).toLocalDate() }
+        .mapValues { (_, day) -> day.sumOf { it.swimDistanceMeters ?: 0 } }
+
 /**
  * The intensity step of a day with [count] entries. The scale is absolute (one entry is level 1,
  * two are level 2, ...) until a day beats [scaleFloor], after which it stretches so that the

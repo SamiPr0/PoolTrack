@@ -2,8 +2,6 @@ package com.github.se.pooltrack.ui.history
 
 import com.github.se.pooltrack.model.entry.Entry
 import com.github.se.pooltrack.model.entry.timestamp
-import com.github.se.pooltrack.model.swim.formatSwimDistance
-import com.github.se.pooltrack.model.swim.formatSwimDuration
 import java.time.DayOfWeek
 import java.time.Duration
 import java.time.LocalDate
@@ -80,12 +78,12 @@ data class EntryRowTexts(val primary: String, val secondary: String?)
 /**
  * The [EntryRowTexts] for [entry], with its time already formatted as [time].
  *
- * Examples: "1200 m" over "6:42 PM · 52min"; just "6:42 PM" over "52min" for an entry without a
+ * Examples: "1.20 km" over "6:42 PM · 52 min"; just "6:42 PM" over "52 min" for an entry without a
  * distance; just "6:42 PM" when it has neither.
  */
 fun entryRowTexts(entry: Entry, time: String): EntryRowTexts {
-  val duration = entry.swimDurationMillis?.let { formatSwimDuration(Duration.ofMillis(it)) }
-  val distance = entry.swimDistanceMeters?.let { formatSwimDistance(it) }
+  val duration = entry.swimDurationMillis?.let { formatEntryDuration(Duration.ofMillis(it)) }
+  val distance = entry.swimDistanceMeters?.let { formatEntryDistance(it) }
   return if (distance != null) {
     EntryRowTexts(distance, listOfNotNull(time, duration).joinToString(" · "))
   } else {
@@ -96,3 +94,14 @@ fun entryRowTexts(entry: Entry, time: String): EntryRowTexts {
 /** "850 m" under a kilometre, otherwise kilometres with one decimal ("4.2 km"). */
 fun formatTotalDistance(meters: Int, locale: Locale = Locale.getDefault()): String =
     if (meters < 1000) "$meters m" else String.format(locale, "%.1f km", meters / 1000.0)
+
+/** A swim's distance as the History row shows it: kilometres with two decimals ("1.25 km"). */
+fun formatEntryDistance(meters: Int, locale: Locale = Locale.getDefault()): String =
+    String.format(locale, "%.2f km", meters / 1000.0)
+
+/** A swim's duration as the History row shows it: "50 min", or "1 h 12 min" from an hour up. */
+fun formatEntryDuration(duration: Duration): String {
+  val hours = duration.toHours()
+  val minutes = duration.toMinutes() % 60
+  return if (hours > 0) "$hours h $minutes min" else "$minutes min"
+}

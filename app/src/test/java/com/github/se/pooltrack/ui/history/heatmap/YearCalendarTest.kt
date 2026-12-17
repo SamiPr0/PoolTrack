@@ -1,8 +1,11 @@
 package com.github.se.pooltrack.ui.history.heatmap
 
+import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -28,6 +31,7 @@ class YearCalendarTest {
 
   private fun show(
       countsByDay: Map<LocalDate, Int> = emptyMap(),
+      metersByDay: Map<LocalDate, Int> = emptyMap(),
       onMonthClick: (YearMonth) -> Unit = {},
       initialYear: Int = years.last(),
       onYearChanged: (Int) -> Unit = {},
@@ -36,6 +40,7 @@ class YearCalendarTest {
       YearCalendar(
           years = years,
           countsByDay = countsByDay,
+          metersByDay = metersByDay,
           today = today,
           onMonthClick = onMonthClick,
           initialYear = initialYear,
@@ -57,6 +62,7 @@ class YearCalendarTest {
         YearCalendar(
             years = emptyList(),
             countsByDay = emptyMap(),
+            metersByDay = emptyMap(),
             today = today,
             onMonthClick = {},
             initialYear = 2026,
@@ -123,9 +129,25 @@ class YearCalendarTest {
   }
 
   @Test
-  fun yearCalendar_showsTheVisitsOfTheYear() {
-    show(countsByDay = mapOf(LocalDate.of(2026, 3, 2) to 2, LocalDate.of(2025, 3, 2) to 5))
+  fun yearCalendar_showsTheDistanceOfTheYear_andOfEachMonth() {
+    show(
+        countsByDay = mapOf(LocalDate.of(2026, 3, 2) to 2, LocalDate.of(2025, 3, 2) to 1),
+        metersByDay = mapOf(LocalDate.of(2026, 3, 2) to 2500, LocalDate.of(2025, 3, 2) to 900),
+    )
 
-    composeTestRule.onNodeWithText("2 visits").assertIsDisplayed()
+    composeTestRule
+        .onNodeWithTag(YearCalendarTestTags.month(YearMonth.of(2026, 3)))
+        .assertContentDescriptionEquals("Mar 2026: 2.5 km")
+    composeTestRule.onAllNodesWithText("2.5 km").assertCountEquals(2)
+  }
+
+  @Test
+  fun yearCalendar_saysNoDistanceWasLogged_whenTheMonthHasNone() {
+    show()
+
+    composeTestRule
+        .onNodeWithTag(YearCalendarTestTags.month(YearMonth.of(2026, 3)))
+        .assertContentDescriptionEquals("Mar 2026: No distance logged")
+    composeTestRule.onNodeWithText("No distance logged").assertIsDisplayed()
   }
 }

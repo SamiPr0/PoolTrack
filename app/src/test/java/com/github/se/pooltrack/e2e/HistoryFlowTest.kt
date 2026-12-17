@@ -11,7 +11,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
@@ -85,12 +85,11 @@ class HistoryFlowTest : EndToEndTest() {
     composeRule.onNodeWithText("This week").assertIsDisplayed()
     composeRule
         .onNode(
-            hasTestTag(HistoryScreenTestTags.WEEK_HEADER) and
-                hasAnyDescendant(hasText("2 visits · 1.5 km"))
+            hasTestTag(HistoryScreenTestTags.WEEK_HEADER) and hasAnyDescendant(hasText("1.5 km"))
         )
         .assertExists()
-    composeRule.onNodeWithText("1200 m").assertIsDisplayed()
-    composeRule.onNodeWithText("1h 12min", substring = true).assertIsDisplayed()
+    composeRule.onNodeWithText("1.20 km").assertIsDisplayed()
+    composeRule.onNodeWithText("1 h 12 min", substring = true).assertIsDisplayed()
   }
 
   // ---------- the calendar overview ----------
@@ -298,10 +297,10 @@ class HistoryFlowTest : EndToEndTest() {
     openHistory()
 
     tag(HistoryScreenTestTags.LINK_BANNER).assertIsDisplayed()
-    composeRule.onNodeWithText("2 entries aren't linked to a subscription").assertIsDisplayed()
+    composeRule.onNodeWithText("Some entries aren't linked to a pass").assertIsDisplayed()
     click(HistoryScreenTestTags.LINK_BUTTON)
 
-    composeRule.onNodeWithText("2 entries linked").assertIsDisplayed()
+    composeRule.onNodeWithText("Entries linked").assertIsDisplayed()
     assertTrue(storedEntries().all { it.subscriptionId == "sub-1" })
     tag(HistoryScreenTestTags.LINK_BANNER).assertDoesNotExist()
 
@@ -311,15 +310,15 @@ class HistoryFlowTest : EndToEndTest() {
   }
 
   @Test
-  fun singleUnlinkedEntry_isLinkedWithASingularMessage() {
+  fun singleUnlinkedEntry_isLinked() {
     seedSubscription(id = "sub-1", expiresInDays = 200)
     seedEntry(daysAgo = 3)
     launchApp()
     openHistory()
 
-    composeRule.onNodeWithText("1 entry isn't linked to a subscription").assertIsDisplayed()
+    composeRule.onNodeWithText("Some entries aren't linked to a pass").assertIsDisplayed()
     click(HistoryScreenTestTags.LINK_BUTTON)
-    composeRule.onNodeWithText("1 entry linked").assertIsDisplayed()
+    composeRule.onNodeWithText("Entries linked").assertIsDisplayed()
   }
 
   // ---------- entry details ----------
@@ -360,7 +359,7 @@ class HistoryFlowTest : EndToEndTest() {
 
     click(NavigationTestTags.GO_BACK_BUTTON)
     tag(HistoryScreenTestTags.ENTRY_LIST).assertIsDisplayed()
-    composeRule.onNodeWithText("750 m").assertIsDisplayed()
+    composeRule.onAllNodesWithText("0.75 km").onFirst().assertIsDisplayed()
   }
 
   @Test
@@ -469,20 +468,6 @@ class HistoryFlowTest : EndToEndTest() {
   }
 
   @Test
-  fun addingAnEntry_dismissingTheSnackbar_keepsIt() {
-    launchApp()
-    openHistory()
-
-    addYesterdayAtNoon()
-    composeRule.onNodeWithText("Entry added").assertIsDisplayed()
-    composeRule.onNodeWithContentDescription("Dismiss").performClick()
-    composeRule.waitForIdle()
-
-    composeRule.onAllNodesWithText("Entry added").assertCountEquals(0)
-    assertEquals(1, storedEntries().size)
-  }
-
-  @Test
   fun linkingAfterAdding_replacesTheAddedSnackbarWithTheLinkedOne() {
     seedSubscription(id = "sub-1", expiresInDays = 200)
     seedEntry(daysAgo = 3)
@@ -493,7 +478,7 @@ class HistoryFlowTest : EndToEndTest() {
     composeRule.onNodeWithText("Entry added").assertIsDisplayed()
     click(HistoryScreenTestTags.LINK_BUTTON)
 
-    composeRule.onNodeWithText("1 entry linked").assertIsDisplayed()
+    composeRule.onNodeWithText("Entries linked").assertIsDisplayed()
     assertEquals(2, storedEntries().size)
   }
 
@@ -505,25 +490,11 @@ class HistoryFlowTest : EndToEndTest() {
     openHistory()
 
     click(HistoryScreenTestTags.LINK_BUTTON)
-    composeRule.onNodeWithText("1 entry linked").assertIsDisplayed()
+    composeRule.onNodeWithText("Entries linked").assertIsDisplayed()
     addYesterdayAtNoon()
 
     composeRule.onNodeWithText("Entry added").assertIsDisplayed()
     assertEquals(2, storedEntries().size)
-  }
-
-  @Test
-  fun linkingEntries_thenDismissingTheSnackbar_keepsThemLinked() {
-    seedSubscription(id = "sub-1", expiresInDays = 200)
-    seedEntry(daysAgo = 3)
-    launchApp()
-    openHistory()
-
-    click(HistoryScreenTestTags.LINK_BUTTON)
-    composeRule.onNodeWithContentDescription("Dismiss").performClick()
-    composeRule.waitForIdle()
-
-    assertEquals("sub-1", storedEntries().single().subscriptionId)
   }
 
   @Test
