@@ -1,5 +1,10 @@
 package com.github.se.pooltrack.ui.account
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -7,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.github.se.pooltrack.BuildConfig
+import com.github.se.pooltrack.ui.theme.PoolTrackTheme
 import com.github.se.pooltrack.utils.FakeAuthRepository
 import com.github.se.pooltrack.utils.FakeAuthRepository.Companion.GOOGLE_USER
 import com.github.se.pooltrack.utils.MainDispatcherRule
@@ -23,9 +29,11 @@ class SignInScreenTest {
   @get:Rule(order = 0) val mainDispatcherRule = MainDispatcherRule()
   @get:Rule(order = 1) val composeRule = createComposeRule()
 
-  private fun show(repository: FakeAuthRepository): AccountViewModel {
+  private fun show(repository: FakeAuthRepository, dark: Boolean = false): AccountViewModel {
     val viewModel = AccountViewModel(repository)
-    composeRule.setContent { SignInScreen(viewModel = viewModel) }
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = dark) { SignInScreen(viewModel = viewModel) }
+    }
     return viewModel
   }
 
@@ -85,5 +93,33 @@ class SignInScreenTest {
     composeRule.waitForIdle()
 
     composeRule.onNodeWithText("Sign-in failed").assertIsDisplayed()
+  }
+
+  @Test
+  fun signInScreen_isShownInTheDarkTheme() {
+    show(FakeAuthRepository(), dark = true)
+
+    composeRule.onNodeWithText("Sign in to continue").assertIsDisplayed()
+    composeRule.onNodeWithText("Sign in with Google").assertIsDisplayed()
+  }
+
+  @Test
+  fun signInScreen_staysTheSame_whenRecomposedWithTheSameViewModel() {
+    val viewModel = AccountViewModel(FakeAuthRepository())
+    var ticks by mutableIntStateOf(0)
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = false) {
+        Column {
+          Text("tick $ticks")
+          SignInScreen(viewModel = viewModel)
+        }
+      }
+    }
+
+    composeRule.runOnIdle { ticks++ }
+    composeRule.waitForIdle()
+
+    composeRule.onNodeWithText("tick 1").assertIsDisplayed()
+    composeRule.onNodeWithText("Sign in with Google").assertIsDisplayed()
   }
 }
