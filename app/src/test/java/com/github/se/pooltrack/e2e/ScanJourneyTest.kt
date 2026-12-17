@@ -16,6 +16,10 @@ import com.github.se.pooltrack.ui.navigation.NavigationTestTags
 import com.github.se.pooltrack.ui.poolstay.PoolStayScreenTestTags
 import com.github.se.pooltrack.ui.subscription.SubscriptionQuickViewScreenTestTags
 import com.github.se.pooltrack.ui.subscription.SubscriptionScreenTestTags
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -114,7 +118,7 @@ class ScanJourneyTest : EndToEndTest() {
     assertShows(HomeScreenTestTags.TOTAL_ENTRIES_STAT, "1")
     assertShows(HomeScreenTestTags.EXPIRATION_BANNER, "9 of 10 entries left")
     assertShows(HomeScreenTestTags.COST_PER_ENTRY_STAT, "50")
-    assertShows(HomeScreenTestTags.LAST_SWIM_HERO, "Today")
+    assertShows(HomeScreenTestTags.LAST_SWIM_HERO, lastSwimLabelAfterHalfAnHour())
 
     // The pass is locked for a while after an entry: the FAB explains instead of opening it.
     click(HomeScreenTestTags.OPEN_SUBSCRIPTION_FAB)
@@ -192,15 +196,34 @@ class ScanJourneyTest : EndToEndTest() {
     assertTrue(pdfFiles.keptReadable.isEmpty())
   }
 
+  /**
+   * What Home shows as the time since the swim that [waitHalfAnHour] moved half an hour back. Just
+   * after midnight that swim is on the previous calendar day, and Home counts calendar days.
+   */
+  private fun lastSwimLabelAfterHalfAnHour(): String {
+    val zone = ZoneId.systemDefault()
+    val swimDay = LocalDate.ofInstant(Instant.now().minusMillis(HALF_AN_HOUR_MILLIS), zone)
+    return when (val days = ChronoUnit.DAYS.between(swimDay, LocalDate.now(zone))) {
+      0L -> "Today"
+      1L -> "1 day"
+      else -> "$days days"
+    }
+  }
+
   /** Moves the waiting entry half an hour into the past, as if that much time had gone by. */
   private fun waitHalfAnHour() {
     val repository = EntryRepositoryFirestore(store)
     runBlocking {
       val waiting = repository.getEntries().first().single()
       repository.deleteEntry(waiting)
-      val older = waiting.copy(timestampEpochMilli = waiting.timestampEpochMilli - 30 * 60_000L)
+      val older =
+          waiting.copy(timestampEpochMilli = waiting.timestampEpochMilli - HALF_AN_HOUR_MILLIS)
       store.set("entries", older.documentId, older.toDocument())
     }
     composeRule.waitForIdle()
+  }
+
+  private companion object {
+    const val HALF_AN_HOUR_MILLIS = 30 * 60_000L
   }
 }
