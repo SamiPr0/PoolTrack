@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import com.github.se.pooltrack.ui.theme.PoolTrackTheme
 import org.junit.Rule
 import org.junit.Test
@@ -35,6 +36,20 @@ class SectionHeaderTest {
     composeRule.onNodeWithText("Recent swims").assertIsDisplayed()
     composeRule.onNodeWithText("This week").assertIsDisplayed()
     composeRule.onNodeWithText("Older").assertIsDisplayed()
+  }
+
+  @Test
+  fun trailingAction_isClickable_whenAClickHandlerIsGiven() {
+    var clicks = 0
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = true) {
+        SectionHeader(title = "Recent swims", trailing = "See all", onTrailingClick = { clicks++ })
+      }
+    }
+
+    composeRule.onNodeWithText("See all").performClick()
+
+    org.junit.Assert.assertEquals(1, clicks)
   }
 
   @Test

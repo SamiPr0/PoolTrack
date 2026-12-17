@@ -53,8 +53,8 @@ class DamagedDataFlowTest : EndToEndTest() {
     seedDamagedDocuments()
     launchApp()
 
-    tag(HomeScreenTestTags.EXPIRATION_BANNER).assertIsDisplayed()
-    assertShows(HomeScreenTestTags.TOTAL_ENTRIES_STAT, "1")
+    tag(HomeScreenTestTags.PASS_TICKET).assertIsDisplayed()
+    assertShows(HomeScreenTestTags.RECENT_SWIMS, "0.30 km")
 
     click(NavigationTestTags.SUBSCRIPTION_TAB)
     composeRule.onAllNodesWithTag(SubscriptionScreenTestTags.SUBSCRIPTION_ITEM).assertCountEquals(1)

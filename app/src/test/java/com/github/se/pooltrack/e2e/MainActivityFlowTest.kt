@@ -2,7 +2,6 @@ package com.github.se.pooltrack.e2e
 
 import android.Manifest
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.core.app.ActivityScenario
@@ -17,7 +16,6 @@ import com.github.se.pooltrack.model.subscription.SubscriptionRepositoryFirestor
 import com.github.se.pooltrack.model.subscription.SubscriptionRepositoryProvider
 import com.github.se.pooltrack.model.update.UpdateRepositoryProvider
 import com.github.se.pooltrack.ui.home.HomeScreenTestTags
-import com.github.se.pooltrack.ui.navigation.NavigationTestTags
 import com.github.se.pooltrack.utils.FakeAuthRepository
 import com.github.se.pooltrack.utils.FakeDocumentStore
 import com.github.se.pooltrack.utils.FakePassZoomRepository
@@ -70,7 +68,7 @@ class MainActivityFlowTest {
         .grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
 
     ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-      composeRule.onNodeWithTag(NavigationTestTags.TOP_BAR_TITLE).assertTextEquals("Home")
+      composeRule.onNodeWithTag(HomeScreenTestTags.LAST_SWIM_HERO).assertIsDisplayed()
       scenario.onActivity { activity ->
         assertEquals(null, shadowOf(activity).lastRequestedPermission)
       }

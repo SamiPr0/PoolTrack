@@ -20,7 +20,6 @@ class DarkThemeFlowTest : EndToEndTest() {
     seedEntry(daysAgo = 1, subscriptionId = "sub-1", distance = 400)
     launchApp()
 
-    tag(NavigationTestTags.TOP_BAR_TITLE).assertTextEquals("Home")
     tag(HomeScreenTestTags.LAST_SWIM_HERO).assertIsDisplayed()
 
     click(NavigationTestTags.SUBSCRIPTION_TAB)

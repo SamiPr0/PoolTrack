@@ -92,7 +92,7 @@ class SubscriptionManagementFlowTest : EndToEndTest() {
     assertShowsAnywhere("months left")
 
     click(NavigationTestTags.HOME_TAB)
-    assertShows(HomeScreenTestTags.EXPIRATION_BANNER, "Your active pass expires in")
+    assertShows(HomeScreenTestTags.PASS_TICKET, "left")
   }
 
   private fun assertShowsAnywhere(text: String) {
@@ -115,7 +115,7 @@ class SubscriptionManagementFlowTest : EndToEndTest() {
         active = false,
     )
     launchApp()
-    assertShows(HomeScreenTestTags.EXPIRATION_BANNER, "5 of 5 entries left")
+    assertShows(HomeScreenTestTags.PASS_TICKET, "5 left")
 
     openSubscriptions()
     // The active pass is pinned first; the other one is below it.
@@ -126,7 +126,7 @@ class SubscriptionManagementFlowTest : EndToEndTest() {
     tag(SubscriptionScreenTestTags.DETAIL_PAGE).assertDoesNotExist()
 
     click(NavigationTestTags.HOME_TAB)
-    assertShows(HomeScreenTestTags.EXPIRATION_BANNER, "20 of 20 entries left")
+    assertShows(HomeScreenTestTags.PASS_TICKET, "20 left")
     click(HomeScreenTestTags.OPEN_SUBSCRIPTION_FAB)
     waitForTag(SubscriptionQuickViewScreenTestTags.PDF_IMAGE)
     tag(SubscriptionQuickViewScreenTestTags.ACCEPT_BUTTON).assertIsDisplayed()
@@ -186,8 +186,7 @@ class SubscriptionManagementFlowTest : EndToEndTest() {
 
     click(SubscriptionScreenTestTags.DETAIL_BACK_BUTTON)
     click(NavigationTestTags.HOME_TAB)
-    assertShows(HomeScreenTestTags.EXPIRATION_BANNER, "25 of 25 entries left")
-    assertShows(HomeScreenTestTags.TOTAL_SPENT_STAT, "45.50")
+    assertShows(HomeScreenTestTags.PASS_TICKET, "25 left")
   }
 
   @Test

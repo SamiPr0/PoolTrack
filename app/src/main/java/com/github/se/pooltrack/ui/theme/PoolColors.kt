@@ -26,6 +26,12 @@ import androidx.compose.ui.graphics.Color
  * @property water The bottom bar's water, one color per [WaterDepth], darker the deeper (never
  *   red).
  * @property onWater The labels and icons on the [water].
+ * @property heroTop The top of the Home hero's gradient.
+ * @property heroBottom The bottom of the Home hero's gradient.
+ * @property heroDriftBack The back wave of the Home hero.
+ * @property heroDriftFront The front wave of the Home hero.
+ * @property lane The pool water of a lane progress bar.
+ * @property laneBright The outline of a lane progress bar.
  * @property glowA The big soft glow at the top of a full-page screen (`color/glow-a`).
  * @property glowB The second glow, lower on the page (`color/glow-b`).
  * @property glowFab The soft halo under a main gold action (`color/glow/fab`).
@@ -46,6 +52,12 @@ data class PoolColors(
     val onHeatmapBusiest: Color,
     val water: List<Color>,
     val onWater: Color,
+    val heroTop: Color,
+    val heroBottom: Color,
+    val heroDriftBack: Color,
+    val heroDriftFront: Color,
+    val lane: Color,
+    val laneBright: Color,
     val glowA: Color,
     val glowB: Color,
     val glowFab: Color,
@@ -94,6 +106,12 @@ val LightPoolColors =
                 Color(0xFF8FBBD2),
             ),
         onWater = Color(0xFF0B2540),
+        heroTop = Color(0xFFC3E7FF),
+        heroBottom = Color(0xFFEAF4F9),
+        heroDriftBack = Color(0xFF8FBBD2),
+        heroDriftFront = Color(0xFFA9CFE2),
+        lane = Color(0xFF8FBBD2),
+        laneBright = Color(0xFF4FB3E0),
         glowA = Color(0x597FBFE6),
         glowB = Color(0x4DA9D3EC),
         glowFab = Color(0x59F2C94D),
@@ -128,6 +146,12 @@ val DarkPoolColors =
                 Color(0xFF121D27),
             ),
         onWater = Color(0xFFF7FBFD),
+        heroTop = Color(0xFF1F4666),
+        heroBottom = Color(0xFF08121F),
+        heroDriftBack = Color(0xFF7790A0),
+        heroDriftFront = Color(0xFF41627A),
+        lane = Color(0xFF476B82),
+        laneBright = Color(0xFF9DB8C8),
         glowA = Color(0x388FD0EE),
         glowB = Color(0x29D13347),
         glowFab = Color(0x59F2C94D),

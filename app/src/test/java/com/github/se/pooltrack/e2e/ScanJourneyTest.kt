@@ -18,10 +18,6 @@ import com.github.se.pooltrack.ui.navigation.NavigationTestTags
 import com.github.se.pooltrack.ui.poolstay.PoolStayScreenTestTags
 import com.github.se.pooltrack.ui.subscription.SubscriptionQuickViewScreenTestTags
 import com.github.se.pooltrack.ui.subscription.SubscriptionScreenTestTags
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -36,12 +32,12 @@ class ScanJourneyTest : EndToEndTest() {
     launchApp()
 
     // Home before anything: no entries, no subscription.
-    tag(NavigationTestTags.TOP_BAR_TITLE).assertTextEquals("Home")
+    tag(HomeScreenTestTags.LAST_SWIM_HERO).assertIsDisplayed()
     tag(HomeScreenTestTags.NO_SUBSCRIPTION_TODO).assertIsDisplayed()
-    assertShows(HomeScreenTestTags.TOTAL_ENTRIES_STAT, "0")
+    tag(HomeScreenTestTags.SWIMS_PLACEHOLDER).assertExists()
 
     // The todo card leads to the Subscriptions tab, which starts empty.
-    click(HomeScreenTestTags.NO_SUBSCRIPTION_TODO)
+    clickText("Import PDF")
     tag(SubscriptionScreenTestTags.EMPTY_ADD_BUTTON).assertIsDisplayed()
 
     // Add the PDF: the picker answers, the details page asks for entries and the price.
@@ -60,15 +56,14 @@ class ScanJourneyTest : EndToEndTest() {
 
     // Home now knows the pass and that 10 entries are left.
     click(NavigationTestTags.HOME_TAB)
-    assertShows(HomeScreenTestTags.EXPIRATION_BANNER, "10 of 10 entries left")
-    assertShows(HomeScreenTestTags.TOTAL_SPENT_STAT, "60")
+    assertShows(HomeScreenTestTags.PASS_TICKET, "10 left")
 
     // Show the pass; a scan the scanner declines is simply not accepted: nothing is recorded.
     click(HomeScreenTestTags.OPEN_SUBSCRIPTION_FAB)
     waitForTag(SubscriptionQuickViewScreenTestTags.PDF_IMAGE)
     tag(SubscriptionQuickViewScreenTestTags.ACCEPT_BUTTON).assertIsDisplayed()
     click(NavigationTestTags.GO_BACK_BUTTON)
-    tag(HomeScreenTestTags.TOTAL_ENTRIES_STAT).assertIsDisplayed()
+    tag(HomeScreenTestTags.LAST_SWIM_HERO).assertIsDisplayed()
     assertTrue(store.ids("entries").isEmpty())
 
     // Show it again and accept: the pool stay screen takes over the whole app.
@@ -117,10 +112,9 @@ class ScanJourneyTest : EndToEndTest() {
 
     // Back in the app: Home counts the swim, which used one of the 10 entries.
     tag(NavigationTestTags.BOTTOM_NAVIGATION_MENU).assertIsDisplayed()
-    assertShows(HomeScreenTestTags.TOTAL_ENTRIES_STAT, "1")
-    assertShows(HomeScreenTestTags.EXPIRATION_BANNER, "9 of 10 entries left")
-    assertShows(HomeScreenTestTags.COST_PER_ENTRY_STAT, "50")
-    assertShows(HomeScreenTestTags.LAST_SWIM_HERO, lastSwimLabelAfterHalfAnHour())
+    assertShows(HomeScreenTestTags.PASS_TICKET, "9 left")
+    // Home counts elapsed time, so a swim half an hour ago is "Just now" at any hour.
+    assertShows(HomeScreenTestTags.LAST_SWIM_HERO, "Just")
 
     // The pass is locked for a while after an entry: the FAB explains instead of opening it.
     click(HomeScreenTestTags.OPEN_SUBSCRIPTION_FAB)
@@ -196,20 +190,6 @@ class ScanJourneyTest : EndToEndTest() {
 
     assertEquals(1, pickerLaunches)
     assertTrue(pdfFiles.keptReadable.isEmpty())
-  }
-
-  /**
-   * What Home shows as the time since the swim that [waitHalfAnHour] moved half an hour back. Just
-   * after midnight that swim is on the previous calendar day, and Home counts calendar days.
-   */
-  private fun lastSwimLabelAfterHalfAnHour(): String {
-    val zone = ZoneId.systemDefault()
-    val swimDay = LocalDate.ofInstant(Instant.now().minusMillis(HALF_AN_HOUR_MILLIS), zone)
-    return when (val days = ChronoUnit.DAYS.between(swimDay, LocalDate.now(zone))) {
-      0L -> "Today"
-      1L -> "1 day"
-      else -> "$days days"
-    }
   }
 
   /** Moves the waiting entry half an hour into the past, as if that much time had gone by. */

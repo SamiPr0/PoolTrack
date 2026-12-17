@@ -1,5 +1,6 @@
 package com.github.se.pooltrack.ui.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,10 +12,16 @@ import androidx.compose.ui.Modifier
 
 /**
  * The title above a group of rows, with an optional [trailing] text at the end (e.g. a date range).
- * Mirrors the `Section header` component of the v2 Figma file.
+ * Pass [onTrailingClick] to make the trailing text a gold action such as "See all". Mirrors the
+ * `Section header` component of the v2 Figma file.
  */
 @Composable
-fun SectionHeader(title: String, modifier: Modifier = Modifier, trailing: String? = null) {
+fun SectionHeader(
+    title: String,
+    modifier: Modifier = Modifier,
+    trailing: String? = null,
+    onTrailingClick: (() -> Unit)? = null,
+) {
   Row(
       modifier = modifier.fillMaxWidth(),
       horizontalArrangement = Arrangement.SpaceBetween,
@@ -25,7 +32,14 @@ fun SectionHeader(title: String, modifier: Modifier = Modifier, trailing: String
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.onSurface,
     )
-    if (trailing != null) {
+    if (trailing != null && onTrailingClick != null) {
+      Text(
+          text = trailing,
+          style = MaterialTheme.typography.labelLarge,
+          color = MaterialTheme.colorScheme.tertiary,
+          modifier = Modifier.clickable(onClick = onTrailingClick),
+      )
+    } else if (trailing != null) {
       Text(
           text = trailing,
           style = MaterialTheme.typography.labelMedium,

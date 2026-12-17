@@ -61,7 +61,7 @@ class AccessAndUpdateFlowTest : EndToEndTest() {
 
     click(SignInScreenTestTags.SIGN_IN_BUTTON)
 
-    tag(NavigationTestTags.TOP_BAR_TITLE).assertTextEquals("Home")
+    tag(HomeScreenTestTags.LAST_SWIM_HERO).assertIsDisplayed()
     tag(SignInScreenTestTags.SIGN_IN_BUTTON).assertDoesNotExist()
   }
 
