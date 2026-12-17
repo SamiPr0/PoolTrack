@@ -1,6 +1,5 @@
 package com.github.se.pooltrack.ui.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,8 +13,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.theme.PillShape
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.spacing
 
 /**
@@ -34,10 +33,10 @@ fun <T> PoolSegmentedControl(
 ) {
   val scheme = MaterialTheme.colorScheme
   Surface(
-      modifier = modifier.fillMaxWidth().height(48.dp),
+      modifier = modifier.fillMaxWidth().height(PoolDimens.SegmentedControlHeight),
       shape = PillShape,
       color = scheme.surfaceContainer,
-      border = BorderStroke(1.dp, scheme.outlineVariant),
+      border = poolHairlineBorder(),
   ) {
     Row(modifier = Modifier.padding(MaterialTheme.spacing.xxs)) {
       options.forEach { option ->
@@ -45,7 +44,7 @@ fun <T> PoolSegmentedControl(
         Box(
             modifier =
                 Modifier.weight(1f)
-                    .height(44.dp)
+                    .height(PoolDimens.SegmentHeight)
                     .then(optionModifier(option))
                     .selectable(
                         selected = isSelected,
@@ -55,7 +54,7 @@ fun <T> PoolSegmentedControl(
             contentAlignment = Alignment.Center,
         ) {
           Surface(
-              modifier = Modifier.fillMaxWidth().height(44.dp),
+              modifier = Modifier.fillMaxWidth().height(PoolDimens.SegmentHeight),
               shape = PillShape,
               color = if (isSelected) scheme.primaryContainer else scheme.surfaceContainer,
           ) {

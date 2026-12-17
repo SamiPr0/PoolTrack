@@ -1,6 +1,5 @@
 package com.github.se.pooltrack.ui.home.pass
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,17 +11,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.components.PoolCard
 import com.github.se.pooltrack.ui.home.CardPaddingVertical
 import com.github.se.pooltrack.ui.home.state.PassKind
 import com.github.se.pooltrack.ui.home.state.PassSummary
-import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.poolColors
 import com.github.se.pooltrack.ui.theme.spacing
 import java.time.LocalDate
@@ -89,12 +87,7 @@ fun PassTicket(
 ) {
   val scheme = MaterialTheme.colorScheme
   val left = segmentsLeft(pass.fractionLeft)
-  Surface(
-      modifier = modifier.fillMaxWidth(),
-      shape = MaterialTheme.shapes.large,
-      color = scheme.surfaceContainerHigh,
-      border = BorderStroke(PoolDimens.BorderHairline, scheme.outlineVariant),
-  ) {
+  PoolCard(modifier, scheme.surfaceContainerHigh) {
     Box {
       Column(
           modifier =

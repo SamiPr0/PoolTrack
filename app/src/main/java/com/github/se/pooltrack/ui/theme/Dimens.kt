@@ -23,6 +23,12 @@ object PoolDimens {
   /** The height of a page's top bar (`size/48`). */
   val TopBarHeight: Dp = 48.dp
 
+  /** The height of a segmented control (`size/48`). */
+  val SegmentedControlHeight: Dp = 48.dp
+
+  /** The height of one segment inside a segmented control (`size/44`). */
+  val SegmentHeight: Dp = 44.dp
+
   /** The blur of the gold halo under the main button (`color/glow/fab`: 6 down, 9 blur). */
   val Halo: Dp = 9.dp
 }

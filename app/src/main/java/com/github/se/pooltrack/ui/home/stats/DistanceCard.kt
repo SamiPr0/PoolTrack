@@ -1,16 +1,13 @@
 package com.github.se.pooltrack.ui.home.stats
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.github.se.pooltrack.ui.components.PoolCard
 import com.github.se.pooltrack.ui.home.CardPaddingVertical
-import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.spacing
 import java.time.Month
 import java.time.format.TextStyle
@@ -44,12 +41,7 @@ fun DistanceCard(
     modifier: Modifier = Modifier,
     locale: Locale = Locale.getDefault(),
 ) {
-  Surface(
-      modifier = modifier.fillMaxWidth(),
-      shape = MaterialTheme.shapes.large,
-      color = MaterialTheme.colorScheme.surfaceContainer,
-      border = BorderStroke(PoolDimens.BorderHairline, MaterialTheme.colorScheme.outlineVariant),
-  ) {
+  PoolCard(modifier) {
     Column(
         modifier =
             Modifier.padding(

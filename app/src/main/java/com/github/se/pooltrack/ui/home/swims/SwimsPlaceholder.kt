@@ -1,6 +1,5 @@
 package com.github.se.pooltrack.ui.home.swims
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,16 +11,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.components.PoolCard
 import com.github.se.pooltrack.ui.components.SectionHeader
 import com.github.se.pooltrack.ui.home.SwimTileSize
-import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.spacing
 
 private const val PLACEHOLDER_ROWS = 2
@@ -46,12 +44,7 @@ fun SwimsPlaceholder(modifier: Modifier = Modifier) {
       verticalArrangement = Arrangement.spacedBy(spacing.lg),
   ) {
     SectionHeader(title = "Your swims will show up here")
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = scheme.surfaceContainer.copy(alpha = PLACEHOLDER_ALPHA),
-        border = BorderStroke(PoolDimens.BorderHairline, scheme.outlineVariant),
-    ) {
+    PoolCard(Modifier, scheme.surfaceContainer.copy(alpha = PLACEHOLDER_ALPHA)) {
       Column(
           modifier = Modifier.padding(spacing.lg),
           verticalArrangement = Arrangement.spacedBy(spacing.lg),

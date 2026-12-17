@@ -1,6 +1,5 @@
 package com.github.se.pooltrack.ui.subscription.card
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -24,9 +23,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.model.subscription.Subscription
+import com.github.se.pooltrack.ui.components.poolHairlineBorder
 import com.github.se.pooltrack.ui.subscription.SubscriptionScreenTestTags
 import com.github.se.pooltrack.ui.theme.Elevation
-import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.poolColors
 import com.github.se.pooltrack.ui.theme.spacing
 
@@ -113,7 +112,7 @@ fun WalletCard(
     }
   }
   val shape = MaterialTheme.shapes.large
-  val border = BorderStroke(PoolDimens.BorderHairline, scheme.outlineVariant)
+  val border = poolHairlineBorder()
   if (onClick == null) {
     Surface(
         modifier = modifier.fillMaxWidth(),

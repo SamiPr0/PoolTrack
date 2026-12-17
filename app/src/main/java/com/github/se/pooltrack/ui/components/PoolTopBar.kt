@@ -1,6 +1,5 @@
 package com.github.se.pooltrack.ui.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -72,7 +71,7 @@ fun PoolTopBar(
           modifier = leadingModifier.size(PoolTopBarButtonSize),
           shape = PillShape,
           color = scheme.surfaceContainer,
-          border = BorderStroke(PoolDimens.BorderHairline, scheme.outlineVariant),
+          border = poolHairlineBorder(),
       ) {
         Box(contentAlignment = Alignment.Center) { icon() }
       }

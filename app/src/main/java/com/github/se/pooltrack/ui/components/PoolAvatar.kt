@@ -1,6 +1,5 @@
 package com.github.se.pooltrack.ui.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
@@ -41,7 +40,7 @@ fun PoolAvatar(
         modifier = modifier.then(look),
         shape = PillShape,
         color = scheme.primaryContainer,
-        border = BorderStroke(1.dp, scheme.outlineVariant),
+        border = poolHairlineBorder(),
         content = content,
     )
   } else {
@@ -50,7 +49,7 @@ fun PoolAvatar(
         modifier = modifier.then(look),
         shape = PillShape,
         color = scheme.primaryContainer,
-        border = BorderStroke(1.dp, scheme.outlineVariant),
+        border = poolHairlineBorder(),
         content = content,
     )
   }

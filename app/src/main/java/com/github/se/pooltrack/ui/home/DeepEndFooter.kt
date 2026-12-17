@@ -1,6 +1,5 @@
 package com.github.se.pooltrack.ui.home
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,7 +17,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -32,6 +30,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.components.PoolCard
+import com.github.se.pooltrack.ui.components.poolHairlineBorder
 import com.github.se.pooltrack.ui.theme.PillShape
 import com.github.se.pooltrack.ui.theme.poolColors
 import com.github.se.pooltrack.ui.theme.spacing
@@ -46,7 +46,6 @@ private const val LANE_ALPHA = 0.85f
 private val LaneSegment = 16.dp
 private val LaneThickness = 6.dp
 private val LaneTop = 13.dp
-private val BorderWidth = 1.dp
 
 /** Position and width of the text column. */
 private val TextStart = 23.dp
@@ -104,12 +103,7 @@ private val Pine700 = Color(0xFF175038)
 fun DeepEndFooter(onSwimBackUp: () -> Unit, modifier: Modifier = Modifier) {
   val scheme = MaterialTheme.colorScheme
   val pool = MaterialTheme.poolColors
-  Surface(
-      modifier = modifier.fillMaxWidth().height(FooterHeight),
-      shape = MaterialTheme.shapes.large,
-      color = scheme.surfaceContainerLow,
-      border = BorderStroke(BorderWidth, scheme.outlineVariant),
-  ) {
+  PoolCard(modifier.height(FooterHeight), scheme.surfaceContainerLow) {
     Box {
       Canvas(modifier = Modifier.fillMaxWidth().height(FooterHeight)) {
         drawFloor(pool.lane, scheme.background)
@@ -135,7 +129,7 @@ fun DeepEndFooter(onSwimBackUp: () -> Unit, modifier: Modifier = Modifier) {
                 Modifier.padding(top = MaterialTheme.spacing.s6)
                     .clip(PillShape)
                     .background(scheme.surfaceContainerHigh)
-                    .border(BorderStroke(BorderWidth, scheme.outlineVariant), PillShape)
+                    .border(poolHairlineBorder(), PillShape)
                     .clickable(onClick = onSwimBackUp)
                     .padding(
                         start = MaterialTheme.spacing.s14,

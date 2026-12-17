@@ -37,7 +37,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.github.se.pooltrack.model.entry.timestamp
 import com.github.se.pooltrack.model.swim.formatSwimDistance
@@ -45,6 +44,7 @@ import com.github.se.pooltrack.model.swim.formatSwimDuration
 import com.github.se.pooltrack.ui.navigation.NavigationActions
 import com.github.se.pooltrack.ui.navigation.Screen
 import com.github.se.pooltrack.ui.navigation.TopNavigationMenu
+import com.github.se.pooltrack.ui.theme.spacing
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -172,7 +172,8 @@ fun EntryDetailsScreen(
     val current = details
     if (current == null) {
       Column(
-          modifier = Modifier.fillMaxSize().padding(paddingValues).padding(32.dp),
+          modifier =
+              Modifier.fillMaxSize().padding(paddingValues).padding(MaterialTheme.spacing.xxl),
           verticalArrangement = Arrangement.Center,
           horizontalAlignment = Alignment.CenterHorizontally,
       ) {
@@ -188,8 +189,8 @@ fun EntryDetailsScreen(
               Modifier.fillMaxSize()
                   .padding(paddingValues)
                   .verticalScroll(rememberScrollState())
-                  .padding(16.dp),
-          verticalArrangement = Arrangement.spacedBy(16.dp),
+                  .padding(MaterialTheme.spacing.lg),
+          verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.lg),
       ) {
         SwimHero(current)
         DetailsCard(current)
@@ -209,7 +210,7 @@ private fun SwimHero(details: EntryDetails) {
               contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
           ),
   ) {
-    Column(modifier = Modifier.fillMaxWidth().padding(24.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().padding(MaterialTheme.spacing.xl)) {
       Text(
           text = dateFormatter().format(details.entry.timestamp),
           style = MaterialTheme.typography.titleMedium,
@@ -224,7 +225,7 @@ private fun SwimHero(details: EntryDetails) {
           style = MaterialTheme.typography.displaySmall,
           fontWeight = FontWeight.Bold,
           modifier =
-              Modifier.padding(top = 16.dp)
+              Modifier.padding(top = MaterialTheme.spacing.lg)
                   .testTag(
                       if (details.entry.swimDistanceMeters != null)
                           EntryDetailsScreenTestTags.SWIM_DISTANCE
@@ -256,7 +257,7 @@ private fun swimHeroLabel(details: EntryDetails): String =
 @Composable
 private fun DetailsCard(details: EntryDetails) {
   Card(modifier = Modifier.fillMaxWidth()) {
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = MaterialTheme.spacing.lg)) {
       DetailRow(
           label = "Swim",
           value = "#${details.swimNumber}",
@@ -307,8 +308,8 @@ private fun sincePreviousLabel(days: Long?): String =
 @Composable
 private fun DetailRow(label: String, value: String, modifier: Modifier = Modifier) {
   Row(
-      modifier = modifier.fillMaxWidth().padding(vertical = 14.dp),
-      horizontalArrangement = Arrangement.spacedBy(16.dp),
+      modifier = modifier.fillMaxWidth().padding(vertical = MaterialTheme.spacing.s14),
+      horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.lg),
       verticalAlignment = Alignment.CenterVertically,
   ) {
     Text(
