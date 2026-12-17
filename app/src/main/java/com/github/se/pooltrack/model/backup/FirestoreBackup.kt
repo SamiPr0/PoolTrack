@@ -1,6 +1,7 @@
 package com.github.se.pooltrack.model.backup
 
 import com.github.se.pooltrack.model.store.StoredDocument
+import com.github.se.pooltrack.model.store.userCollection
 import com.google.android.gms.tasks.Task
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
@@ -41,7 +42,7 @@ suspend fun fetchFromFirestore(collection: String): List<StoredDocument>? {
 }
 
 private fun userCollection(uid: String, collection: String) =
-    Firebase.firestore.collection("users").document(uid).collection(collection)
+    Firebase.firestore.userCollection(uid, collection)
 
 /**
  * Bridges a Play Services [Task] into a suspend call, without needing the

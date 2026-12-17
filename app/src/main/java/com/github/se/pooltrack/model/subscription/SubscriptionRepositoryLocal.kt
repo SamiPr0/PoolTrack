@@ -1,9 +1,7 @@
 package com.github.se.pooltrack.model.subscription
 
 import android.content.Context
-import android.content.Intent
 import android.net.Uri
-import android.provider.OpenableColumns
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -90,16 +88,12 @@ class SubscriptionRepositoryLocal(
   ): Subscription {
     val uid = requireUid()
     val contentUri = Uri.parse(uri)
-    // Take a long-lived read permission, so the PDF can still be opened after a restart.
-    context.contentResolver.takePersistableUriPermission(
-        contentUri,
-        Intent.FLAG_GRANT_READ_URI_PERMISSION,
-    )
+    context.contentResolver.keepReadable(contentUri)
     val subscription =
         Subscription(
             id = UUID.randomUUID().toString(),
             uri = uri,
-            displayName = queryDisplayName(contentUri),
+            displayName = context.contentResolver.displayNameOf(contentUri),
             addedAtEpochMilli = System.currentTimeMillis(),
             expiresAtEpochMilli = expiresAtEpochMilli,
             maxEntries = maxEntries,
@@ -157,11 +151,7 @@ class SubscriptionRepositoryLocal(
 
   override suspend fun attachPdf(id: String, uri: String) {
     val uid = requireUid()
-    // Take a long-lived read permission, so the PDF can still be opened after a restart.
-    context.contentResolver.takePersistableUriPermission(
-        Uri.parse(uri),
-        Intent.FLAG_GRANT_READ_URI_PERMISSION,
-    )
+    context.contentResolver.keepReadable(Uri.parse(uri))
     context.subscriptionDataStore.edit { prefs ->
       claimLegacySubscriptions(prefs, uid)
       prefs[subscriptionsKey(uid)] =
@@ -233,20 +223,5 @@ class SubscriptionRepositoryLocal(
     }
     prefs.remove(LEGACY_SUBSCRIPTIONS_KEY)
     prefs.remove(LEGACY_ACTIVE_SUBSCRIPTION_ID_KEY)
-  }
-
-  /** Looks up [uri]'s display name via the content provider, falling back to a generic label. */
-  private fun queryDisplayName(uri: Uri): String {
-    context.contentResolver
-        .query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
-        ?.use { cursor ->
-          val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-          if (nameIndex >= 0 && cursor.moveToFirst()) {
-            cursor.getString(nameIndex)?.let {
-              return it
-            }
-          }
-        }
-    return "Subscription"
   }
 }
