@@ -48,7 +48,7 @@ import com.github.se.pooltrack.ui.navigation.BottomNavigationMenu
 import com.github.se.pooltrack.ui.navigation.NavigationActions
 import com.github.se.pooltrack.ui.navigation.Screen
 import com.github.se.pooltrack.ui.navigation.Tab
-import com.github.se.pooltrack.ui.subscription.PASS_MIME_TYPES
+import com.github.se.pooltrack.ui.subscription.card.PASS_MIME_TYPES
 import com.github.se.pooltrack.ui.subscription.formatCooldown
 import com.github.se.pooltrack.ui.subscription.rememberRemainingCooldown
 import com.github.se.pooltrack.ui.theme.WaterDepth

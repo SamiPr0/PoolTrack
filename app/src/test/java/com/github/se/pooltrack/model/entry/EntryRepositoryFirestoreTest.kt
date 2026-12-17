@@ -1,12 +1,19 @@
 package com.github.se.pooltrack.model.entry
 
+import android.util.Log
 import com.github.se.pooltrack.utils.FakeDocumentStore
+import com.github.se.pooltrack.utils.T0
+import io.mockk.every
+import io.mockk.mockkStatic
+import io.mockk.unmockkAll
 import java.time.Instant
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
+import org.junit.Before
 import org.junit.Test
 
 class EntryRepositoryFirestoreTest {
@@ -14,9 +21,17 @@ class EntryRepositoryFirestoreTest {
   private val store = FakeDocumentStore()
   private val repository = EntryRepositoryFirestore(store)
 
-  private val oldest = Entry(timestampEpochMilli = 1_000L, subscriptionId = "pass-a")
-  private val middle = Entry(timestampEpochMilli = 2_000L, subscriptionId = null)
-  private val newest = Entry(timestampEpochMilli = 3_000L, subscriptionId = "pass-b")
+  private val oldest = Entry(timestampEpochMilli = T0 + 1_000L, subscriptionId = "pass-a")
+  private val middle = Entry(timestampEpochMilli = T0 + 2_000L, subscriptionId = null)
+  private val newest = Entry(timestampEpochMilli = T0 + 3_000L, subscriptionId = "pass-b")
+
+  @Before
+  fun mockLog() {
+    mockkStatic(Log::class)
+    every { Log.w(any<String>(), any<String>()) } returns 0
+  }
+
+  @After fun unmockLog() = unmockkAll()
 
   @Test
   fun getEntries_isEmpty_whenNothingWasRecorded() = runTest {
@@ -29,16 +44,16 @@ class EntryRepositoryFirestoreTest {
     repository.addEntry(oldest)
     repository.addEntry(middle)
 
-    assertEquals(listOf("1000_pass-a", "2000_none"), store.ids("entries"))
+    assertEquals(listOf("${T0 + 1_000L}_pass-a", "${T0 + 2_000L}_none"), store.ids("entries"))
     assertEquals(
         mapOf(
-            "timestampEpochMilli" to 1_000L,
+            "timestampEpochMilli" to T0 + 1_000L,
             "subscriptionId" to "pass-a",
             "swimDurationMillis" to null,
             "swimDistanceMeters" to null,
             "awaitingDistance" to false,
         ),
-        store.document("entries", "1000_pass-a"),
+        store.document("entries", "${T0 + 1_000L}_pass-a"),
     )
   }
 
@@ -49,14 +64,14 @@ class EntryRepositoryFirestoreTest {
     repository.addEntry(oldest)
 
     assertEquals(listOf(newest, middle, oldest), repository.getEntries().first())
-    assertEquals(Instant.ofEpochMilli(3_000L), repository.getLastEntryTimestamp().first())
+    assertEquals(Instant.ofEpochMilli(T0 + 3_000L), repository.getLastEntryTimestamp().first())
   }
 
   @Test
   fun getEntries_keepsWhatTheEntryWasStoredWith() = runTest {
     val entry =
         Entry(
-            timestampEpochMilli = 5_000L,
+            timestampEpochMilli = T0 + 5_000L,
             subscriptionId = "pass-a",
             swimDurationMillis = 60_000L,
             swimDistanceMeters = 750,
@@ -92,7 +107,7 @@ class EntryRepositoryFirestoreTest {
 
     repository.deleteEntry(newest)
 
-    assertEquals(Instant.ofEpochMilli(1_000L), repository.getLastEntryTimestamp().first())
+    assertEquals(Instant.ofEpochMilli(T0 + 1_000L), repository.getLastEntryTimestamp().first())
   }
 
   @Test
@@ -137,7 +152,7 @@ class EntryRepositoryFirestoreTest {
         listOf(oldest.copy(subscriptionId = "pass-b")),
         repository.getEntries().first(),
     )
-    assertEquals(listOf("1000_pass-b"), store.ids("entries"))
+    assertEquals(listOf("${T0 + 1_000L}_pass-b"), store.ids("entries"))
   }
 
   @Test
@@ -153,15 +168,15 @@ class EntryRepositoryFirestoreTest {
   fun documents_roundTrip_throughTheirStoredFields() {
     val entry =
         Entry(
-            timestampEpochMilli = 9L,
+            timestampEpochMilli = T0,
             subscriptionId = "x",
             swimDurationMillis = 5L,
             swimDistanceMeters = 100,
             awaitingDistance = true,
         )
 
-    assertEquals(entry, entryFromDocument(entry.toDocument()))
-    assertEquals("9_x", entry.documentId)
-    assertEquals("9_none", entry.copy(subscriptionId = null).documentId)
+    assertEquals(entry, entryFromDocument(entry.documentId, entry.toDocument()))
+    assertEquals("${T0}_x", entry.documentId)
+    assertEquals("${T0}_none", entry.copy(subscriptionId = null).documentId)
   }
 }

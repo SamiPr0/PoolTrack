@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.github.se.pooltrack.model.subscription.remainingSubscriptionCooldown
+import com.github.se.pooltrack.ui.subscription.quickview.SubscriptionQuickViewScreen
 import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.delay

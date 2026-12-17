@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.github.se.pooltrack.model.entry.EntryRepository
 import com.github.se.pooltrack.model.entry.EntryRepositoryProvider
-import com.github.se.pooltrack.model.subscription.SubscriptionRepository
-import com.github.se.pooltrack.model.subscription.SubscriptionRepositoryProvider
+import com.github.se.pooltrack.model.subscription.repository.SubscriptionRepository
+import com.github.se.pooltrack.model.subscription.repository.SubscriptionRepositoryProvider
 import com.github.se.pooltrack.model.swim.MAX_SWIM_DISTANCE_METERS
 import com.github.se.pooltrack.model.swim.parseSwimDistance
 import kotlinx.coroutines.flow.MutableStateFlow

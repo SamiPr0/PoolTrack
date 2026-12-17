@@ -103,7 +103,10 @@ internal class FirebaseMocks(uid: String? = "uid-1") {
   @Suppress("UNCHECKED_CAST")
   fun returnDocuments(vararg documents: Map<String, Any?>) {
     val snapshots = documents.map { fields ->
-      mockk<DocumentSnapshot>().also { every { it.data } returns fields as Map<String, Any> }
+      mockk<DocumentSnapshot>().also {
+        every { it.data } returns fields as Map<String, Any>
+        every { it.id } returns documentIdOf(fields)
+      }
     }
     val query = mockk<QuerySnapshot>().also { every { it.documents } returns snapshots }
     every { targetCollection.get() } returns completedTask(query)
@@ -112,4 +115,11 @@ internal class FirebaseMocks(uid: String? = "uid-1") {
   fun failReads(error: Exception = RuntimeException("offline")) {
     every { targetCollection.get() } returns failedTask(error)
   }
+
+  /**
+   * The id a backed-up document of [fields] has: a subscription's own, or an entry's derived one.
+   */
+  private fun documentIdOf(fields: Map<String, Any?>): String =
+      fields["id"] as? String
+          ?: "${fields["timestampEpochMilli"]}_${fields["subscriptionId"] ?: "none"}"
 }

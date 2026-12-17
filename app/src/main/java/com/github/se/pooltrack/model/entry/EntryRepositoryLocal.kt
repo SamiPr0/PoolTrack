@@ -35,12 +35,6 @@ private val LEGACY_ENTRIES_KEY = stringPreferencesKey("entries_json")
 private val LEGACY_ENTRY_TIMESTAMPS_KEY = stringPreferencesKey("entry_timestamps")
 private const val LEGACY_TIMESTAMP_SEPARATOR = "\n"
 
-private const val BACKUP_COLLECTION = "entries"
-
-// Entry has no id of its own (entries are deduped structurally, see readEntries/deleteEntry
-// below), so this synthesizes a stable-enough Firestore document id from its own fields.
-private fun Entry.backupDocId() = "${timestampEpochMilli}_${subscriptionId ?: "none"}"
-
 /**
  * Stores confirmed entries on-device, using Jetpack DataStore, separately for each account.
  *
@@ -119,27 +113,20 @@ class EntryRepositoryLocal(
       prefs[entriesKey(uid)] =
           Json.encodeToString(readEntries(prefs, uid).filterNot { it.isSameEntryAs(entry) })
     }
-    deleteFromFirestore(collection = BACKUP_COLLECTION, docId = entry.backupDocId())
+    deleteFromFirestore(collection = ENTRIES_COLLECTION, docId = entry.documentId)
   }
 
   private suspend fun mirrorEntry(entry: Entry) {
     mirrorToFirestore(
-        collection = BACKUP_COLLECTION,
-        docId = entry.backupDocId(),
-        data =
-            mapOf(
-                "timestampEpochMilli" to entry.timestampEpochMilli,
-                "subscriptionId" to entry.subscriptionId,
-                "swimDurationMillis" to entry.swimDurationMillis,
-                "swimDistanceMeters" to entry.swimDistanceMeters,
-                "awaitingDistance" to entry.awaitingDistance,
-            ),
+        collection = ENTRIES_COLLECTION,
+        docId = entry.documentId,
+        data = entry.toDocument(),
     )
   }
 
   /** Merges the entries backed up in Firestore into the stored ones, skipping any already there. */
   private suspend fun restoreEntries(uid: String) {
-    val restored = fetchFromFirestore(BACKUP_COLLECTION)?.mapNotNull(::entryFromBackup)
+    val restored = fetchFromFirestore(ENTRIES_COLLECTION)?.mapNotNull(::entryFromBackup)
     if (restored.isNullOrEmpty()) return
     context.entryDataStore.edit { prefs ->
       val existing = readEntries(prefs, uid)

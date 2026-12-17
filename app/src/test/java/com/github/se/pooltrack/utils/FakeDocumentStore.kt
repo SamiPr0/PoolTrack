@@ -2,7 +2,7 @@ package com.github.se.pooltrack.utils
 
 import com.github.se.pooltrack.model.store.DocumentStore
 import com.github.se.pooltrack.model.store.StoredDocument
-import com.github.se.pooltrack.model.subscription.PdfFiles
+import com.github.se.pooltrack.model.subscription.pdf.PdfFiles
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map

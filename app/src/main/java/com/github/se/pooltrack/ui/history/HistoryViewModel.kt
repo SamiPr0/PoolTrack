@@ -7,9 +7,9 @@ import com.github.se.pooltrack.model.entry.EntryRepository
 import com.github.se.pooltrack.model.entry.EntryRepositoryProvider
 import com.github.se.pooltrack.model.entry.timestamp
 import com.github.se.pooltrack.model.subscription.Subscription
-import com.github.se.pooltrack.model.subscription.SubscriptionRepository
-import com.github.se.pooltrack.model.subscription.SubscriptionRepositoryProvider
 import com.github.se.pooltrack.model.subscription.expiresAt
+import com.github.se.pooltrack.model.subscription.repository.SubscriptionRepository
+import com.github.se.pooltrack.model.subscription.repository.SubscriptionRepositoryProvider
 import java.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted

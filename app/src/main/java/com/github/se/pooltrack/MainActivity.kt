@@ -28,8 +28,8 @@ import androidx.navigation.navArgument
 import com.github.se.pooltrack.model.entry.EntryRepositoryProvider
 import com.github.se.pooltrack.model.migration.migrateLocalDataOfSignedInAccounts
 import com.github.se.pooltrack.model.store.FirestoreDocumentStore
-import com.github.se.pooltrack.model.subscription.PassZoomRepositoryProvider
-import com.github.se.pooltrack.model.subscription.SubscriptionRepositoryProvider
+import com.github.se.pooltrack.model.subscription.repository.SubscriptionRepositoryProvider
+import com.github.se.pooltrack.model.subscription.zoom.PassZoomRepositoryProvider
 import com.github.se.pooltrack.model.swim.isSwimPending
 import com.github.se.pooltrack.model.update.UpdateRepositoryProvider
 import com.github.se.pooltrack.model.usage.UsageRepositoryProvider
@@ -47,8 +47,8 @@ import com.github.se.pooltrack.ui.navigation.NavigationActions
 import com.github.se.pooltrack.ui.navigation.Screen
 import com.github.se.pooltrack.ui.poolstay.PoolStayScreen
 import com.github.se.pooltrack.ui.poolstay.PoolStayViewModel
-import com.github.se.pooltrack.ui.subscription.SubscriptionQuickViewScreen
 import com.github.se.pooltrack.ui.subscription.SubscriptionScreen
+import com.github.se.pooltrack.ui.subscription.quickview.SubscriptionQuickViewScreen
 import com.github.se.pooltrack.ui.theme.PoolTrackTheme
 import com.github.se.pooltrack.ui.update.UpdateRequiredScreen
 import com.github.se.pooltrack.ui.update.UpdateUiState
