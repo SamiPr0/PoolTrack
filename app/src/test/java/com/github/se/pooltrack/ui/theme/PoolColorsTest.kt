@@ -43,6 +43,16 @@ class PoolColorsTest {
   }
 
   @Test
+  fun passCardColors_followTheFigmaVariables() {
+    assertEquals(Color(0xFFE3EFF6), LightPoolColors.laneWhite)
+    assertEquals(Color(0xFFF7FBFD), DarkPoolColors.laneWhite)
+    assertEquals(Color(0xFFC3DBE7), LightPoolColors.barMuted)
+    assertEquals(Color(0xFF2C4A68), DarkPoolColors.barMuted)
+    assertEquals(Color(0xFFFFFFFF), LightPoolColors.qrPaper)
+    assertEquals(LightPoolColors.qrPaper, DarkPoolColors.qrPaper)
+  }
+
+  @Test
   fun disabledRoles_differPerMode() {
     assertEquals(Color(0xFFDBE6EC), LightPoolColors.disabledContainer)
     assertEquals(Color(0xFF5D7488), DarkPoolColors.onDisabled)

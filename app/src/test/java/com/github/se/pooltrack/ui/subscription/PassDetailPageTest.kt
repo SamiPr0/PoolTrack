@@ -94,15 +94,15 @@ class PassDetailPageTest {
   }
 
   @Test
-  fun details_listTheFileAddedPriceAndPricePerEntry() {
+  fun details_listAddedPriceAndPricePerEntry_andTheFilePreview() {
     show(pass.copy(maxEntries = 40))
 
-    composeRule.onNodeWithTag(SubscriptionScreenTestTags.THUMBNAIL).assertIsDisplayed()
+    composeRule.onNodeWithTag(SubscriptionScreenTestTags.PREVIEW).assertIsDisplayed()
     composeRule.onNodeWithText("Added").assertExists()
     composeRule.onNodeWithText("Price").assertExists()
     composeRule.onNodeWithText("20.00").assertExists()
     composeRule.onNodeWithText("Per entry").assertExists()
-    composeRule.onNodeWithText("0.50 / entry").assertExists()
+    composeRule.onNodeWithText("0.50").assertExists()
   }
 
   @Test
@@ -117,7 +117,7 @@ class PassDetailPageTest {
   fun passWithoutFile_offersToAddIt() {
     show(pass.copy(uri = ""))
 
-    composeRule.onNodeWithTag(SubscriptionScreenTestTags.THUMBNAIL).assertDoesNotExist()
+    composeRule.onNodeWithTag(SubscriptionScreenTestTags.PREVIEW).assertDoesNotExist()
     composeRule.onNodeWithTag(SubscriptionScreenTestTags.ATTACH_PDF_BUTTON).performClick()
 
     assertEquals(listOf("attach"), calls)

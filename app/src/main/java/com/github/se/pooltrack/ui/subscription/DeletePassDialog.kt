@@ -1,7 +1,7 @@
 package com.github.se.pooltrack.ui.subscription
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,20 +45,18 @@ fun DeletePassDialog(
         )
       },
   ) {
-    Column {
+    Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md)) {
       Text(
           text = "\"${subscription.displayName}\" will be permanently removed.",
           style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          color = MaterialTheme.colorScheme.onSurface,
       )
       if (entryCount > 0) {
         Text(
-            text = deletionEntriesNote(entryCount),
+            text = DELETION_ENTRIES_NOTE,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier =
-                Modifier.padding(top = MaterialTheme.spacing.sm)
-                    .testTag(SubscriptionScreenTestTags.DELETE_ENTRIES_NOTE),
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.testTag(SubscriptionScreenTestTags.DELETE_ENTRIES_NOTE),
         )
       }
     }
