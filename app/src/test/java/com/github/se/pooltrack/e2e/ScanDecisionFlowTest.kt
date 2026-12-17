@@ -4,7 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import com.github.se.pooltrack.ui.home.HomeScreenTestTags
 import com.github.se.pooltrack.ui.navigation.NavigationTestTags
 import com.github.se.pooltrack.ui.poolstay.PoolStayScreenTestTags
-import com.github.se.pooltrack.ui.subscription.SubscriptionQuickViewScreenTestTags
+import com.github.se.pooltrack.ui.subscription.quickview.SubscriptionQuickViewScreenTestTags
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
