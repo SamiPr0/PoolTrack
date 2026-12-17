@@ -11,9 +11,9 @@ import com.github.se.pooltrack.MainActivity
 import com.github.se.pooltrack.model.auth.AuthRepositoryProvider
 import com.github.se.pooltrack.model.entry.EntryRepositoryFirestore
 import com.github.se.pooltrack.model.entry.EntryRepositoryProvider
-import com.github.se.pooltrack.model.subscription.PassZoomRepositoryProvider
-import com.github.se.pooltrack.model.subscription.SubscriptionRepositoryFirestore
-import com.github.se.pooltrack.model.subscription.SubscriptionRepositoryProvider
+import com.github.se.pooltrack.model.subscription.repository.SubscriptionRepositoryFirestore
+import com.github.se.pooltrack.model.subscription.repository.SubscriptionRepositoryProvider
+import com.github.se.pooltrack.model.subscription.zoom.PassZoomRepositoryProvider
 import com.github.se.pooltrack.model.update.UpdateRepositoryProvider
 import com.github.se.pooltrack.ui.home.HomeScreenTestTags
 import com.github.se.pooltrack.utils.FakeAuthRepository

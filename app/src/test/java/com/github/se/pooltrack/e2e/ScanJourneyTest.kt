@@ -16,8 +16,8 @@ import com.github.se.pooltrack.ui.history.HistoryScreenTestTags
 import com.github.se.pooltrack.ui.home.HomeScreenTestTags
 import com.github.se.pooltrack.ui.navigation.NavigationTestTags
 import com.github.se.pooltrack.ui.poolstay.PoolStayScreenTestTags
-import com.github.se.pooltrack.ui.subscription.SubscriptionQuickViewScreenTestTags
 import com.github.se.pooltrack.ui.subscription.SubscriptionScreenTestTags
+import com.github.se.pooltrack.ui.subscription.quickview.SubscriptionQuickViewScreenTestTags
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

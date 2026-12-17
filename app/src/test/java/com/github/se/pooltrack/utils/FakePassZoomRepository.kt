@@ -1,7 +1,7 @@
 package com.github.se.pooltrack.utils
 
-import com.github.se.pooltrack.model.subscription.PassZoomRepository
-import com.github.se.pooltrack.model.subscription.SavedPassZoom
+import com.github.se.pooltrack.model.subscription.zoom.PassZoomRepository
+import com.github.se.pooltrack.model.subscription.zoom.SavedPassZoom
 import java.io.IOException
 
 /**

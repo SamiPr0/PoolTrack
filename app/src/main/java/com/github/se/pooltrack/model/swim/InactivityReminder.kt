@@ -3,8 +3,8 @@ package com.github.se.pooltrack.model.swim
 import com.github.se.pooltrack.model.entry.EntryRepository
 import com.github.se.pooltrack.model.entry.timestamp
 import com.github.se.pooltrack.model.subscription.Subscription
-import com.github.se.pooltrack.model.subscription.SubscriptionRepository
 import com.github.se.pooltrack.model.subscription.isExpired
+import com.github.se.pooltrack.model.subscription.repository.SubscriptionRepository
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId

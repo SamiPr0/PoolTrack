@@ -4,13 +4,13 @@ import com.github.se.pooltrack.model.entry.EntryRepository
 import com.github.se.pooltrack.model.entry.documentId
 import com.github.se.pooltrack.model.entry.toDocument
 import com.github.se.pooltrack.model.store.DocumentStore
-import com.github.se.pooltrack.model.subscription.PdfFiles
-import com.github.se.pooltrack.model.subscription.SETTINGS_COLLECTION
-import com.github.se.pooltrack.model.subscription.SETTINGS_DOCUMENT_ID
-import com.github.se.pooltrack.model.subscription.SubscriptionRepository
-import com.github.se.pooltrack.model.subscription.activeSubscriptionDocument
 import com.github.se.pooltrack.model.subscription.hasPdf
-import com.github.se.pooltrack.model.subscription.toDocument
+import com.github.se.pooltrack.model.subscription.pdf.PdfFiles
+import com.github.se.pooltrack.model.subscription.repository.SETTINGS_COLLECTION
+import com.github.se.pooltrack.model.subscription.repository.SETTINGS_DOCUMENT_ID
+import com.github.se.pooltrack.model.subscription.repository.SubscriptionRepository
+import com.github.se.pooltrack.model.subscription.repository.activeSubscriptionDocument
+import com.github.se.pooltrack.model.subscription.repository.toDocument
 import kotlinx.coroutines.flow.first
 
 /**
