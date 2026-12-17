@@ -74,6 +74,7 @@ dl.google.com, so check any new `aapt2` version the same way.
 - Commit with an imperative subject of at most 50 characters, capitalized (e.g. `Add subscription PDF viewer`). Add a body wrapped at 72 characters when the subject is not enough.
 - Acknowledge contributors: credit the AI that wrote the change with a `Co-authored-by` line.
 - Push the branch and open a PR against `main` once the change is ready for review. Don't merge it yourself.
+- **`auto-ready` label (opt-in).** Add it to a PR with base `main` and `.github/workflows/ready-when-green.yml` marks it ready for review once Always-on checks, Tests, Firestore rules tests and SonarCloud Code Analysis are green (0 new Sonar issues), the body has `Closes #N` and it changes fewer than 1000 lines. A new push, or a failing check, converts it back to draft. It never merges, and a PR without the label or with another base is never touched.
 
 ## Your role
 
