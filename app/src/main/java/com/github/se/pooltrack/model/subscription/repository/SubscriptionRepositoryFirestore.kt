@@ -115,6 +115,7 @@ class SubscriptionRepositoryFirestore(
   /** Emits the id of the active subscription, or `null` if none is. */
   private fun activeId(): Flow<String?> =
       store.observe(SETTINGS).map { documents ->
-        documents.find { it.id == SETTINGS_ID }?.data?.get(ACTIVE_ID_FIELD) as? String
+        val stored: Any? = documents.find { it.id == SETTINGS_ID }?.data?.get(ACTIVE_ID_FIELD)
+        stored as? String
       }
 }
