@@ -1,18 +1,24 @@
 package com.github.se.pooltrack.ui.subscription
 
+import android.graphics.Bitmap
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
@@ -31,6 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
@@ -38,19 +45,24 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.github.se.pooltrack.R
 import com.github.se.pooltrack.SecureWindow
 import com.github.se.pooltrack.ui.components.PoolButton
 import com.github.se.pooltrack.ui.components.PoolTopBar
+import com.github.se.pooltrack.ui.components.poolGlows
 import com.github.se.pooltrack.ui.navigation.NavigationActions
 import com.github.se.pooltrack.ui.navigation.NavigationTestTags
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.spacing
 import java.time.Duration
 
@@ -80,43 +92,72 @@ fun SubscriptionQuickViewScreen(
     MaxBrightness()
   }
 
-  Scaffold { paddingValues ->
+  ShowPassPage(onBack = { navigationActions?.goBack() }) {
     val cooldown = remainingCooldown
     val currentUri = activeSubscription?.uri
-    Column(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
-      PoolTopBar(
-          title = "Show pass",
-          onLeadingClick = { navigationActions?.goBack() },
-          leadingModifier = Modifier.testTag(NavigationTestTags.GO_BACK_BUTTON),
-      )
-      when {
-        cooldown != null -> CooldownLockedMessage(cooldown = cooldown)
-        currentUri == null -> NoActiveSubscriptionMessage()
-        else ->
-            PassDisplayAndAccept(
-                uri = currentUri,
-                onAccepted = {
-                  viewModel.onScannerAccepted()
-                  navigationActions?.goBack()
-                },
-            )
+    when {
+      cooldown != null -> CooldownLockedMessage(cooldown = cooldown)
+      currentUri == null -> NoActiveSubscriptionMessage()
+      else ->
+          PassDisplayAndAccept(
+              uri = currentUri,
+              onAccepted = {
+                viewModel.onScannerAccepted()
+                navigationActions?.goBack()
+              },
+          )
+    }
+  }
+}
+
+/** The page frame: background glows, the centred "Your pass" top bar and the [content] below. */
+@Composable
+internal fun ShowPassPage(onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+  Box(
+      modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).poolGlows()
+  ) {
+    Scaffold(containerColor = Color.Transparent) { paddingValues ->
+      Column(
+          modifier =
+              Modifier.fillMaxSize()
+                  .padding(paddingValues)
+                  .padding(horizontal = MaterialTheme.spacing.lg)
+                  .padding(bottom = MaterialTheme.spacing.s20),
+          verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
+      ) {
+        PoolTopBar(
+            title = "Your pass",
+            onLeadingClick = onBack,
+            leadingModifier = Modifier.testTag(NavigationTestTags.GO_BACK_BUTTON),
+            centered = true,
+        )
+        content()
       }
     }
   }
 }
 
+/** The radius of the loading card (`radius/20`). */
+private val LoadingCardShape = RoundedCornerShape(20.dp)
+
+/** The size of the icon above the cooldown and no-subscription messages. */
+private val MessageIconSize = 64.dp
+
+/** How much the Accepted button is dimmed while the pass is still loading. */
+private const val ACCEPT_LOADING_ALPHA = 0.4f
+
 /** Shown instead of the pass when no subscription is active. */
 @Composable
 private fun NoActiveSubscriptionMessage(modifier: Modifier = Modifier) {
   Column(
-      modifier = modifier.fillMaxSize().padding(MaterialTheme.spacing.xxl),
+      modifier = modifier.fillMaxSize(),
       verticalArrangement = Arrangement.Center,
       horizontalAlignment = Alignment.CenterHorizontally,
   ) {
     Icon(
         imageVector = Icons.Filled.Person,
         contentDescription = null,
-        modifier = Modifier.size(64.dp),
+        modifier = Modifier.size(MessageIconSize),
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     Text(
@@ -137,14 +178,14 @@ private fun NoActiveSubscriptionMessage(modifier: Modifier = Modifier) {
 @Composable
 private fun CooldownLockedMessage(cooldown: Duration, modifier: Modifier = Modifier) {
   Column(
-      modifier = modifier.fillMaxSize().padding(MaterialTheme.spacing.xxl),
+      modifier = modifier.fillMaxSize(),
       verticalArrangement = Arrangement.Center,
       horizontalAlignment = Alignment.CenterHorizontally,
   ) {
     Icon(
         imageVector = Icons.Filled.Lock,
         contentDescription = null,
-        modifier = Modifier.size(64.dp),
+        modifier = Modifier.size(MessageIconSize),
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     Text(
@@ -182,41 +223,74 @@ private fun PassDisplayAndAccept(
 ) {
   val pageBitmap by rememberPassFirstPage(uri)
   val transform by zoomViewModel.transform.collectAsState()
-  var viewport by remember { mutableStateOf(Size.Zero) }
   SideEffect { zoomViewModel.onPassShown(uri) }
   // Don't leave the last gesture waiting on the save delay when the screen goes away.
   DisposableEffect(zoomViewModel) { onDispose { zoomViewModel.persistNow() } }
 
-  Column(modifier = modifier.fillMaxSize()) {
+  PassCardAndAccept(
+      pageBitmap = pageBitmap,
+      transform = transform,
+      onViewportChanged = { zoomViewModel.onViewportChanged(it) },
+      onGesture = { zoom, fromCenter, pan, viewport ->
+        zoomViewModel.onGesture(zoom, fromCenter, pan, viewport)
+      },
+      onAccepted = onAccepted,
+      modifier = modifier,
+  )
+}
+
+/**
+ * The hint, the pass card (the page, or its loading state when [pageBitmap] is null) and the
+ * Accepted button. Stateless: the zoom and the render live in the caller.
+ */
+@Composable
+internal fun PassCardAndAccept(
+    pageBitmap: Bitmap?,
+    transform: PassTransform,
+    onViewportChanged: (Size) -> Unit,
+    onGesture: (zoom: Float, fromCenter: Offset, pan: Offset, viewport: Size) -> Unit,
+    onAccepted: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+  var viewport by remember { mutableStateOf(Size.Zero) }
+  val loaded = pageBitmap != null
+  Column(
+      modifier = modifier.fillMaxSize(),
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
+  ) {
     Text(
         text = "Pinch to zoom in on the QR code so it fills the screen for the scanner.",
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
-        modifier =
-            Modifier.fillMaxWidth()
-                .padding(
-                    horizontal = MaterialTheme.spacing.xl,
-                    vertical = MaterialTheme.spacing.sm,
-                ),
+        modifier = Modifier.fillMaxWidth(),
     )
     // The pass page stays white with dark ink in both themes, so the code scans.
+    val scheme = MaterialTheme.colorScheme
     Box(
         modifier =
             Modifier.weight(1f)
                 .fillMaxWidth()
-                .padding(horizontal = MaterialTheme.spacing.lg)
-                .clip(MaterialTheme.shapes.large)
-                .background(Color.White)
+                .clip(if (loaded) MaterialTheme.shapes.extraLarge else LoadingCardShape)
+                .background(if (loaded) Color.White else scheme.surfaceContainer)
+                .then(
+                    if (loaded) Modifier
+                    else
+                        Modifier.border(
+                            PoolDimens.BorderHairline,
+                            scheme.outlineVariant,
+                            LoadingCardShape,
+                        )
+                )
                 .clipToBounds()
                 .onSizeChanged {
                   viewport = Size(it.width.toFloat(), it.height.toFloat())
-                  zoomViewModel.onViewportChanged(viewport)
+                  onViewportChanged(viewport)
                 }
                 .pointerInput(Unit) {
                   detectTransformGestures { centroid, pan, zoom, _ ->
                     val center = Offset(size.width / 2f, size.height / 2f)
-                    zoomViewModel.onGesture(zoom, centroid - center, pan, viewport)
+                    onGesture(zoom, centroid - center, pan, viewport)
                   }
                 },
         contentAlignment = Alignment.Center,
@@ -224,7 +298,9 @@ private fun PassDisplayAndAccept(
       val bitmap = pageBitmap
       if (bitmap == null) {
         CircularProgressIndicator(
-            modifier = Modifier.testTag(SubscriptionQuickViewScreenTestTags.LOADING_INDICATOR),
+            modifier =
+                Modifier.size(PoolDimens.IconButton)
+                    .testTag(SubscriptionQuickViewScreenTestTags.LOADING_INDICATOR),
         )
       } else {
         Image(
@@ -233,7 +309,6 @@ private fun PassDisplayAndAccept(
             contentScale = ContentScale.Fit,
             modifier =
                 Modifier.fillMaxSize()
-                    .padding(MaterialTheme.spacing.sm)
                     .graphicsLayer(
                         scaleX = transform.scale,
                         scaleY = transform.scale,
@@ -251,9 +326,10 @@ private fun PassDisplayAndAccept(
     PoolButton(
         text = "Accepted",
         onClick = onAccepted,
+        icon = ImageVector.vectorResource(R.drawable.ic_check_accepted),
         modifier =
             Modifier.fillMaxWidth()
-                .padding(MaterialTheme.spacing.lg)
+                .alpha(if (loaded) 1f else ACCEPT_LOADING_ALPHA)
                 .testTag(SubscriptionQuickViewScreenTestTags.ACCEPT_BUTTON),
     )
   }
