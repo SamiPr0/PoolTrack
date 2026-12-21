@@ -76,6 +76,23 @@ class PoolDialogTest {
   }
 
   @Test
+  fun withoutTitle_showsTheContentOnly() {
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = false) {
+        PoolDialog(
+            title = null,
+            onDismissRequest = {},
+            actions = { Text("OK") },
+            content = { Text("A picker") },
+        )
+      }
+    }
+
+    composeRule.onNodeWithText("A picker").assertIsDisplayed()
+    composeRule.onNodeWithText("OK").assertIsDisplayed()
+  }
+
+  @Test
   fun skipsRecomposition_whenNothingChanges_andAcceptsEveryOptionalParameter() {
     lateinit var ticks: MutableIntState
     composeRule.setContent {
