@@ -1,17 +1,16 @@
 # PoolTrack
 
-Tracks my pool entries.
+Tracks my pool entries and swims.
 
 ## Features
 
-- Display your subscription (a PDF) at maximum screen brightness, so the scanner at the pool entrance can read it.
-- Keep a log of the dates the subscription was scanned.
+- Sign in with Google: entries and passes are backed up to your account and stay usable offline.
+- Keep your subscription passes (PDFs), each with an expiry date or a number of entries, and a price. The PDF itself stays on the phone.
+- Show the active pass at maximum brightness, so the scanner at the pool entrance can read it. The pass screen cannot be screenshotted in release builds.
 - Only count a scan as an entry once you confirm the scanner accepted it. A declined scan is not counted.
-- Sign in with Google to back up your data.
-
-## Screenshots
-
-Coming soon.
+- Log the distance you swam after each entry, or cancel the entry within 10 minutes.
+- Browse your history as a week, month or year calendar, add a past entry, and open an entry to edit its distance or delete it.
+- Get a reminder after a week without a swim, at most three in a row.
 
 ## Install
 
@@ -19,7 +18,7 @@ Coming soon.
 2. Open it. Android asks you to allow installs from your browser or file manager; this is needed once.
 3. Requires Android 10 (API 29) or newer.
 
-Once installed, PoolTrack checks for new releases when it starts and offers to update itself.
+Once installed, PoolTrack checks for new releases and updates itself. An update is mandatory: see [Releasing](docs/RELEASING.md).
 
 ## User stories
 
@@ -29,7 +28,7 @@ Once installed, PoolTrack checks for new releases when it starts and offers to u
 
 ## Development
 
-PoolTrack is a Kotlin app built with Jetpack Compose and an MVVM architecture (`model/` for data and repositories, `ui/` for screens and ViewModels).
+PoolTrack is a Kotlin app built with Jetpack Compose and an MVVM architecture (`model/` for data and repositories, `ui/` for screens and ViewModels, `swim/` for the notification service and background workers).
 
 To build it yourself, create a Firebase project, register the Android app `com.github.se.pooltrack`, and save its `google-services.json` as `app/google-services.json`. The file is git-ignored.
 
@@ -37,6 +36,7 @@ To build it yourself, create a Firebase project, register the Android app `com.g
 ./gradlew assembleDebug     # build
 ./gradlew check             # unit tests, lint, coverage gate
 ./gradlew ktfmtCheck        # formatting
+./gradlew connectedDebugAndroidTest  # instrumented tests, with an emulator running
 ```
 
 Install the pre-commit hook once per clone; it runs `ktfmtCheck` and aborts a badly formatted commit:
