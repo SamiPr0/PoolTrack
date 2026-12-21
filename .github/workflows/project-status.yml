@@ -1,0 +1,63 @@
+name: Project status
+
+# Keeps the issues a pull request closes in step with it on the Dashboard board (see
+# scripts/project-status.mjs). Needs the repository secret PROJECT_TOKEN (AGENTS.md); without it the
+# job passes with a notice. Same-repository pull requests only: a fork never gets the secret.
+
+on:
+  pull_request:
+    types:
+      - opened
+      - reopened
+      - ready_for_review
+      - converted_to_draft
+      - closed
+
+# The workflow token only reads; the board is written with PROJECT_TOKEN.
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: project-status-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  project-status:
+    name: Project status
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.head.repo.full_name == github.repository
+
+    steps:
+      # Always the default branch, never the pull request: its code would run with the secret.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Look for the secret and the script
+        id: ready
+        env:
+          PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+        run: |
+          if [ -z "$PROJECT_TOKEN" ]; then
+            echo "::notice::The secret PROJECT_TOKEN is not set: the board is left as it is. See AGENTS.md."
+          elif [ ! -f scripts/project-status.mjs ]; then
+            echo "::notice::scripts/project-status.mjs is not on the default branch yet: nothing to do."
+          else
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node
+        if: steps.ready.outputs.found == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Move the issues on the board
+        if: steps.ready.outputs.found == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+        run: |
+          node scripts/project-status.mjs

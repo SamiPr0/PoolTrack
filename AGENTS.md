@@ -75,6 +75,7 @@ dl.google.com, so check any new `aapt2` version the same way.
 - Acknowledge contributors: credit the AI that wrote the change with a `Co-authored-by` line.
 - Push the branch and open a PR against `main` once the change is ready for review. Don't merge it yourself.
 - **`auto-ready` label (opt-in).** Add it to a PR with base `main` and `.github/workflows/ready-when-green.yml` marks it ready for review once Always-on checks, Tests, Firestore rules tests and SonarCloud Code Analysis are green (0 new Sonar issues), the body has `Closes #N` and it changes fewer than 1000 lines. A new push, or a failing check, converts it back to draft. It never merges, and a PR without the label or with another base is never touched.
+- **Board sync (`PROJECT_TOKEN`).** `.github/workflows/project-status.yml` moves the issues a PR closes on the Dashboard board (In review when open for review, In development when draft or closed unmerged, Done when merged). `GITHUB_TOKEN` cannot write a user-level Project, so the owner creates the secret once: GitHub Settings > Developer settings > Personal access tokens (classic) > new token with the `project` scope only; then in the repo Settings > Secrets and variables > Actions > New repository secret named `PROJECT_TOKEN`. Without it the job passes with a notice and the board is left alone.
 
 ## Your role
 
