@@ -25,6 +25,9 @@ import com.github.se.pooltrack.ui.theme.spacing
 /** The dimming behind a dialog: `color/scrim` (black) at 45 %. */
 const val PoolDialogScrimAlpha = 0.45f
 
+/** Each of the two action buttons of a dialog takes this share of the row (`flex 1` in Figma). */
+const val PoolDialogActionWeight = 1f
+
 /** The width of a dialog in the v2 design (a 360 dp screen minus 16 dp on each side). */
 val PoolDialogWidth = 328.dp
 

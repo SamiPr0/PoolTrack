@@ -12,7 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
-import com.github.se.pooltrack.model.swim.MAX_SWIM_DISTANCE_METERS
+import com.github.se.pooltrack.model.swim.SWIM_DISTANCE_ERROR
 import com.github.se.pooltrack.ui.theme.spacing
 
 /**
@@ -64,7 +64,7 @@ fun DistanceField(
     )
     if (showError) {
       Text(
-          text = "Enter a distance between 1 and $MAX_SWIM_DISTANCE_METERS metres",
+          text = SWIM_DISTANCE_ERROR,
           style = MaterialTheme.typography.bodySmall,
           color = scheme.error,
           modifier = Modifier.fillMaxWidth().testTag(PoolStayScreenTestTags.DISTANCE_ERROR),

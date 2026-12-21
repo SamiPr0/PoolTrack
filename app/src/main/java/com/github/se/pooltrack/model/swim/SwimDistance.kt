@@ -14,6 +14,9 @@ val CANCEL_WINDOW: Duration = Duration.ofMinutes(10)
 /** The longest distance the user can log, in metres. Nobody swims further in one visit. */
 const val MAX_SWIM_DISTANCE_METERS = 50_000
 
+/** What to tell the user who typed a distance that [parseSwimDistance] refuses. */
+const val SWIM_DISTANCE_ERROR = "Enter a distance between 1 and $MAX_SWIM_DISTANCE_METERS metres"
+
 /**
  * The distance the user typed, or `null` if it is not a whole number of metres between 1 and
  * [MAX_SWIM_DISTANCE_METERS]. Surrounding whitespace is ignored.
