@@ -4,6 +4,7 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.ComponentInfo
 import android.content.pm.PackageManager
 import androidx.core.content.FileProvider
+import com.github.se.pooltrack.utils.isWindowsHost
 import java.io.File
 import java.lang.reflect.Modifier
 import org.junit.After
@@ -122,7 +123,7 @@ class ManifestSecurityTest {
   // it refuses every file and these tests would pass or fail for the wrong reason. CI runs on
   // Linux.
   private fun assumeNotWindows() {
-    assumeFalse(System.getProperty("os.name").startsWith("Windows"))
+    assumeFalse(isWindowsHost())
   }
 
   private companion object {

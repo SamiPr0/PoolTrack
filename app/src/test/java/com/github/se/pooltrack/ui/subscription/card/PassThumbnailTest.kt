@@ -3,7 +3,7 @@ package com.github.se.pooltrack.ui.subscription.card
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import com.github.se.pooltrack.model.subscription.pdf.renderPassFirstPage
