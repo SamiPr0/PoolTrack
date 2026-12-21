@@ -148,7 +148,7 @@ class NavigationActionsTest {
   fun screen_entryDetails_isANonTopLevelScreenWithATimestampArgument() {
     assertEquals("entry_details/{entryTimestamp}", Screen.EntryDetails.route)
     assertEquals("entry_details/42", Screen.EntryDetails.routeFor(42L))
-    assertEquals("Swim", Screen.EntryDetails.name)
+    assertEquals("Entry details", Screen.EntryDetails.name)
     assertEquals(false, Screen.EntryDetails.isTopLevelDestination)
   }
 

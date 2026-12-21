@@ -60,7 +60,7 @@ class EntryDetailsEditScreenTest {
     composeTestRule.onAllNodesWithText("Edit distance").assertCountEquals(0)
     composeTestRule
         .onNodeWithTag(EntryDetailsScreenTestTags.SWIM_DISTANCE)
-        .assertTextContains("1500 m")
+        .assertTextContains("1.50")
   }
 
   @Test
