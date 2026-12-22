@@ -4,10 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -39,6 +37,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.github.se.pooltrack.model.entry.timestamp
 import com.github.se.pooltrack.ui.account.AccountButton
 import com.github.se.pooltrack.ui.components.PoolGlowBackground
+import com.github.se.pooltrack.ui.components.PoolPageHeader
 import com.github.se.pooltrack.ui.history.entry.AddEntryFab
 import com.github.se.pooltrack.ui.history.entry.AddPastEntrySheet
 import com.github.se.pooltrack.ui.history.entry.LinkBanner
@@ -56,7 +55,6 @@ import com.github.se.pooltrack.ui.history.list.indexOfDay
 import com.github.se.pooltrack.ui.history.list.weekLabel
 import com.github.se.pooltrack.ui.navigation.BottomNavigationMenu
 import com.github.se.pooltrack.ui.navigation.NavigationActions
-import com.github.se.pooltrack.ui.navigation.NavigationTestTags
 import com.github.se.pooltrack.ui.navigation.Tab
 import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.spacing
@@ -329,17 +327,7 @@ private val STICKY_HEADER_CLEARANCE = 56.dp
 /** The page header of the Figma `History` frames: the title and the account avatar. */
 @Composable
 internal fun HistoryHeader(trailing: @Composable RowScope.() -> Unit) {
-  Row(
-      modifier = Modifier.fillMaxWidth(),
-      verticalAlignment = Alignment.CenterVertically,
-  ) {
-    Text(
-        text = "History",
-        style = MaterialTheme.typography.headlineMedium,
-        modifier = Modifier.weight(1f).testTag(NavigationTestTags.TOP_BAR_TITLE),
-    )
-    trailing()
-  }
+  PoolPageHeader("History", trailing)
 }
 
 /** The `Empty` view: a calendar mark, two lines of text and an arrow pointing at the add button. */

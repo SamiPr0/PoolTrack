@@ -28,6 +28,7 @@ interface SubscriptionRepository {
       expiresAtEpochMilli: Long? = null,
       maxEntries: Int? = null,
       price: Double? = null,
+      name: String? = null,
   ): Subscription
 
   /**

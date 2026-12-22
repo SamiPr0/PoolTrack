@@ -43,13 +43,14 @@ class SubscriptionRepositoryFirestore(
       expiresAtEpochMilli: Long?,
       maxEntries: Int?,
       price: Double?,
+      name: String?,
   ): Subscription {
     pdfFiles.keepReadable(uri)
     val subscription =
         Subscription(
             id = UUID.randomUUID().toString(),
             uri = uri,
-            displayName = pdfFiles.displayNameOf(uri),
+            displayName = chosenName(name) ?: pdfFiles.displayNameOf(uri),
             addedAtEpochMilli = System.currentTimeMillis(),
             expiresAtEpochMilli = expiresAtEpochMilli,
             maxEntries = maxEntries,

@@ -89,6 +89,7 @@ class SubscriptionRepositoryLocal(
       expiresAtEpochMilli: Long?,
       maxEntries: Int?,
       price: Double?,
+      name: String?,
   ): Subscription {
     val uid = requireUid()
     val contentUri = uri.toUri()
@@ -97,7 +98,7 @@ class SubscriptionRepositoryLocal(
         Subscription(
             id = UUID.randomUUID().toString(),
             uri = uri,
-            displayName = context.contentResolver.displayNameOf(contentUri),
+            displayName = chosenName(name) ?: context.contentResolver.displayNameOf(contentUri),
             addedAtEpochMilli = System.currentTimeMillis(),
             expiresAtEpochMilli = expiresAtEpochMilli,
             maxEntries = maxEntries,
