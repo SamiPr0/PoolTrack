@@ -5,6 +5,7 @@ import com.github.se.pooltrack.model.entry.timestamp
 import com.github.se.pooltrack.model.subscription.Subscription
 import com.github.se.pooltrack.model.subscription.addedAt
 import com.github.se.pooltrack.model.subscription.expiresAt
+import com.github.se.pooltrack.model.swim.METERS_PER_KM
 import java.time.Instant
 import java.time.LocalDate
 import java.time.Period
@@ -105,8 +106,6 @@ data class HomeUiState(
 
 /** How many swims the Home list shows. */
 const val RECENT_SWIM_COUNT = 3
-
-private const val METERS_PER_KM = 1000.0
 
 /** Builds the [HomeUiState] for [entries] and [pass] as of [now], resolving days in [zone]. */
 fun computeHomeUiState(

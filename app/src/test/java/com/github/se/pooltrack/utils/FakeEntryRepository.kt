@@ -30,11 +30,6 @@ class FakeEntryRepository(initialEntries: List<Entry> = emptyList()) : EntryRepo
     entries.value = entries.value.filterNot { it.isSameEntryAs(entry) }
   }
 
-  override suspend fun recordSwimDuration(entry: Entry, durationMillis: Long) {
-    entries.value =
-        entries.value.map { if (it == entry) it.copy(swimDurationMillis = durationMillis) else it }
-  }
-
   override suspend fun recordSwimDistance(entry: Entry, meters: Int) {
     entries.value =
         entries.value.map {

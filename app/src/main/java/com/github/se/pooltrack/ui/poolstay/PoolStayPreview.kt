@@ -3,11 +3,9 @@ package com.github.se.pooltrack.ui.poolstay
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.github.se.pooltrack.model.entry.Entry
+import com.github.se.pooltrack.ui.components.MEDIUM_PHONE
 import com.github.se.pooltrack.ui.theme.PoolTrackTheme
 import java.time.Duration
-
-/** The Medium Phone: 411 x 914 dp at 420 dpi. */
-private const val MEDIUM_PHONE = "spec:width=411dp,height=914dp,dpi=420"
 
 private const val PREVIEW_ELAPSED_SECONDS = 55L
 private const val PREVIEW_REMAINING_SECONDS = 545L

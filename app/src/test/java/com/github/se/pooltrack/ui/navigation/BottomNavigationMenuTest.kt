@@ -8,12 +8,16 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertPositionInRootIsEqualTo
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
@@ -117,5 +121,30 @@ class BottomNavigationMenuTest {
 
     composeRule.onNodeWithText("tick 1").assertIsDisplayed()
     composeRule.onNodeWithTag(NavigationTestTags.BOTTOM_NAVIGATION_MENU).assertIsDisplayed()
+  }
+
+  @Test
+  fun duck_floatsOnTheBar_onlyAtTheDeepEnd() {
+    lateinit var depth: MutableState<WaterDepth>
+    composeRule.setContent {
+      PoolTrackTheme(darkTheme = false) {
+        depth = remember { mutableStateOf(WaterDepth.Surface) }
+        BottomNavigationMenu(selectedTab = Tab.Home, onTabSelected = {}, depth = depth.value)
+      }
+    }
+
+    listOf(WaterDepth.Surface, WaterDepth.Shallow, WaterDepth.Deep).forEach {
+      composeRule.runOnIdle { depth.value = it }
+      composeRule.onNodeWithTag(NavigationTestTags.BOTTOM_BAR_DUCK).assertDoesNotExist()
+    }
+
+    composeRule.runOnIdle { depth.value = WaterDepth.Abyss }
+    val bar =
+        composeRule
+            .onNodeWithTag(NavigationTestTags.BOTTOM_NAVIGATION_MENU)
+            .getUnclippedBoundsInRoot()
+    composeRule
+        .onNodeWithTag(NavigationTestTags.BOTTOM_BAR_DUCK)
+        .assertPositionInRootIsEqualTo(bar.left + 109.dp, bar.top - 18.dp)
   }
 }
