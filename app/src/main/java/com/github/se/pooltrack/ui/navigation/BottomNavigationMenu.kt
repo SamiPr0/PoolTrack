@@ -21,16 +21,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.components.RubberDuck
 import com.github.se.pooltrack.ui.components.poolHairlineBorder
 import com.github.se.pooltrack.ui.theme.WaterDepth
 import com.github.se.pooltrack.ui.theme.poolColors
-import com.github.se.pooltrack.ui.theme.spacing
 
 /**
  * One of the app's top-level, always-reachable destinations. A tab that is not selected shows its
@@ -84,6 +83,15 @@ private val BAR_HEIGHT = 72.dp
 /** The space left on each side of the tabs, so they sit towards the middle. */
 private val BAR_SIDE_PADDING = 48.dp
 
+private val TAB_TOP = 10.dp
+private val TAB_WIDTH = 50.dp
+private val TAB_ICON_SLOT_HEIGHT = 30.dp
+private val TAB_ICON_SIZE = 22.dp
+private val TAB_LABEL_GAP = 2.dp
+
+/** The rounded top corners of the water. */
+private val BAR_CORNER_RADIUS = 28.dp
+
 /** Where the duck floats, from the top-left corner of the water (the Figma frame). */
 private val DuckStart = 109.dp
 private val DuckTop = (-18).dp
@@ -92,7 +100,8 @@ private val DuckTop = (-18).dp
  * The bottom bar shared by every top-level screen, letting the user switch between them directly.
  * It is a body of water with rounded top corners and never hides, however the screen scrolls: it is
  * always the screen's `bottomBar`. The water gets darker the deeper it is ([depth]), and never red.
- * At [WaterDepth.Abyss] a rubber duck floats on the surface, half above the bar; it is decorative.
+ * Below the surface a pool tile sign says how deep the water is and bubbles rise in it. At
+ * [WaterDepth.Abyss] a rubber duck floats on the surface, half above the bar; it is decorative.
  */
 @Composable
 fun BottomNavigationMenu(
@@ -102,27 +111,34 @@ fun BottomNavigationMenu(
     depth: WaterDepth = WaterDepth.Surface,
 ) {
   val pool = MaterialTheme.poolColors
+  val bubble = pool.onWater.copy(alpha = bubbleAlpha(depth))
   Box(
-      modifier = modifier.fillMaxWidth().testTag(NavigationTestTags.BOTTOM_NAVIGATION_MENU),
+      modifier =
+          modifier
+              .fillMaxWidth()
+              .testTag(NavigationTestTags.BOTTOM_NAVIGATION_MENU)
+              .contentFade(MaterialTheme.colorScheme.background),
   ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = pool.waterAt(depth),
         contentColor = pool.onWater,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = RoundedCornerShape(topStart = BAR_CORNER_RADIUS, topEnd = BAR_CORNER_RADIUS),
         border = poolHairlineBorder(),
     ) {
       Row(
           modifier =
-              Modifier.navigationBarsPadding()
+              Modifier.fillMaxWidth()
+                  .drawBehind { drawBubbles(bubble) }
+                  .navigationBarsPadding()
                   .height(BAR_HEIGHT)
-                  .padding(horizontal = BAR_SIDE_PADDING),
+                  .padding(start = BAR_SIDE_PADDING, top = TAB_TOP, end = BAR_SIDE_PADDING),
           horizontalArrangement = Arrangement.SpaceBetween,
-          verticalAlignment = Alignment.CenterVertically,
       ) {
         bottomBarTabs.forEach { tab -> TabItem(tab, selected = tab == selectedTab, onTabSelected) }
       }
     }
+    if (depth != WaterDepth.Surface) DepthSign(depth)
     if (depth == WaterDepth.Abyss) {
       RubberDuck(
           modifier = Modifier.offset(DuckStart, DuckTop).testTag(NavigationTestTags.BOTTOM_BAR_DUCK)
@@ -136,21 +152,19 @@ private fun TabItem(tab: Tab, selected: Boolean, onTabSelected: (Tab) -> Unit) {
   Column(
       modifier =
           Modifier.testTag(tab.testTag)
-              .width(56.dp)
+              .width(TAB_WIDTH)
               .alpha(if (selected) 1f else INACTIVE_TAB_ALPHA)
-              .selectable(selected = selected, role = Role.Tab, onClick = { onTabSelected(tab) })
-              .padding(vertical = MaterialTheme.spacing.xs),
+              .selectable(selected = selected, role = Role.Tab, onClick = { onTabSelected(tab) }),
+      verticalArrangement = Arrangement.spacedBy(TAB_LABEL_GAP),
       horizontalAlignment = Alignment.CenterHorizontally,
   ) {
-    Icon(
-        imageVector = if (selected) tab.selectedIcon else tab.icon,
-        contentDescription = null,
-        modifier = Modifier.size(22.dp),
-    )
-    Text(
-        text = tab.name,
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = if (selected) FontWeight.SemiBold else null,
-    )
+    Box(Modifier.height(TAB_ICON_SLOT_HEIGHT), contentAlignment = Alignment.Center) {
+      Icon(
+          imageVector = if (selected) tab.selectedIcon else tab.icon,
+          contentDescription = null,
+          modifier = Modifier.size(TAB_ICON_SIZE),
+      )
+    }
+    Text(text = tab.name, style = MaterialTheme.typography.labelMedium)
   }
 }
