@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Keeps the issues closed by a pull request in step with it on the Dashboard board (a user-level
+// Keeps the issues closed by a pull request in step with it on the "me ~ Dashboard" board (project 3, a user-level
 // GitHub Project): In review when it is open for review, In development when it is a draft or was
 // closed without merge, Done when it was merged.
 //
@@ -13,7 +13,7 @@ import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 
 export const PROJECT_OWNER = "SamiPr0"
-export const PROJECT_NUMBER = 1
+export const PROJECT_NUMBER = 3
 export const STATUS_FIELD = "Status"
 export const STATUS = { DEVELOPMENT: "In development", REVIEW: "In review", DONE: "Done" }
 export const HANDLED_ACTIONS = ["opened", "reopened", "ready_for_review", "converted_to_draft", "closed"]

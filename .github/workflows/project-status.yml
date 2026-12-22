@@ -1,6 +1,6 @@
 name: Project status
 
-# Keeps the issues a pull request closes in step with it on the Dashboard board (see
+# Keeps the issues a pull request closes in step with it on the "me ~ Dashboard" board, project 3 (see
 # scripts/project-status.mjs). Needs the repository secret PROJECT_TOKEN (AGENTS.md); without it the
 # job passes with a notice. Same-repository pull requests only: a fork never gets the secret.
 
