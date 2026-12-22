@@ -162,6 +162,19 @@ class PdfThumbnailTest {
   }
 
   @Test
+  fun pdfPageCount_countsThePages() {
+    FakePdfRenderer.reset()
+    FakePdfRenderer.pageCount = 3
+    every { resolver.openFileDescriptor(uri, "r") } returns
+        ParcelFileDescriptor.open(
+            File.createTempFile("pass", ".pdf"),
+            ParcelFileDescriptor.MODE_READ_ONLY,
+        )
+
+    assertEquals(3, pdfPageCount(context, uri))
+  }
+
+  @Test
   fun pdfPageCount_isNull_whenTheFileCannotBeOpened() {
     every { resolver.openFileDescriptor(uri, "r") } returns null
     assertNull(pdfPageCount(context, uri))
