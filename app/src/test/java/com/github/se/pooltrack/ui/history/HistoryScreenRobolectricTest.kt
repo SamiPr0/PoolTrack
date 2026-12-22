@@ -380,7 +380,7 @@ class HistoryScreenRobolectricTest {
 
     assertEquals("pass", repository.storedEntries.single().subscriptionId)
     composeTestRule.onAllNodesWithTag(HistoryScreenTestTags.LINK_BANNER).assertCountEquals(0)
-    composeTestRule.onNodeWithText("Entries linked").assertIsDisplayed()
+    composeTestRule.onNodeWithText("1 entry linked").assertIsDisplayed()
 
     composeTestRule.onNodeWithText(HistoryScreenTestTags.UNDO_ADD_ACTION).performClick()
     composeTestRule.waitForIdle()

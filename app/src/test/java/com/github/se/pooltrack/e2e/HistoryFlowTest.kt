@@ -313,7 +313,7 @@ class HistoryFlowTest : EndToEndTest() {
     composeRule.onNodeWithText("Some entries aren't linked to a pass").assertIsDisplayed()
     click(HistoryScreenTestTags.LINK_BUTTON)
 
-    composeRule.onNodeWithText("Entries linked").assertIsDisplayed()
+    composeRule.onNodeWithText("2 entries linked").assertIsDisplayed()
     assertTrue(storedEntries().all { it.subscriptionId == "sub-1" })
     tag(HistoryScreenTestTags.LINK_BANNER).assertDoesNotExist()
 
@@ -331,7 +331,7 @@ class HistoryFlowTest : EndToEndTest() {
 
     composeRule.onNodeWithText("Some entries aren't linked to a pass").assertIsDisplayed()
     click(HistoryScreenTestTags.LINK_BUTTON)
-    composeRule.onNodeWithText("Entries linked").assertIsDisplayed()
+    composeRule.onNodeWithText("1 entry linked").assertIsDisplayed()
   }
 
   // ---------- entry details ----------
@@ -487,7 +487,7 @@ class HistoryFlowTest : EndToEndTest() {
     composeRule.onNodeWithText("Entry added").assertIsDisplayed()
     click(HistoryScreenTestTags.LINK_BUTTON)
 
-    composeRule.onNodeWithText("Entries linked").assertIsDisplayed()
+    composeRule.onNodeWithText("1 entry linked").assertIsDisplayed()
     assertEquals(2, storedEntries().size)
   }
 
@@ -499,7 +499,7 @@ class HistoryFlowTest : EndToEndTest() {
     openHistory()
 
     click(HistoryScreenTestTags.LINK_BUTTON)
-    composeRule.onNodeWithText("Entries linked").assertIsDisplayed()
+    composeRule.onNodeWithText("1 entry linked").assertIsDisplayed()
     addYesterdayAtNoon()
 
     composeRule.onNodeWithText("Entry added").assertIsDisplayed()
