@@ -120,7 +120,7 @@ fun PassDetailPage(
           modifier =
               Modifier.align(Alignment.BottomCenter)
                   .fillMaxWidth()
-                  .padding(bottom = spacing.lg)
+                  .padding(bottom = spacing.s20)
                   .testTag(SubscriptionScreenTestTags.SET_ACTIVE_BUTTON),
       )
     }

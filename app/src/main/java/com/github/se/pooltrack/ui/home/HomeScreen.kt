@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -172,6 +173,7 @@ fun HomeScreen(
       Column(
           modifier =
               Modifier.fillMaxSize()
+                  .nestedScroll(rememberPullTick())
                   .verticalScroll(scrollState)
                   .windowInsetsPadding(WindowInsets.statusBars)
                   .padding(

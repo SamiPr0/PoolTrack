@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import com.github.se.pooltrack.model.subscription.Subscription
 import com.github.se.pooltrack.model.subscription.pdf.renderPassFirstPage
 import com.github.se.pooltrack.ui.subscription.SubscriptionScreenTestTags
@@ -31,7 +32,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+@Config(qualifiers = "w411dp-h914dp")
 @RunWith(RobolectricTestRunner::class)
 class PassFormPageTest {
 
@@ -92,7 +95,7 @@ class PassFormPageTest {
     show()
 
     tag(SubscriptionScreenTestTags.THUMBNAIL).assertIsDisplayed()
-    tag(SubscriptionScreenTestTags.EDIT_NAME_FIELD).assertDoesNotExist()
+    tag(SubscriptionScreenTestTags.EDIT_NAME_FIELD).assertIsDisplayed()
     tag(SubscriptionScreenTestTags.EXPIRATION_NONE_BUTTON).assertIsSelected()
 
     save()
@@ -239,5 +242,15 @@ class PassFormPageTest {
     save()
 
     assertEquals(Saved("Summer pass", null, 5, null), saved.single())
+  }
+
+  @Test
+  fun addPage_savesTheTypedName() {
+    show()
+
+    tag(SubscriptionScreenTestTags.EDIT_NAME_FIELD).performTextReplacement("Winter pass")
+    save()
+
+    assertEquals("Winter pass", saved.single().name)
   }
 }
