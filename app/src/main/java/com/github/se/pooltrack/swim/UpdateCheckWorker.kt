@@ -1,6 +1,7 @@
 package com.github.se.pooltrack.swim
 
 import android.content.Context
+import androidx.core.content.edit
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -27,9 +28,7 @@ class UpdateCheckWorker(context: Context, params: WorkerParameters) :
             updateRepository = UpdateRepositoryProvider.repository,
             currentVersion = BuildConfig.VERSION_NAME,
             lastNotifiedVersion = { preferences.getString(KEY_NOTIFIED_VERSION, null) },
-            saveNotifiedVersion = {
-              preferences.edit().putString(KEY_NOTIFIED_VERSION, it).apply()
-            },
+            saveNotifiedVersion = { preferences.edit { putString(KEY_NOTIFIED_VERSION, it) } },
             notify = { SwimNotifications.postUpdateAvailable(applicationContext, it.version) },
         )
         .check()

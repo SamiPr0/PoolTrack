@@ -4,6 +4,7 @@ import com.github.se.pooltrack.model.entry.Entry
 import com.github.se.pooltrack.utils.FakeEntryRepository
 import java.time.Duration
 import java.time.Instant
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -12,6 +13,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class SwimReporterTest {
 
   private val enteredAt = Instant.parse("2026-10-05T10:00:00Z")

@@ -14,6 +14,7 @@ import com.github.se.pooltrack.model.update.UpdateRepository
 import com.github.se.pooltrack.model.update.UpdateRepositoryGithub
 import com.github.se.pooltrack.ui.navigation.NavigationTestTags
 import com.github.se.pooltrack.ui.update.UpdateRequiredScreenTestTags
+import com.github.se.pooltrack.utils.isWindowsHost
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.IOException
@@ -62,7 +63,7 @@ class UpdateOverTheNetworkFlowTest : EndToEndTest() {
         // Android's FileProvider rejects every file when the JVM runs on Windows (it matches paths
         // with '/'), which would crash the install step of a local run. The permission and
         // settings path of the real updater needs no FileProvider, so it always runs for real.
-        val onWindows = System.getProperty("os.name").startsWith("Windows")
+        val onWindows = isWindowsHost()
         return if (onWindows && canInstall()) InstallResult.STARTED else real.install(apk)
       }
     }

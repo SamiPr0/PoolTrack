@@ -12,8 +12,9 @@ PoolTrack — a Kotlin/Android app (`com.github.se.pooltrack`) built with Jetpac
 
 Where things live:
 
-- `model/` holds the data and repositories (on-device DataStore, Firebase auth and Firestore backup, ...).
+- `model/` holds the data and repositories (on-device DataStore, Firebase auth and Firestore, ...).
 - `ui/` holds the screens and their **ViewModels**.
+- `swim/` holds the foreground service, notifications and WorkManager workers.
 - `app/src/test/` holds the JVM unit tests; shared fakes are in its `utils/`. `app/src/androidTest/` holds the instrumented tests.
 
 ## Architecture rules

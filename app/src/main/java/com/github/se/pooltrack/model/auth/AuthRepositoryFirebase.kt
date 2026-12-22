@@ -1,5 +1,6 @@
 package com.github.se.pooltrack.model.auth
 
+import android.annotation.SuppressLint
 import android.content.Context
 import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
@@ -70,6 +71,7 @@ private fun FirebaseUser.toAuthUser() =
  * OAuth client in it (i.e. once Google sign-in is enabled in the Firebase console) - referencing it
  * directly would fail to compile until then.
  */
+@SuppressLint("DiscouragedApi")
 private fun Context.defaultWebClientIdOrNull(): String? {
   val resId = resources.getIdentifier("default_web_client_id", "string", packageName)
   return if (resId != 0) getString(resId) else null

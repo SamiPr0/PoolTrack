@@ -2,7 +2,7 @@ package com.github.se.pooltrack.e2e
 
 import android.Manifest
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -22,7 +22,6 @@ import com.github.se.pooltrack.utils.FakePassZoomRepository
 import com.github.se.pooltrack.utils.FakePdfFiles
 import com.github.se.pooltrack.utils.FakeUpdateRepository
 import com.github.se.pooltrack.utils.FirebaseTestApp
-import com.github.se.pooltrack.utils.MainDispatcherRule
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -38,8 +37,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 class MainActivityFlowTest {
 
-  @get:Rule(order = 0) val mainDispatcherRule = MainDispatcherRule()
-  @get:Rule(order = 1) val composeRule = createEmptyComposeRule()
+  @get:Rule val composeRule = createEmptyComposeRule()
 
   private val store = FakeDocumentStore()
   private val originalAuth by lazy { AuthRepositoryProvider.repository }

@@ -9,6 +9,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.net.toUri
 import com.github.se.pooltrack.model.subscription.pdf.renderPassFirstPage
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -25,7 +26,7 @@ internal suspend fun loadPassFirstPage(
     uri: String,
     dispatcher: CoroutineDispatcher,
     render: (Context, Uri) -> Bitmap? = ::renderPassFirstPage,
-): Bitmap? = withContext(dispatcher) { render(context, Uri.parse(uri)) }
+): Bitmap? = withContext(dispatcher) { render(context, uri.toUri()) }
 
 /**
  * The pass at [uri] (image or first PDF page), rendered off the main thread; null until it is

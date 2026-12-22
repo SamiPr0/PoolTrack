@@ -3,9 +3,9 @@ package com.github.se.pooltrack.model.update
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.provider.Settings
 import androidx.core.content.FileProvider
+import androidx.core.net.toUri
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
@@ -89,7 +89,7 @@ class UpdateRepositoryGithub(
       val settings =
           Intent(
                   Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                  Uri.parse("package:${context.packageName}"),
+                  "package:${context.packageName}".toUri(),
               )
               .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
       return launch(settings, InstallResult.PERMISSION_REQUIRED)
