@@ -51,6 +51,7 @@ import com.github.se.pooltrack.ui.navigation.Tab
 import com.github.se.pooltrack.ui.subscription.card.PASS_MIME_TYPES
 import com.github.se.pooltrack.ui.subscription.formatCooldown
 import com.github.se.pooltrack.ui.subscription.rememberRemainingCooldown
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.WaterDepth
 import com.github.se.pooltrack.ui.theme.spacing
 import java.time.LocalDate
@@ -87,7 +88,7 @@ fun waterDepthFor(scrolled: Int, max: Int): WaterDepth {
   }
 }
 
-private val BottomClearance = 96.dp
+private val BottomClearance = 92.dp
 
 /**
  * HomeScreen: the app's landing page. A greeting, when the user last swam, this week, the active
@@ -110,7 +111,6 @@ fun HomeScreen(
   val depth by remember {
     derivedStateOf { waterDepthFor(scrollState.value, scrollState.maxValue) }
   }
-  val expanded by remember { derivedStateOf { scrollState.value == 0 } }
 
   val pickPdfLauncher =
       rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
@@ -131,29 +131,32 @@ fun HomeScreen(
       snackbarHost = {
         SnackbarHost(snackbarHostState) { data -> PoolSnackbar(message = data.visuals.message) }
       },
-      floatingActionButton = {
-        // Stays clickable even while "locked" (rather than enabled = false) so tapping it can
-        // explain why, instead of silently doing nothing.
-        val cooldown = remainingCooldown
-        PassFab(
-            expanded = expanded,
-            locked = cooldown != null,
-            onClick = {
-              if (cooldown != null) {
-                coroutineScope.launch {
-                  snackbarHostState.showSnackbar(
-                      "Already entered the pool — reopen in ${formatCooldown(cooldown)}"
-                  )
-                }
-              } else if (viewModel.needsPdf) {
-                pickPdfLauncher.launch(PASS_MIME_TYPES)
-              } else {
-                navigationActions?.navigateTo(Screen.SubscriptionQuickView)
-              }
-            },
-            modifier = Modifier.testTag(HomeScreenTestTags.OPEN_SUBSCRIPTION_FAB),
-        )
-      },
+      floatingActionButton = floatingActionButton@{
+            // Stays clickable even while "locked" (rather than enabled = false) so tapping it can
+            // explain why, instead of silently doing nothing.
+            val cooldown = remainingCooldown
+            // No pass to show while loading, without a pass or once it expired.
+            if (state.isLoading || state.pass?.isExpired != false) return@floatingActionButton
+            PassFab(
+                locked = cooldown != null,
+                onClick = {
+                  if (cooldown != null) {
+                    coroutineScope.launch {
+                      snackbarHostState.showSnackbar(
+                          "Already entered the pool — reopen in ${formatCooldown(cooldown)}"
+                      )
+                    }
+                  } else if (viewModel.needsPdf) {
+                    pickPdfLauncher.launch(PASS_MIME_TYPES)
+                  } else {
+                    navigationActions?.navigateTo(Screen.SubscriptionQuickView)
+                  }
+                },
+                modifier =
+                    Modifier.padding(bottom = PoolDimens.FabLift)
+                        .testTag(HomeScreenTestTags.OPEN_SUBSCRIPTION_FAB),
+            )
+          },
   ) { paddingValues ->
     Box(modifier = Modifier.fillMaxSize().poolGlows()) {
       Column(
@@ -164,7 +167,7 @@ fun HomeScreen(
                   .padding(
                       start = MaterialTheme.spacing.lg,
                       end = MaterialTheme.spacing.lg,
-                      top = MaterialTheme.spacing.lg,
+                      top = PoolDimens.PageTop,
                       bottom = paddingValues.calculateBottomPadding() + BottomClearance,
                   ),
           verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.lg),

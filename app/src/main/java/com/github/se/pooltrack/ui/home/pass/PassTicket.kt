@@ -21,6 +21,7 @@ import com.github.se.pooltrack.ui.components.PoolCard
 import com.github.se.pooltrack.ui.home.CardPaddingVertical
 import com.github.se.pooltrack.ui.home.state.PassKind
 import com.github.se.pooltrack.ui.home.state.PassSummary
+import com.github.se.pooltrack.ui.theme.poolColors
 import com.github.se.pooltrack.ui.theme.spacing
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -31,7 +32,7 @@ import kotlin.math.ceil
 const val PASS_SEGMENTS = 12
 private val SegmentGap = 3.dp
 private val SegmentHeight = 8.dp
-private const val USED_ALPHA = 0.35f
+private const val USED_ALPHA = 0.3f
 
 private fun LocalDate.format(locale: Locale): String =
     format(DateTimeFormatter.ofPattern("d MMM yyyy", locale))
@@ -96,7 +97,7 @@ fun PassTicket(
         Text(
             text = passLabel(pass, locale),
             style = MaterialTheme.typography.labelMedium,
-            color = if (pass.isExpired) scheme.secondary else scheme.tertiary,
+            color = if (pass.isExpired) scheme.error else scheme.tertiary,
         )
         Text(
             text = passHeadline(pass, locale),
@@ -132,7 +133,7 @@ private fun PassSegments(left: Int) {
                   .height(SegmentHeight)
                   .then(if (isLeft) Modifier else Modifier.alpha(USED_ALPHA))
                   .clip(RoundedCornerShape(MaterialTheme.spacing.xxs))
-                  .background(if (isLeft) scheme.primary else scheme.outlineVariant)
+                  .background(if (isLeft) scheme.primary else MaterialTheme.poolColors.barMuted)
       )
     }
   }

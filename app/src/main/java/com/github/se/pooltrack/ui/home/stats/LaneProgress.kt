@@ -16,6 +16,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.theme.poolColors
 import com.github.se.pooltrack.ui.theme.spacing
@@ -25,15 +26,33 @@ private val LaneHeight = 44.dp
 private val RopeThickness = 3.dp
 private val RopeSegment = 16.dp
 private val TileWidth = 72.dp
-private const val ROPE_ALPHA = 0.85f
-private const val TILE_LINE_ALPHA = 0.12f
-private const val BACKGROUND_ALPHA = 0.65f
+private const val ROPE_ALPHA = 0.9f
+private const val TILE_LINE_ALPHA = 0.1f
+private const val BACKGROUND_ALPHA = 0.6f
 private val LineWidth = 1.dp
-private val SwimmerBodyWidth = 26.dp
-private val SwimmerBodyHeight = 8.dp
-private val SwimmerCapRadius = 5.dp
-private const val PROGRESS_ALPHA = 0.95f
-private const val BORDER_ALPHA = 0.45f
+/** How far behind the filled end of the lane the swimmer's box starts, and its height. */
+private val SwimmerReach = 53.dp
+private val SwimmerHeight = 30.dp
+private val SwimmerSplashes =
+    listOf(
+        SwimmerPart(2, 8, 6, 6, alpha = 0.6f),
+        SwimmerPart(-6, 13, 5, 5, alpha = 0.5f),
+        SwimmerPart(-12, 6, 4, 4, alpha = 0.4f),
+        SwimmerPart(-4, 19, 4, 4, alpha = 0.3f),
+    )
+/** The two legs, the arm pulling back and the arm reaching forward. */
+private val SwimmerLimbs =
+    listOf(
+        SwimmerPart(6, 10, 14, 4, alpha = 0.8f),
+        SwimmerPart(6, 16, 14, 4, alpha = 0.8f),
+        SwimmerPart(22, 20, 16, 4, alpha = 0.9f),
+        SwimmerPart(44, 6, 20, 4, alpha = 0.9f),
+    )
+private val SwimmerTorso = SwimmerPart(18, 9, 28, 12, alpha = 0.9f)
+private val SwimmerCap = SwimmerPart(42, 8, 13, 13)
+private val SwimmerPompom = SwimmerPart(41, 12, 4, 4)
+private const val PROGRESS_ALPHA = 0.9f
+private const val BORDER_ALPHA = 0.4f
 
 /** "Best month 10 km": [km] without decimals when it is whole, else with one. */
 fun bestMonthLabel(km: Double, locale: Locale = Locale.getDefault()): String {
@@ -80,7 +99,7 @@ fun LaneProgress(
         x += TileWidth.toPx()
       }
       drawRopes(pool.accentRed, pool.laneWhite)
-      drawSwimmer(progress, pool.accentRed, pool.laneWhite)
+      drawSwimmer(progress, scheme.onSurface, pool.accentRed)
       drawRoundRect(
           pool.laneBright.copy(alpha = BORDER_ALPHA),
           cornerRadius = radius,
@@ -118,17 +137,42 @@ private fun DrawScope.drawRopes(red: Color, white: Color) {
   }
 }
 
-/** A small swimmer (a cap and a body) whose head is at [headX]. */
-private fun DrawScope.drawSwimmer(headX: Float, cap: Color, body: Color) {
-  val bodyWidth = SwimmerBodyWidth.toPx()
-  val bodyHeight = SwimmerBodyHeight.toPx()
-  val centerY = size.height / 2
-  val left = (headX - bodyWidth).coerceAtLeast(0f)
-  drawRoundRect(
-      body,
-      topLeft = Offset(left, centerY - bodyHeight / 2),
-      size = Size(bodyWidth, bodyHeight),
-      cornerRadius = CornerRadius(bodyHeight / 2),
+/**
+ * The swimmer of the lane, drawn in its own 70x30 box whose head sits at [headX]: splashes behind,
+ * the legs, the torso, both arms and a red cap with its pompom.
+ */
+private fun DrawScope.drawSwimmer(headX: Float, body: Color, cap: Color) {
+  val left = (headX - SwimmerReach.toPx()).coerceAtLeast(0f)
+  val top = (size.height - SwimmerHeight.toPx()) / 2
+  translate(left, top) {
+    SwimmerSplashes.forEach { oval(body, it) }
+    SwimmerLimbs.forEach { limb ->
+      drawRoundRect(
+          body.copy(alpha = limb.alpha),
+          topLeft = Offset(limb.x.dp.toPx(), limb.y.dp.toPx()),
+          size = Size(limb.width.dp.toPx(), limb.height.dp.toPx()),
+          cornerRadius = CornerRadius(limb.height.dp.toPx() / 2),
+      )
+    }
+    oval(body, SwimmerTorso)
+    oval(cap, SwimmerCap)
+    oval(body, SwimmerPompom)
+  }
+}
+
+/** A part of the swimmer: its box in dp and how opaque it is. */
+private class SwimmerPart(
+    val x: Int,
+    val y: Int,
+    val width: Int,
+    val height: Int,
+    val alpha: Float = 1f,
+)
+
+private fun DrawScope.oval(color: Color, part: SwimmerPart) {
+  drawOval(
+      color.copy(alpha = part.alpha),
+      topLeft = Offset(part.x.dp.toPx(), part.y.dp.toPx()),
+      size = Size(part.width.dp.toPx(), part.height.dp.toPx()),
   )
-  drawCircle(cap, radius = SwimmerCapRadius.toPx(), center = Offset(left + bodyWidth, centerY))
 }

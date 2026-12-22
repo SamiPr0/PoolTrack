@@ -22,14 +22,13 @@ import com.github.se.pooltrack.ui.components.SectionHeader
 import com.github.se.pooltrack.ui.home.SwimTileSize
 import com.github.se.pooltrack.ui.theme.spacing
 
-private const val PLACEHOLDER_ROWS = 2
+private const val PLACEHOLDER_ROWS = 3
 private val TitleLineHeight = 10.dp
 private val SubtitleLineHeight = 8.dp
 private val DistanceLineWidth = 40.dp
-/** Widths of the placeholder lines as a share of the room they have. */
-private const val TITLE_LINE_SHARE = 0.7f
-private const val SUBTITLE_LINE_SHARE = 0.4f
-private const val PLACEHOLDER_ALPHA = 0.6f
+private val TitleLineWidth = 120.dp
+private val SubtitleLineWidth = 70.dp
+private val RowVerticalPadding = 14.dp
 
 /**
  * What Home shows under the title "Your swims will show up here" while nothing was logged: a card
@@ -44,13 +43,11 @@ fun SwimsPlaceholder(modifier: Modifier = Modifier) {
       verticalArrangement = Arrangement.spacedBy(spacing.lg),
   ) {
     SectionHeader(title = "Your swims will show up here")
-    PoolCard(Modifier, scheme.surfaceContainer.copy(alpha = PLACEHOLDER_ALPHA)) {
-      Column(
-          modifier = Modifier.padding(spacing.lg),
-          verticalArrangement = Arrangement.spacedBy(spacing.lg),
-      ) {
+    PoolCard(Modifier) {
+      Column {
         repeat(PLACEHOLDER_ROWS) {
           Row(
+              modifier = Modifier.padding(horizontal = spacing.lg, vertical = RowVerticalPadding),
               horizontalArrangement = Arrangement.spacedBy(spacing.md),
               verticalAlignment = Alignment.CenterVertically,
           ) {
@@ -60,11 +57,11 @@ fun SwimsPlaceholder(modifier: Modifier = Modifier) {
                 verticalArrangement = Arrangement.spacedBy(spacing.sm),
             ) {
               Block(
-                  Modifier.fillMaxWidth(TITLE_LINE_SHARE).height(TitleLineHeight),
+                  Modifier.width(TitleLineWidth).height(TitleLineHeight),
                   MaterialTheme.shapes.extraSmall,
               )
               Block(
-                  Modifier.fillMaxWidth(SUBTITLE_LINE_SHARE).height(SubtitleLineHeight),
+                  Modifier.width(SubtitleLineWidth).height(SubtitleLineHeight),
                   MaterialTheme.shapes.extraSmall,
               )
             }
