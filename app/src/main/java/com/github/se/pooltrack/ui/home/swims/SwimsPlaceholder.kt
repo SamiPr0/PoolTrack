@@ -36,7 +36,6 @@ private val RowVerticalPadding = 14.dp
  */
 @Composable
 fun SwimsPlaceholder(modifier: Modifier = Modifier) {
-  val scheme = MaterialTheme.colorScheme
   val spacing = MaterialTheme.spacing
   Column(
       modifier = modifier.fillMaxWidth(),
