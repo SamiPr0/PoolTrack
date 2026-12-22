@@ -14,8 +14,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.materialIcon
-import androidx.compose.material.icons.materialPath
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -28,11 +26,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.R
 import com.github.se.pooltrack.model.subscription.Subscription
 import com.github.se.pooltrack.ui.components.PoolButton
 import com.github.se.pooltrack.ui.components.PoolDatePickerDialog
@@ -313,7 +312,7 @@ private fun EntriesField(entriesText: String, onChange: (String) -> Unit) {
           modifier = Modifier.testTag(SubscriptionScreenTestTags.ENTRIES_MINUS),
       ) {
         Icon(
-            RemoveIcon,
+            painterResource(R.drawable.ic_remove),
             contentDescription = "Fewer entries",
             modifier = Modifier.size(STEP_ICON_SIZE),
         )
@@ -355,17 +354,5 @@ private const val MIN_ENTRIES = 1
 
 private val STEP_ICON_SIZE = 20.dp
 
-/** The minus of the stepper; the core icon set has none. */
-private val RemoveIcon: ImageVector by lazy {
-  materialIcon(name = "Remove") {
-    materialPath {
-      moveTo(5f, 11f)
-      horizontalLineToRelative(14f)
-      verticalLineToRelative(2f)
-      horizontalLineToRelative(-14f)
-      close()
-    }
-  }
-}
 /** Size of the round minus and plus buttons of the entries field. */
 private val STEP_BUTTON_SIZE = 36.dp
