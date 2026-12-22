@@ -48,6 +48,7 @@ import com.github.se.pooltrack.ui.subscription.card.PickedFileRow
 import com.github.se.pooltrack.ui.subscription.card.addedDateFormatter
 import com.github.se.pooltrack.ui.subscription.card.rememberPickedFile
 import com.github.se.pooltrack.ui.theme.PillShape
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.spacing
 import java.math.BigDecimal
 import java.time.Instant
@@ -130,7 +131,7 @@ fun PassFormPage(
       modifier =
           modifier
               .fillMaxSize()
-              .padding(horizontal = spacing.lg)
+              .padding(start = spacing.lg, top = PoolDimens.PageTop, end = spacing.lg)
               .testTag(SubscriptionScreenTestTags.FORM_PAGE)
   ) {
     PoolTopBar(

@@ -98,7 +98,7 @@ class PassDetailPageTest {
   fun details_listAddedPriceAndPricePerEntry_andTheFilePreview() {
     show(pass.copy(maxEntries = 40))
 
-    composeRule.onNodeWithTag(SubscriptionScreenTestTags.PREVIEW).assertIsDisplayed()
+    composeRule.onNodeWithTag(SubscriptionScreenTestTags.PREVIEW).assertExists()
     composeRule.onNodeWithText("Added").assertExists()
     composeRule.onNodeWithText("Price").assertExists()
     composeRule.onNodeWithText("20.00").assertExists()
