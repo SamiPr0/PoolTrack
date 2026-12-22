@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInfo
 import android.provider.Settings
 import androidx.test.core.app.ApplicationProvider
 import com.github.se.pooltrack.utils.isWindowsHost
@@ -281,6 +282,22 @@ class UpdateRepositoryGithubTest {
 
     assertEquals("The download is not an update of this app", error.exceptionOrNull()?.message)
     assertEquals(emptyList<File>(), updatesDir().listFiles()?.toList())
+  }
+
+  @Test
+  fun download_keepsTheApk_whenAndroidReadsThisAppsPackageInIt() = runTest {
+    serve(apkUrl, apkBytes)
+    val apk = File(updatesDir(), "PoolTrack-1.2.0.apk")
+    shadowOf(context.packageManager)
+        .setPackageArchiveInfo(
+            apk.path,
+            PackageInfo().also { it.packageName = context.packageName },
+        )
+    val real = UpdateRepositoryGithub(context, http, apiUrl, prefix, UnconfinedTestDispatcher())
+
+    val statuses = real.download(update).toList()
+
+    assertEquals(DownloadStatus.Finished(apk), statuses.last())
   }
 
   @Test
