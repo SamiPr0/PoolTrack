@@ -16,7 +16,6 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -45,6 +44,7 @@ import com.github.se.pooltrack.utils.FakeAuthRepository
 import com.github.se.pooltrack.utils.FakeEntryRepository
 import com.github.se.pooltrack.utils.FakeSubscriptionRepository
 import com.github.se.pooltrack.utils.MainDispatcherRule
+import com.github.se.pooltrack.utils.awaitContentDescription
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
@@ -60,9 +60,6 @@ import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-
-/** How long to wait for the pass preview to be rendered off the main thread. */
-private const val PREVIEW_TIMEOUT_MILLIS = 5_000L
 
 // Tall screen so the list, the pinned card and the FAB are all on screen.
 @Config(qualifiers = "w400dp-h1600dp")
@@ -444,13 +441,7 @@ class SubscriptionScreenTest {
     setScreen()
 
     tag(SubscriptionScreenTestTags.EMPTY_ADD_BUTTON).performClick()
-    // The page is rendered off the main thread, so waitForIdle alone can return before it is shown.
-    composeRule.waitUntil(PREVIEW_TIMEOUT_MILLIS) {
-      composeRule
-          .onAllNodesWithContentDescription("Pass preview")
-          .fetchSemanticsNodes()
-          .isNotEmpty()
-    }
+    composeRule.awaitContentDescription("Pass preview")
 
     composeRule.onNodeWithContentDescription("Pass preview").assertIsDisplayed()
     assertEquals(listOf(pdfUri.toString()), renderedUris.distinct())

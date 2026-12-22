@@ -10,7 +10,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import com.github.se.pooltrack.model.subscription.pdf.renderPassFirstPage
 import com.github.se.pooltrack.ui.subscription.SubscriptionScreenTestTags
 import com.github.se.pooltrack.ui.theme.PoolTrackTheme
+import com.github.se.pooltrack.utils.ASYNC_RENDER_TIMEOUT_MILLIS
 import com.github.se.pooltrack.utils.MainDispatcherRule
+import com.github.se.pooltrack.utils.awaitContentDescription
 import io.mockk.every
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
@@ -51,9 +53,8 @@ class PassPreviewTest {
       PoolTrackTheme(darkTheme = false) { PassPreview(uri = "content://pass/1") }
     }
 
-    composeRule.waitUntil(5_000) { rendered.isNotEmpty() }
+    composeRule.awaitContentDescription("Pass file")
     composeRule.onNodeWithTag(SubscriptionScreenTestTags.PREVIEW).assertIsDisplayed()
-    composeRule.onNodeWithContentDescription("Pass file").assertExists()
   }
 
   @Test
@@ -63,7 +64,8 @@ class PassPreviewTest {
       PoolTrackTheme(darkTheme = true) { PassPreview(uri = "content://pass/2", Modifier) }
     }
 
-    composeRule.waitUntil(5_000) { rendered.isNotEmpty() }
+    composeRule.waitUntil(ASYNC_RENDER_TIMEOUT_MILLIS) { rendered.isNotEmpty() }
+    composeRule.waitForIdle()
     composeRule.onNodeWithTag(SubscriptionScreenTestTags.PREVIEW).assertIsDisplayed()
     composeRule.onNodeWithContentDescription("Pass file").assertDoesNotExist()
   }

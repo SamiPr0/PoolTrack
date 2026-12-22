@@ -21,10 +21,12 @@ import com.github.se.pooltrack.model.subscription.zoom.PassZoomRepositoryProvide
 import com.github.se.pooltrack.ui.navigation.NavigationActions
 import com.github.se.pooltrack.ui.navigation.NavigationTestTags
 import com.github.se.pooltrack.ui.subscription.SubscriptionViewModel
+import com.github.se.pooltrack.utils.ASYNC_RENDER_TIMEOUT_MILLIS
 import com.github.se.pooltrack.utils.FakeEntryRepository
 import com.github.se.pooltrack.utils.FakePassZoomRepository
 import com.github.se.pooltrack.utils.FakeSubscriptionRepository
 import com.github.se.pooltrack.utils.MainDispatcherRule
+import com.github.se.pooltrack.utils.awaitTag
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
@@ -47,9 +49,6 @@ private const val PINCH_START_GAP = 20f
 
 /** How far each finger ends from the centre of a pinch, in px. */
 private const val PINCH_END_GAP = 80f
-
-/** How long to wait for the stubbed page render, in ms. */
-private const val RENDER_TIMEOUT_MILLIS = 5_000L
 
 /** The side of the stubbed page bitmap, in px. */
 private const val STUB_PAGE_SIZE = 4
@@ -104,14 +103,8 @@ class SubscriptionQuickViewScreenTest {
   private fun entryAgo(ago: Duration) =
       Entry(Instant.now().minus(ago).toEpochMilli(), subscriptionId = subscription.id)
 
-  private fun waitForPdfImage() {
-    composeTestRule.waitUntil(RENDER_TIMEOUT_MILLIS) {
-      composeTestRule
-          .onAllNodesWithTag(SubscriptionQuickViewScreenTestTags.PDF_IMAGE)
-          .fetchSemanticsNodes()
-          .isNotEmpty()
-    }
-  }
+  private fun waitForPdfImage() =
+      composeTestRule.awaitTag(SubscriptionQuickViewScreenTestTags.PDF_IMAGE)
 
   private val screenBrightness: Float
     get() = composeTestRule.activity.window.attributes.screenBrightness
@@ -136,7 +129,7 @@ class SubscriptionQuickViewScreenTest {
     every { renderPassFirstPage(any(), any()) } returns null
     show(awaitPass = false)
 
-    verify(timeout = RENDER_TIMEOUT_MILLIS) { renderPassFirstPage(any(), any()) }
+    verify(timeout = ASYNC_RENDER_TIMEOUT_MILLIS) { renderPassFirstPage(any(), any()) }
     composeTestRule.waitForIdle()
     composeTestRule
         .onNodeWithTag(SubscriptionQuickViewScreenTestTags.LOADING_INDICATOR)

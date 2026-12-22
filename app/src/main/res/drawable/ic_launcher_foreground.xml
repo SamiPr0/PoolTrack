@@ -8,14 +8,21 @@
     <path
         android:pathData="M32,42V36a4,4 0 0 1 4,-4H42M66,32H72a4,4 0 0 1 4,4V42M76,66V72a4,4 0 0 1 -4,4H66M42,76H36a4,4 0 0 1 -4,-4V66"
         android:strokeWidth="4"
-        android:strokeColor="#FFFFFFFF"
+        android:strokeColor="@color/logo_scanner"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- Snowflake: the Christmas pool. Six arms with two small branches each. -->
+    <path
+        android:pathData="M54,49L65,49M60.5,49L63.05,46.45M60.5,49L63.05,51.55M54,49L59.5,58.53M57.25,54.63L60.73,55.56M57.25,54.63L56.32,58.11M54,49L48.5,58.53M50.75,54.63L51.68,58.11M50.75,54.63L47.27,55.56M54,49L43,49M47.5,49L44.95,51.55M47.5,49L44.95,46.45M54,49L48.5,39.47M50.75,43.37L47.27,42.44M50.75,43.37L51.68,39.89M54,49L59.5,39.47M57.25,43.37L56.32,39.89M57.25,43.37L60.73,42.44"
+        android:strokeWidth="3"
+        android:strokeColor="@color/logo_snowflake"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <!-- Pool water. -->
     <path
-        android:pathData="M40,45q3.5,-4 7,0t7,0t7,0t7,0M40,54q3.5,-4 7,0t7,0t7,0t7,0M40,63q3.5,-4 7,0t7,0t7,0t7,0"
+        android:pathData="M42,68q3,-3.5 6,0q3,3.5 6,0q3,-3.5 6,0q3,3.5 6,0"
         android:strokeWidth="3.4"
-        android:strokeColor="#FFFFFFFF"
+        android:strokeColor="@color/logo_wave"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
 </vector>

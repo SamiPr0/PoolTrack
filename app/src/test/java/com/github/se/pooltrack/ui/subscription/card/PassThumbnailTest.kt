@@ -9,7 +9,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import com.github.se.pooltrack.model.subscription.pdf.renderPassFirstPage
 import com.github.se.pooltrack.ui.subscription.SubscriptionScreenTestTags
 import com.github.se.pooltrack.ui.theme.PoolTrackTheme
+import com.github.se.pooltrack.utils.ASYNC_RENDER_TIMEOUT_MILLIS
 import com.github.se.pooltrack.utils.MainDispatcherRule
+import com.github.se.pooltrack.utils.awaitContentDescription
 import io.mockk.every
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
@@ -53,9 +55,8 @@ class PassThumbnailTest {
   fun rendersTheFirstPageOfThePass_asAnImage() {
     show("content://pass/1")
 
-    composeRule.waitUntil(5_000) { rendered.isNotEmpty() }
+    composeRule.awaitContentDescription("Pass preview")
     composeRule.onNodeWithTag(SubscriptionScreenTestTags.THUMBNAIL).assertIsDisplayed()
-    composeRule.onNodeWithContentDescription("Pass preview").assertExists()
     assertEquals(listOf("content://pass/1"), rendered)
   }
 
@@ -65,7 +66,8 @@ class PassThumbnailTest {
 
     show("content://pass/2")
 
-    composeRule.waitUntil(5_000) { rendered.isNotEmpty() }
+    composeRule.waitUntil(ASYNC_RENDER_TIMEOUT_MILLIS) { rendered.isNotEmpty() }
+    composeRule.waitForIdle()
     composeRule.onNodeWithTag(SubscriptionScreenTestTags.THUMBNAIL).assertIsDisplayed()
     composeRule.onNodeWithContentDescription("Pass preview").assertDoesNotExist()
   }
