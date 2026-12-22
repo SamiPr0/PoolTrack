@@ -6,7 +6,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.PoolTrackTheme
 import org.junit.Rule
@@ -25,10 +29,10 @@ class PoolStatusScrimTest {
   @Test
   fun endsWhereThePageContentStarts() {
     composeRule.setContent {
-      PoolTrackTheme(darkTheme = true) {
-        PoolStatusScrim(Modifier.testTag(TAG), statusBarHeight = StatusBarHeight)
-      }
+      PoolTrackTheme(darkTheme = true) { PoolStatusScrim(Modifier.testTag(TAG)) }
     }
+
+    showStatusBar(StatusBarHeight)
 
     composeRule.onNodeWithTag(TAG).assertHeightIsEqualTo(StatusBarHeight + PoolDimens.PageTop)
   }
@@ -40,5 +44,17 @@ class PoolStatusScrimTest {
     }
 
     composeRule.onNodeWithTag(TAG).assertHeightIsEqualTo(PoolDimens.PageTop)
+  }
+
+  /** Robolectric has no system bars: send the window the insets a device would. */
+  private fun showStatusBar(height: Dp) {
+    val top = with(composeRule.density) { height.roundToPx() }
+    val insets =
+        WindowInsetsCompat.Builder()
+            .setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, top, 0, 0))
+            .build()
+    composeRule.runOnUiThread {
+      ViewCompat.dispatchApplyWindowInsets(composeRule.activity.window.decorView, insets)
+    }
   }
 }

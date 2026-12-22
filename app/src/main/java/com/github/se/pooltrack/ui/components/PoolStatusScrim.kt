@@ -11,7 +11,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.unit.Dp
 import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.poolColors
 
@@ -25,10 +24,8 @@ private const val SCRIM_HOLD_ALPHA = 0.95f
  * content, so it never dims a page that is not scrolled.
  */
 @Composable
-fun PoolStatusScrim(
-    modifier: Modifier = Modifier,
-    statusBarHeight: Dp = WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
-) {
+fun PoolStatusScrim(modifier: Modifier = Modifier) {
+  val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
   val color = MaterialTheme.poolColors.scrimTop
   val height = statusBarHeight + PoolDimens.PageTop
   Box(
