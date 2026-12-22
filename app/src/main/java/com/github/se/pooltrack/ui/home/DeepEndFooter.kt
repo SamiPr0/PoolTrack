@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.components.PROGRESS_END
 import com.github.se.pooltrack.ui.components.PoolCard
 import com.github.se.pooltrack.ui.components.poolHairlineBorder
 import com.github.se.pooltrack.ui.theme.PillShape
@@ -44,9 +45,6 @@ import java.time.Clock
 import java.time.LocalDate
 
 private val FooterHeight = 204.dp
-
-/** How far the gift is open when its message starts to show: 500 ms into the opening. */
-private const val MESSAGE_AT = 5f / 7f
 private val TileSize = 34.dp
 private val TileStep = 37.dp
 private val TileInset = 1.dp
@@ -79,9 +77,9 @@ private const val VIGNETTE_RADIUS = 0.75f
 
 /**
  * The end of Home (`Deep end footer` of the Figma file): a dark pool floor with a lane line, a
- * joke, a [SunkenTree] and a button, [onSwimBackUp], that takes the user back to the top. From 24
- * to 26 December (by [clock]) the tree's gift opens and its message replaces the joke, until the
- * footer leaves the screen. It grows when large text needs the room.
+ * joke, a [SunkenTree] and a button, [onSwimBackUp], that takes the user back to the top. At
+ * Christmas (see [isChristmas], by [clock]) the tree's gift opens and its message replaces the
+ * joke, until the footer leaves the screen. It grows when large text needs the room.
  */
 @Composable
 fun DeepEndFooter(
@@ -114,7 +112,7 @@ fun DeepEndFooter(
                     }
                     .graphicsLayer {
                       if (showMessage) {
-                        alpha = (gift.openness - MESSAGE_AT) / (1f - MESSAGE_AT)
+                        alpha = (gift.openness - MESSAGE_AT) / (PROGRESS_END - MESSAGE_AT)
                       }
                     },
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.s6),

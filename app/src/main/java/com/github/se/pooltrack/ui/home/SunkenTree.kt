@@ -39,6 +39,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.components.PROGRESS_END
+import com.github.se.pooltrack.ui.components.PROGRESS_START
 import com.github.se.pooltrack.ui.components.rememberMotionEnabled
 import com.github.se.pooltrack.ui.theme.poolColors
 import kotlinx.coroutines.launch
@@ -106,16 +108,16 @@ internal fun SunkenTree(
   val pool = MaterialTheme.poolColors
   val background = MaterialTheme.colorScheme.background
   val primary = MaterialTheme.colorScheme.primary
-  val burst = remember { Animatable(1f) }
-  val bursting by remember { derivedStateOf { burst.value < 1f } }
+  val burst = remember { Animatable(PROGRESS_END) }
+  val bursting by remember { derivedStateOf { burst.value < PROGRESS_END } }
   val scope = rememberCoroutineScope()
   val motion = rememberMotionEnabled()
   val openable = christmas && !gift.isOpened
   val pulse = if (openable && motion) rememberPulse() else null
   val burstOnTap: () -> Unit = {
     scope.launch {
-      burst.snapTo(0f)
-      burst.animateTo(1f, tween(BURST_MILLIS, easing = LinearEasing))
+      burst.snapTo(PROGRESS_START)
+      burst.animateTo(PROGRESS_END, tween(BURST_MILLIS, easing = LinearEasing))
     }
   }
   val interaction = remember { MutableInteractionSource() }
@@ -124,7 +126,7 @@ internal fun SunkenTree(
       // Everything below is in the units of the Figma frame.
       scale(size.width / TreeWidth.value, size.height / TreeHeight.value, Offset.Zero) {
         val openness = gift.openness
-        val brightness = pulse?.value ?: 1f
+        val brightness = pulse?.value ?: PROGRESS_END
         if (christmas) drawGiftHalos(pool.glowFab, openness, brightness)
         drawTreeAndTrunk(background)
         drawOrnaments(pool.highlight, pool.accentRed)
@@ -172,7 +174,7 @@ private fun rememberPulse(): State<Float> =
     rememberInfiniteTransition(label = "gift")
         .animateFloat(
             initialValue = PULSE_LOW,
-            targetValue = 1f,
+            targetValue = PROGRESS_END,
             animationSpec =
                 infiniteRepeatable(tween(PULSE_MILLIS), repeatMode = RepeatMode.Reverse),
             label = "giftPulse",

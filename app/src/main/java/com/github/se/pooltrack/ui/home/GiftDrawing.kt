@@ -2,6 +2,7 @@ package com.github.se.pooltrack.ui.home
 
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -13,6 +14,8 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
+import com.github.se.pooltrack.ui.components.PROGRESS_END
+import com.github.se.pooltrack.ui.components.PROGRESS_START
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -26,10 +29,9 @@ private const val GIFT_SHADE_ALPHA = 0.18f
 private const val BOW_TILT_DEGREES = 22f
 
 private const val STAR_VERTICES = 10
+/** Where the first point of a star is, in radians: straight up. */
+private const val STAR_START_ANGLE = -PI / 2
 private const val STAR_INNER_RATIO = 0.5f
-
-/** The lid is half off (the `Opening` frame) after this much of the opening. */
-private const val OPENING_STAGE = 3f / 7f
 
 /** The lid's move and turn (anticlockwise) in the `Opening` and `Open` frames. */
 private val LidOpening = LidPose(dx = 3f, dy = -5f, degrees = 12f)
@@ -58,10 +60,25 @@ private val OpenBubbles =
 
 private val BubbleStroke = 1.5.dp
 
+/** The parts of the gift, as in its Figma frame. */
+private val Shadow = Rect(Offset(1.5f, 34f), Size(39f, 7f))
+private val Box = Rect(Offset(4.5f, 14f), Size(33f, 22f))
+private val BoxCorner = CornerRadius(3f)
+private val Shade = Rect(Offset(4.5f, 32f), Size(33f, 4f))
+private val ShadeCorner = CornerRadius(1.5f)
+private val BoxRibbon = Rect(Offset(18.5f, 14f), Size(5f, 22f))
+private val InsideLight = Rect(Offset(6.5f, 13f), Size(29f, 4f))
+private val Lid = Rect(Offset(3f, 10f), Size(36f, 7f))
+private val LidCorner = CornerRadius(2.5f)
+private val LidRibbon = Rect(Offset(18.5f, 10f), Size(5f, 7f))
+private val LeftLoop = Rect(Offset(8f, 4f), Size(11f, 7f))
+private val RightLoop = Rect(Offset(23f, 4f), Size(11f, 7f))
+private val Knot = Rect(Offset(18.5f, 7.5f), Size(5f, 5f))
+
 /** A value that goes from [closed] through [opening] to [open] as the gift opens. */
 private fun stage(openness: Float, closed: Float, opening: Float, open: Float): Float =
     if (openness < OPENING_STAGE) lerp(closed, opening, openness / OPENING_STAGE)
-    else lerp(opening, open, (openness - OPENING_STAGE) / (1f - OPENING_STAGE))
+    else lerp(opening, open, (openness - OPENING_STAGE) / (PROGRESS_END - OPENING_STAGE))
 
 private fun stage(openness: Float, closed: Halo, opening: Halo, open: Halo) =
     Halo(
@@ -74,10 +91,10 @@ private fun stage(openness: Float, closed: Halo, opening: Halo, open: Halo) =
     )
 
 private fun DrawScope.drawHalo(color: Color, halo: Halo, alpha: Float) {
-  scale(1f, halo.height / halo.width, halo.center) {
+  scale(PROGRESS_END, halo.height / halo.width, halo.center) {
     drawCircle(
         Brush.radialGradient(
-            listOf(color, color.copy(alpha = 0f)),
+            listOf(color, color.copy(alpha = PROGRESS_START)),
             center = halo.center,
             radius = halo.width / 2,
         ),
@@ -89,11 +106,16 @@ private fun DrawScope.drawHalo(color: Color, halo: Halo, alpha: Float) {
 }
 
 /** A five-pointed star with its first point up. */
-internal fun DrawScope.drawStar(color: Color, center: Offset, radius: Float, alpha: Float = 1f) {
+internal fun DrawScope.drawStar(
+    color: Color,
+    center: Offset,
+    radius: Float,
+    alpha: Float = PROGRESS_END,
+) {
   val path = Path()
   repeat(STAR_VERTICES) { i ->
     val r = if (i % 2 == 0) radius else radius * STAR_INNER_RATIO
-    val angle = 2 * PI * i / STAR_VERTICES - PI / 2
+    val angle = 2 * PI * i / STAR_VERTICES + STAR_START_ANGLE
     val x = center.x + r * cos(angle).toFloat()
     val y = center.y + r * sin(angle).toFloat()
     if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
@@ -108,9 +130,9 @@ internal fun DrawScope.drawStar(color: Color, center: Offset, radius: Float, alp
  */
 internal fun DrawScope.drawGiftHalos(glow: Color, openness: Float, pulse: Float) {
   val halo = stage(openness, ClosedHalo, OpeningHalo, OpenHalo)
-  drawHalo(glow, halo, lerp(pulse, 1f, openness))
+  drawHalo(glow, halo, lerp(pulse, PROGRESS_END, openness))
   if (openness > OPENING_STAGE) {
-    drawHalo(glow, StarHalo, (openness - OPENING_STAGE) / (1f - OPENING_STAGE))
+    drawHalo(glow, StarHalo, (openness - OPENING_STAGE) / (PROGRESS_END - OPENING_STAGE))
   }
 }
 
@@ -127,20 +149,20 @@ internal fun DrawScope.drawGiftSparkles(
 ) {
   val (sparkles, alpha) =
       when {
-        openness == 0f -> ClosedSparkles to pulse
+        openness == PROGRESS_START -> ClosedSparkles to pulse
         openness > OPENING_STAGE -> OpenSparkles to openness
-        else -> emptyList<Triple<Float, Float, Float>>() to 0f
+        else -> emptyList<Triple<Float, Float, Float>>() to PROGRESS_START
       }
   sparkles.forEach { (x, y, size) ->
     drawStar(gold, Offset(x + size / 2, y + size / 2), size / 2, alpha)
   }
-  if (bubbles && openness > 0f) {
+  if (bubbles && openness > PROGRESS_START) {
     val rising = if (openness > OPENING_STAGE) OpenBubbles else OpeningBubbles
     rising.forEach { (x, y, size) ->
       drawCircle(
           bubble,
           radius = size / 2,
-          center = Offset(x + size / 2, y + size / 2 + (1f - openness) * size),
+          center = Offset(x + size / 2, y + size / 2 + (PROGRESS_END - openness) * size),
           style = Stroke(width = BubbleStroke.value),
       )
     }
@@ -149,32 +171,25 @@ internal fun DrawScope.drawGiftSparkles(
 
 /** The gift, in the units of its own frame: box, shade, ribbon, and the lid with its bow. */
 internal fun DrawScope.drawGift(gold: Color, red: Color, background: Color, openness: Float) {
-  drawOval(background.copy(alpha = SHADOW_ALPHA), Offset(1.5f, 34f), Size(39f, 7f))
-  drawRoundRect(red, Offset(4.5f, 14f), Size(33f, 22f), CornerRadius(3f))
-  drawRoundRect(
-      background.copy(alpha = GIFT_SHADE_ALPHA),
-      Offset(4.5f, 32f),
-      Size(33f, 4f),
-      CornerRadius(1.5f),
-  )
-  drawRect(gold, Offset(18.5f, 14f), Size(5f, 22f))
-  if (openness > 0f) drawRect(gold, Offset(6.5f, 13f), Size(29f, 4f))
+  drawOval(background.copy(alpha = SHADOW_ALPHA), Shadow.topLeft, Shadow.size)
+  drawRoundRect(red, Box.topLeft, Box.size, BoxCorner)
+  drawRoundRect(background.copy(alpha = GIFT_SHADE_ALPHA), Shade.topLeft, Shade.size, ShadeCorner)
+  drawRect(gold, BoxRibbon.topLeft, BoxRibbon.size)
+  if (openness > PROGRESS_START) drawRect(gold, InsideLight.topLeft, InsideLight.size)
   translate(
-      stage(openness, 0f, LidOpening.dx, LidOpen.dx),
-      stage(openness, 0f, LidOpening.dy, LidOpen.dy),
+      stage(openness, PROGRESS_START, LidOpening.dx, LidOpen.dx),
+      stage(openness, PROGRESS_START, LidOpening.dy, LidOpen.dy),
   ) {
-    rotate(-stage(openness, 0f, LidOpening.degrees, LidOpen.degrees), LidPivot) {
+    rotate(-stage(openness, PROGRESS_START, LidOpening.degrees, LidOpen.degrees), LidPivot) {
       drawLid(gold, red)
     }
   }
 }
 
 private fun DrawScope.drawLid(gold: Color, red: Color) {
-  drawRoundRect(red, Offset(3f, 10f), Size(36f, 7f), CornerRadius(2.5f))
-  drawRect(gold, Offset(18.5f, 10f), Size(5f, 7f))
-  val leftLoop = Offset(8f, 4f)
-  rotate(BOW_TILT_DEGREES, leftLoop) { drawOval(gold, leftLoop, Size(11f, 7f)) }
-  val rightLoop = Offset(23f, 4f)
-  rotate(-BOW_TILT_DEGREES, rightLoop) { drawOval(gold, rightLoop, Size(11f, 7f)) }
-  drawOval(gold, Offset(18.5f, 7.5f), Size(5f, 5f))
+  drawRoundRect(red, Lid.topLeft, Lid.size, LidCorner)
+  drawRect(gold, LidRibbon.topLeft, LidRibbon.size)
+  rotate(BOW_TILT_DEGREES, LeftLoop.topLeft) { drawOval(gold, LeftLoop.topLeft, LeftLoop.size) }
+  rotate(-BOW_TILT_DEGREES, RightLoop.topLeft) { drawOval(gold, RightLoop.topLeft, RightLoop.size) }
+  drawOval(gold, Knot.topLeft, Knot.size)
 }

@@ -10,25 +10,37 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import com.github.se.pooltrack.ui.components.PROGRESS_END
+import com.github.se.pooltrack.ui.components.PROGRESS_START
 import java.time.LocalDate
 import java.time.Month
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /** The days of December on which the gift of the [SunkenTree] can be opened. */
-private val CHRISTMAS_DAYS = 24..26
+private const val FIRST_CHRISTMAS_DAY = 24
+private const val LAST_CHRISTMAS_DAY = 26
+private val CHRISTMAS_DAYS = FIRST_CHRISTMAS_DAY..LAST_CHRISTMAS_DAY
 
-/** How long the gift takes to open. */
+/**
+ * How long the gift takes to open, and when on the way its lid is half off and its message shows.
+ */
 internal const val OPEN_MILLIS = 700
+private const val HALF_OFF_MILLIS = 300
+private const val MESSAGE_MILLIS = 500
+
+/** The same moments as shares of the opening. */
+internal const val OPENING_STAGE = HALF_OFF_MILLIS.toFloat() / OPEN_MILLIS
+internal const val MESSAGE_AT = MESSAGE_MILLIS.toFloat() / OPEN_MILLIS
 
 /** Whether [date] is between 24 and 26 December. */
 fun isChristmas(date: LocalDate): Boolean =
     date.month == Month.DECEMBER && date.dayOfMonth in CHRISTMAS_DAYS
 
-/** Whether the gift was opened, and how far (0 closed, 1 open) it has got. */
+/** Whether the gift was opened, and how far it has got. */
 @Stable
 internal class GiftState(private val scope: CoroutineScope, initiallyOpen: Boolean) {
-  private val animation = Animatable(if (initiallyOpen) 1f else 0f)
+  private val animation = Animatable(if (initiallyOpen) PROGRESS_END else PROGRESS_START)
 
   var isOpened by mutableStateOf(initiallyOpen)
     private set
@@ -38,7 +50,7 @@ internal class GiftState(private val scope: CoroutineScope, initiallyOpen: Boole
 
   fun open() {
     isOpened = true
-    scope.launch { animation.animateTo(1f, tween(OPEN_MILLIS, easing = LinearEasing)) }
+    scope.launch { animation.animateTo(PROGRESS_END, tween(OPEN_MILLIS, easing = LinearEasing)) }
   }
 }
 

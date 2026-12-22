@@ -26,9 +26,17 @@ import org.robolectric.annotation.GraphicsMode
 
 private const val TITLE = "Merry swim!"
 private const val MESSAGE = "May your water be warm and your lane be free."
+private const val ANIMATIONS_OFF = 0f
 private const val EARLY_OPENING_MILLIS = 150L
 private const val LATE_OPENING_MILLIS = 450L
 private const val PAST_OPENING_MILLIS = 2_000L
+
+private const val CHRISTMAS_EVE = "2026-12-24"
+private const val CHRISTMAS_DAY = "2026-12-25"
+private const val BOXING_DAY = "2026-12-26"
+private const val BEFORE_CHRISTMAS = "2026-12-23"
+private const val AFTER_CHRISTMAS = "2026-12-27"
+private const val ANOTHER_MONTH = "2026-11-25"
 
 private fun clockAt(date: String): Clock =
     Clock.fixed(Instant.parse("${date}T12:00:00Z"), ZoneOffset.UTC)
@@ -57,18 +65,17 @@ class ChristmasTest {
 
   @Test
   fun christmas_isThe24thToThe26thOfDecember() {
-    listOf(24, 25, 26).forEach { assertTrue(isChristmas(LocalDate.of(2026, 12, it))) }
-    listOf(
-            LocalDate.of(2026, 12, 23),
-            LocalDate.of(2026, 12, 27),
-            LocalDate.of(2026, 11, 25),
-        )
-        .forEach { assertFalse(isChristmas(it)) }
+    listOf(CHRISTMAS_EVE, CHRISTMAS_DAY, BOXING_DAY).forEach {
+      assertTrue(isChristmas(LocalDate.parse(it)))
+    }
+    listOf(BEFORE_CHRISTMAS, AFTER_CHRISTMAS, ANOTHER_MONTH).forEach {
+      assertFalse(isChristmas(LocalDate.parse(it)))
+    }
   }
 
   @Test
   fun otherDays_theGiftCannotBeOpened() {
-    show("2026-12-23")
+    show(BEFORE_CHRISTMAS)
 
     composeRule.onNodeWithContentDescription("Gift").assertDoesNotExist()
     composeRule.onNodeWithText("The deep end").assertIsDisplayed()
@@ -76,7 +83,7 @@ class ChristmasTest {
 
   @Test
   fun tappingTheGift_opensItAndShowsTheMessage() {
-    show("2026-12-25")
+    show(CHRISTMAS_DAY)
     composeRule.mainClock.autoAdvance = false
     tree().captureToImage()
 
@@ -97,7 +104,7 @@ class ChristmasTest {
 
   @Test
   fun anOpenGift_stillBurstsBubblesWhenTapped() {
-    show("2026-12-24", dark = false, open = true)
+    show(CHRISTMAS_EVE, dark = false, open = true)
     composeRule.mainClock.autoAdvance = false
 
     composeRule.onNodeWithTag(SunkenTreeTestTags.GIFT, useUnmergedTree = true).performTouchInput {
@@ -116,7 +123,7 @@ class ChristmasTest {
 class ChristmasReducedMotionTest {
 
   private object NoMotion : MotionDurationScale {
-    override val scaleFactor = 0f
+    override val scaleFactor = ANIMATIONS_OFF
   }
 
   @get:Rule val composeRule = createComposeRule(effectContext = NoMotion)
@@ -125,7 +132,7 @@ class ChristmasReducedMotionTest {
   fun tappingTheGift_goesStraightToTheMessage() {
     composeRule.setContent {
       PoolTrackTheme(darkTheme = false) {
-        DeepEndFooter(onSwimBackUp = {}, clock = clockAt("2026-12-26"))
+        DeepEndFooter(onSwimBackUp = {}, clock = clockAt(BOXING_DAY))
       }
     }
 
