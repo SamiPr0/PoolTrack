@@ -72,6 +72,19 @@ android {
     buildConfig = true
   }
 
+  lint {
+    // Versions are pinned by the lockfiles and bumped on purpose, not whenever lint sees a newer
+    // one.
+    // Raising targetSdk changes how Android treats the app, so it needs its own change and testing.
+    disable +=
+        listOf(
+            "AndroidGradlePluginVersion",
+            "GradleDependency",
+            "NewerVersionAvailable",
+            "OldTargetApi",
+        )
+  }
+
   // Robolectric needs the merged resources and manifest to run Compose UI tests on the JVM.
   testOptions { unitTests { isIncludeAndroidResources = true } }
 }

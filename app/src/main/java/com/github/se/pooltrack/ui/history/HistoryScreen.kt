@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -111,6 +112,7 @@ fun HistoryScreen(
   val scope = rememberCoroutineScope()
   val linkSuggestions by viewModel.linkSuggestions.collectAsState()
   val listState = rememberLazyListState()
+  val atTop by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
   val spacing = MaterialTheme.spacing
   val onAccountError: (String) -> Unit = { message ->
     scope.launch { snackbarHostState.showSnackbar(message) }
@@ -164,7 +166,7 @@ fun HistoryScreen(
         floatingActionButton = {
           AddEntryFab(
               onClick = { showAddSheet = true },
-              expanded = listState.firstVisibleItemIndex == 0,
+              expanded = atTop,
               modifier = Modifier.testTag(HistoryScreenTestTags.ADD_PAST_ENTRY_BUTTON),
           )
         },

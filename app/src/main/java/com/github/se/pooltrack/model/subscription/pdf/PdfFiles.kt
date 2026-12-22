@@ -3,6 +3,7 @@ package com.github.se.pooltrack.model.subscription.pdf
 import android.content.Context
 import android.net.Uri
 import android.util.Log
+import androidx.core.net.toUri
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -124,7 +125,7 @@ class PdfFilesLocal(
       if (uri != null && uri.startsWith(CONTENT_SCHEME) && uri !in rest.values) released = uri
       rest
     }
-    released?.let { context.contentResolver.releaseReadable(Uri.parse(it)) }
+    released?.let { context.contentResolver.releaseReadable(it.toUri()) }
     removed?.let { deleteCopy(it) }
   }
 
@@ -176,7 +177,7 @@ class PdfFilesLocal(
   private fun streamInto(uri: String, directory: File, target: File): Boolean =
       try {
         directory.mkdirs()
-        val input = context.contentResolver.openInputStream(Uri.parse(uri))
+        val input = context.contentResolver.openInputStream(uri.toUri())
         if (input == null) {
           false
         } else {
@@ -207,14 +208,14 @@ class PdfFilesLocal(
   /** Deletes the file at [uri] if it is one of the copies made by [copyIntoAppStorage]. */
   private fun deleteCopy(uri: String) {
     if (!uri.startsWith(FILE_SCHEME)) return
-    val file = File(requireNotNull(Uri.parse(uri).path))
+    val file = File(requireNotNull(uri.toUri().path))
     if (file.parentFile == File(context.filesDir, PDF_DIRECTORY)) deleteFile(file)
   }
 
-  override fun keepReadable(uri: String) = context.contentResolver.keepReadable(Uri.parse(uri))
+  override fun keepReadable(uri: String) = context.contentResolver.keepReadable(uri.toUri())
 
   override fun displayNameOf(uri: String): String =
-      context.contentResolver.displayNameOf(Uri.parse(uri))
+      context.contentResolver.displayNameOf(uri.toUri())
 
   private suspend fun change(transform: (Map<String, String>) -> Map<String, String>) {
     val uid = checkNotNull(currentUid.first()) { "PDFs can only be changed while signed in" }

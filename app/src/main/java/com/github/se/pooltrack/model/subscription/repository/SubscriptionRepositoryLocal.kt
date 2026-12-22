@@ -1,7 +1,7 @@
 package com.github.se.pooltrack.model.subscription.repository
 
 import android.content.Context
-import android.net.Uri
+import androidx.core.net.toUri
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -91,7 +91,7 @@ class SubscriptionRepositoryLocal(
       price: Double?,
   ): Subscription {
     val uid = requireUid()
-    val contentUri = Uri.parse(uri)
+    val contentUri = uri.toUri()
     context.contentResolver.keepReadable(contentUri)
     val subscription =
         Subscription(
@@ -155,7 +155,7 @@ class SubscriptionRepositoryLocal(
 
   override suspend fun attachPdf(id: String, uri: String) {
     val uid = requireUid()
-    context.contentResolver.keepReadable(Uri.parse(uri))
+    context.contentResolver.keepReadable(uri.toUri())
     context.subscriptionDataStore.edit { prefs ->
       claimLegacySubscriptions(prefs, uid)
       prefs[subscriptionsKey(uid)] =
