@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.provider.Settings
 import androidx.test.core.app.ApplicationProvider
+import com.github.se.pooltrack.utils.isWindowsHost
 import io.mockk.every
 import io.mockk.mockk
 import java.io.ByteArrayInputStream
@@ -276,7 +277,7 @@ class UpdateRepositoryGithubTest {
   fun install_opensTheSystemInstaller_whenAllowed() {
     // FileProvider only matches a file to its root when the next path character is '/', so on a
     // Windows host it rejects every file. Devices and the Linux CI are not affected.
-    assumeFalse(System.getProperty("os.name").startsWith("Windows"))
+    assumeFalse(isWindowsHost())
     shadowOf(context.packageManager).setCanRequestPackageInstalls(true)
     updatesDir().mkdirs()
     val apk = File(updatesDir(), "PoolTrack-1.2.0.apk").apply { writeText("apk") }

@@ -9,6 +9,8 @@ import org.junit.Test
 
 class GithubReleaseTest {
 
+  private val json = Json { ignoreUnknownKeys = true }
+
   private val prefix = "https://github.com/SamiPr0/PoolTrack/releases/download/"
 
   private val apk =
@@ -124,7 +126,7 @@ class GithubReleaseTest {
         """
             .trimIndent()
 
-    val decoded = Json { ignoreUnknownKeys = true }.decodeFromString<GithubRelease>(text)
+    val decoded = json.decodeFromString<GithubRelease>(text)
 
     assertEquals("v1.2.0", decoded.tagName)
     assertEquals("Hi", decoded.body)

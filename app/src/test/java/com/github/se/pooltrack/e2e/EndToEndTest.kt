@@ -2,6 +2,7 @@ package com.github.se.pooltrack.e2e
 
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.result.ActivityResultRegistry
@@ -15,7 +16,7 @@ import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
@@ -51,7 +52,6 @@ import com.github.se.pooltrack.utils.FakePassZoomRepository
 import com.github.se.pooltrack.utils.FakePdfFiles
 import com.github.se.pooltrack.utils.FakeUpdateRepository
 import com.github.se.pooltrack.utils.FirebaseTestApp
-import com.github.se.pooltrack.utils.MainDispatcherRule
 import io.mockk.every
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
@@ -69,6 +69,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
@@ -86,8 +87,9 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 abstract class EndToEndTest {
 
-  @get:Rule(order = 0) val mainDispatcherRule = MainDispatcherRule()
-  @get:Rule(order = 1) val composeRule = createComposeRule()
+  // Dispatchers.Main is left as it is, as on a device: a coroutine that was waiting for a storage
+  // thread then resumes on the main thread, never alongside a recomposition.
+  @get:Rule val composeRule = createComposeRule()
 
   protected lateinit var store: FakeDocumentStore
   protected lateinit var pdfFiles: FakePdfFiles
@@ -114,7 +116,6 @@ abstract class EndToEndTest {
 
   @Before
   fun setUpWorld() {
-    assumeClockIsAwayFromMidnight()
     previousLocale = Locale.getDefault()
     Locale.setDefault(Locale.US)
     FirebaseTestApp.ensureInitialized(ApplicationProvider.getApplicationContext())
@@ -132,6 +133,8 @@ abstract class EndToEndTest {
         {
           Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888)
         }
+    // Last: a skipped test is still torn down, which needs everything above.
+    assumeClockIsAwayFromMidnight()
   }
 
   /**
@@ -345,7 +348,11 @@ abstract class EndToEndTest {
 
   /** Waits, while the app keeps running, until [condition] holds. */
   protected fun awaitUntil(timeoutMillis: Long = AWAIT_TIMEOUT_MILLIS, condition: () -> Boolean) {
-    composeRule.waitUntil(timeoutMillis, condition)
+    composeRule.waitUntil(timeoutMillis) {
+      // Runs what the storage threads posted back to the main thread.
+      shadowOf(Looper.getMainLooper()).idle()
+      condition()
+    }
   }
 
   protected fun tagExists(tag: String): Boolean =
