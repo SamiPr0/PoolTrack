@@ -1,15 +1,14 @@
 package com.github.se.pooltrack.ui.entry
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -20,13 +19,13 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import com.github.se.pooltrack.ui.components.PoolCandyEdge
 import com.github.se.pooltrack.ui.components.PoolCard
 import com.github.se.pooltrack.ui.components.PoolDetail
@@ -35,6 +34,7 @@ import com.github.se.pooltrack.ui.components.PoolGlowBackground
 import com.github.se.pooltrack.ui.components.PoolTopBar
 import com.github.se.pooltrack.ui.components.PoolTopBarAction
 import com.github.se.pooltrack.ui.navigation.Screen
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.spacing
 import java.time.LocalDate
 import java.time.ZoneId
@@ -56,7 +56,10 @@ fun EntryDetailsPage(
   val spacing = MaterialTheme.spacing
   PoolGlowBackground(modifier) {
     Column(
-        modifier = Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = spacing.lg),
+        modifier =
+            Modifier.fillMaxSize()
+                .statusBarsPadding()
+                .padding(start = spacing.lg, top = PoolDimens.PageTop, end = spacing.lg),
         verticalArrangement = Arrangement.spacedBy(spacing.lg),
     ) {
       PoolTopBar(
@@ -100,15 +103,12 @@ fun EntryDetailsPage(
   }
 }
 
-/**
- * The `Swim hero`: the day and time, then how far (or, for old entries, how long) the user swam.
- */
+/** The `Swim hero`: the day and time, then how far the user swam. */
 @Composable
 private fun SwimHero(details: EntryDetails, onAddDistance: () -> Unit) {
   val scheme = MaterialTheme.colorScheme
   val locale = LocalConfiguration.current.locales[0]
   val amount = swimAmount(details, locale)
-  val recorded = details.entry.swimDistanceMeters != null
   PoolCard(Modifier) {
     Column {
       PoolCandyEdge()
@@ -128,7 +128,7 @@ private fun SwimHero(details: EntryDetails, onAddDistance: () -> Unit) {
             color = scheme.primary,
             modifier = Modifier.testTag(EntryDetailsScreenTestTags.DATE),
         )
-        AmountRow(amount, recorded)
+        AmountRow(amount)
         amount.caption?.let {
           Text(
               text = it,
@@ -143,7 +143,7 @@ private fun SwimHero(details: EntryDetails, onAddDistance: () -> Unit) {
 }
 
 @Composable
-private fun AmountRow(amount: SwimAmount, recorded: Boolean) {
+private fun AmountRow(amount: SwimAmount) {
   Row(
       horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
       verticalAlignment = Alignment.Bottom,
@@ -152,11 +152,7 @@ private fun AmountRow(amount: SwimAmount, recorded: Boolean) {
         text = amount.value,
         style = MaterialTheme.typography.displaySmall,
         color = MaterialTheme.colorScheme.onSurface,
-        modifier =
-            Modifier.testTag(
-                if (recorded) EntryDetailsScreenTestTags.SWIM_DISTANCE
-                else EntryDetailsScreenTestTags.SWIM_DURATION
-            ),
+        modifier = Modifier.testTag(EntryDetailsScreenTestTags.SWIM_DISTANCE),
     )
     amount.unit?.let {
       Text(
@@ -171,18 +167,21 @@ private fun AmountRow(amount: SwimAmount, recorded: Boolean) {
 /** The "+ Add distance" action of an entry that has no distance yet. */
 @Composable
 private fun AddDistanceButton(onClick: () -> Unit) {
-  TextButton(
-      onClick = onClick,
-      colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.primary),
-      modifier = Modifier.testTag(EntryDetailsScreenTestTags.ADD_DISTANCE_BUTTON),
+  val primary = MaterialTheme.colorScheme.primary
+  Row(
+      modifier =
+          Modifier.clickable(role = Role.Button, onClick = onClick)
+              .testTag(EntryDetailsScreenTestTags.ADD_DISTANCE_BUTTON),
+      horizontalArrangement = Arrangement.spacedBy(ButtonDefaults.IconSpacing),
+      verticalAlignment = Alignment.CenterVertically,
   ) {
     Icon(
         Icons.Filled.Add,
         contentDescription = null,
+        tint = primary,
         modifier = Modifier.size(ButtonDefaults.IconSize),
     )
-    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-    Text("Add distance", style = MaterialTheme.typography.labelLarge)
+    Text("Add distance", style = MaterialTheme.typography.labelLarge, color = primary)
   }
 }
 

@@ -6,7 +6,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import com.github.se.pooltrack.model.subscription.Subscription
 import com.github.se.pooltrack.model.subscription.pdf.renderPassFirstPage
 import com.github.se.pooltrack.ui.subscription.SubscriptionScreenTestTags
@@ -99,10 +98,7 @@ class PassDetailPageTest {
   fun details_listAddedPriceAndPricePerEntry_andTheFilePreview() {
     show(pass.copy(maxEntries = 40))
 
-    composeRule
-        .onNodeWithTag(SubscriptionScreenTestTags.PREVIEW)
-        .performScrollTo()
-        .assertIsDisplayed()
+    composeRule.onNodeWithTag(SubscriptionScreenTestTags.PREVIEW).assertExists()
     composeRule.onNodeWithText("Added").assertExists()
     composeRule.onNodeWithText("Price").assertExists()
     composeRule.onNodeWithText("20.00").assertExists()

@@ -27,7 +27,8 @@ import org.junit.Test
 /**
  * Decodes the documents of `firebase/firestore/test/fixtures/document-cases.json`, the same ones
  * the rules tests send to the Firestore emulator: the app accepts a document if and only if
- * `firestore.rules` does.
+ * `firestore.rules` does, except for the cases marked `readable`: data an earlier version stored,
+ * which the rules no longer let anyone write but the app must still read.
  */
 class DocumentRulesParityTest {
 
@@ -42,17 +43,17 @@ class DocumentRulesParityTest {
   @After fun tearDown() = unmockkAll()
 
   @Test
-  fun everyDocumentIsDecodedExactlyWhenTheRulesAcceptIt() {
+  fun everyDocumentIsDecodedWhenTheRulesAcceptIt_orIsAReadableLegacyOne() {
     val cases = Json.parseToJsonElement(FIXTURE.readText()).jsonObject["cases"]!!.jsonArray
     assertTrue(cases.isNotEmpty())
 
-    val mismatches =
-        cases
-            .map { it.jsonObject }
-            .filter { decodes(it) != it.getValue("valid").jsonPrimitive.boolean }
+    val mismatches = cases.map { it.jsonObject }.filter { decodes(it) != readable(it) }
 
     assertEquals(emptyList<String>(), mismatches.map { it.getValue("name").jsonPrimitive.content })
   }
+
+  private fun readable(case: JsonObject): Boolean =
+      (case["readable"] ?: case.getValue("valid")).jsonPrimitive.boolean
 
   private fun decodes(case: JsonObject): Boolean {
     val data = case.getValue("data").jsonObject.mapValues { (_, value) -> value.toKotlin() }

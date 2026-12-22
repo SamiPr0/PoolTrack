@@ -2,6 +2,7 @@ package com.github.se.pooltrack.ui.home.pass
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -23,12 +24,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.components.PoolButton
 import com.github.se.pooltrack.ui.home.BannerButtonHeight
-import com.github.se.pooltrack.ui.home.CardPaddingVertical
 import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.spacing
 
 private val DashedCorner = 16.dp
 private val DocumentIconSize = 24.dp
+/** The room of the glyph, without a fill. */
+private val DocumentSlotSize = 40.dp
+private val CardPadding = 14.dp
 private val DashLength = 6.dp
 
 /** A sheet of paper with a folded corner. */
@@ -77,7 +80,7 @@ fun NoPassCard(onImport: () -> Unit, modifier: Modifier = Modifier) {
                     cornerRadius = CornerRadius(DashedCorner.toPx()),
                     style =
                         Stroke(
-                            width = PoolDimens.BorderHairline.toPx(),
+                            width = PoolDimens.BorderStrong.toPx(),
                             pathEffect =
                                 PathEffect.dashPathEffect(
                                     floatArrayOf(DashLength.toPx(), DashLength.toPx())
@@ -85,16 +88,18 @@ fun NoPassCard(onImport: () -> Unit, modifier: Modifier = Modifier) {
                         ),
                 )
               }
-              .padding(horizontal = MaterialTheme.spacing.s20, vertical = CardPaddingVertical),
+              .padding(CardPadding),
       horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
       verticalAlignment = Alignment.CenterVertically,
   ) {
-    Image(
-        imageVector = DocumentIcon,
-        contentDescription = null,
-        colorFilter = ColorFilter.tint(scheme.primary),
-        modifier = Modifier.size(DocumentIconSize),
-    )
+    Box(Modifier.size(DocumentSlotSize), contentAlignment = Alignment.Center) {
+      Image(
+          imageVector = DocumentIcon,
+          contentDescription = null,
+          colorFilter = ColorFilter.tint(scheme.onPrimaryContainer),
+          modifier = Modifier.size(DocumentIconSize),
+      )
+    }
     Text(
         text = "No pass yet",
         style = MaterialTheme.typography.titleMedium,

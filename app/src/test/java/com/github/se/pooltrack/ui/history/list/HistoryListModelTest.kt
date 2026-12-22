@@ -2,7 +2,6 @@ package com.github.se.pooltrack.ui.history.list
 
 import com.github.se.pooltrack.model.entry.Entry
 import java.time.DayOfWeek
-import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
@@ -99,14 +98,7 @@ class HistoryListModelTest {
   }
 
   @Test
-  fun entryRowTexts_leadsWithTheDistance_andKeepsTimeAndDurationBelow() {
-    val e = Entry(0, swimDistanceMeters = 1200, swimDurationMillis = 3_120_000L)
-
-    assertEquals(EntryRowTexts("1.20 km", "6:42 PM · 52 min"), entryRowTexts(e, "6:42 PM"))
-  }
-
-  @Test
-  fun entryRowTexts_showsOnlyTheTimeBelowADistanceWithoutDuration() {
+  fun entryRowTexts_leadsWithTheDistance_andKeepsTheTimeBelow() {
     assertEquals(
         EntryRowTexts("0.80 km", "6:42 PM"),
         entryRowTexts(Entry(0, swimDistanceMeters = 800), "6:42 PM"),
@@ -114,11 +106,7 @@ class HistoryListModelTest {
   }
 
   @Test
-  fun entryRowTexts_leadsWithTheTime_whenNoDistanceWasLogged() {
-    assertEquals(
-        EntryRowTexts("6:42 PM", "52 min"),
-        entryRowTexts(Entry(0, swimDurationMillis = 3_120_000L), "6:42 PM"),
-    )
+  fun entryRowTexts_showsOnlyTheTime_whenNoDistanceWasLogged() {
     assertEquals(EntryRowTexts("6:42 PM", null), entryRowTexts(Entry(0), "6:42 PM"))
   }
 
@@ -134,11 +122,5 @@ class HistoryListModelTest {
   fun formatEntryDistance_showsKilometresWithTwoDecimals() {
     assertEquals("1.25 km", formatEntryDistance(1250, Locale.ENGLISH))
     assertEquals("0.75 km", formatEntryDistance(750, Locale.ENGLISH))
-  }
-
-  @Test
-  fun formatEntryDuration_showsMinutes_andHoursFromAnHour() {
-    assertEquals("50 min", formatEntryDuration(Duration.ofMinutes(50)))
-    assertEquals("1 h 12 min", formatEntryDuration(Duration.ofMinutes(72)))
   }
 }

@@ -13,7 +13,6 @@ import com.github.se.pooltrack.ui.navigation.NavigationActions
 object EntryDetailsScreenTestTags {
   const val NOT_FOUND_MESSAGE = "EntryDetailsScreenNotFoundMessage"
   const val DATE = "EntryDetailsScreenDate"
-  const val SWIM_DURATION = "EntryDetailsScreenSwimDuration"
   const val SWIM_DISTANCE = "EntryDetailsScreenSwimDistance"
   const val SUBSCRIPTION = "EntryDetailsScreenSubscription"
   const val COST = "EntryDetailsScreenCost"

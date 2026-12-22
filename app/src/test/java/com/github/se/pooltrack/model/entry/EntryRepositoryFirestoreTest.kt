@@ -49,7 +49,6 @@ class EntryRepositoryFirestoreTest {
         mapOf(
             "timestampEpochMilli" to T0 + 1_000L,
             "subscriptionId" to "pass-a",
-            "swimDurationMillis" to null,
             "swimDistanceMeters" to null,
             "awaitingDistance" to false,
         ),
@@ -73,7 +72,6 @@ class EntryRepositoryFirestoreTest {
         Entry(
             timestampEpochMilli = T0 + 5_000L,
             subscriptionId = "pass-a",
-            swimDurationMillis = 60_000L,
             swimDistanceMeters = 750,
             awaitingDistance = true,
         )
@@ -158,7 +156,6 @@ class EntryRepositoryFirestoreTest {
         Entry(
             timestampEpochMilli = T0,
             subscriptionId = "x",
-            swimDurationMillis = 5L,
             swimDistanceMeters = 100,
             awaitingDistance = true,
         )

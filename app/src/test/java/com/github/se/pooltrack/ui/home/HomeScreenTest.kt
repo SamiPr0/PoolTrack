@@ -227,12 +227,11 @@ class HomeScreenTest {
     assertEquals(listOf<Screen>(Screen.History), navigatedTo)
   }
 
-  @Test
-  fun works_withoutNavigationActions() {
+  private fun showWithoutNavigation(pass: Subscription?) {
     val viewModel =
         HomeViewModel(
             FakeEntryRepository(swims),
-            FakeSubscriptionRepository(),
+            FakeSubscriptionRepository(listOfNotNull(pass), pass?.id),
             FakeAuthRepository(),
         )
     composeRule.setContent {
@@ -240,11 +239,23 @@ class HomeScreenTest {
         PoolTrackTheme(darkTheme = false) { HomeScreen(viewModel) }
       }
     }
+  }
+
+  @Test
+  fun works_withoutNavigationActions() {
+    showWithoutNavigation(pass())
 
     tag(HomeScreenTestTags.OPEN_SUBSCRIPTION_FAB).performClick()
     tag(NavigationTestTags.HISTORY_TAB).performClick()
-    composeRule.onNodeWithText("Import PDF").performClick()
     composeRule.onNodeWithText("See all").performScrollTo().performClick()
+  }
+
+  @Test
+  fun withoutAPass_thereIsNoFab_andImportWorksWithoutNavigationActions() {
+    showWithoutNavigation(pass = null)
+
+    tag(HomeScreenTestTags.OPEN_SUBSCRIPTION_FAB).assertDoesNotExist()
+    composeRule.onNodeWithText("Import PDF").performClick()
   }
 
   @Test
