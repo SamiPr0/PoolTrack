@@ -1,4 +1,4 @@
-package com.github.se.pooltrack.ui.poolstay
+package com.github.se.pooltrack.ui.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
@@ -9,7 +9,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.theme.poolColors
@@ -29,16 +28,14 @@ private const val DuckViewHeight = 22f
 
 /**
  * The hidden rubber duck of the design: a gold body, tail and head, a cranberry beak and a light
- * eye, drawn from the five shapes of the Figma vector.
+ * eye, drawn from the five shapes of the Figma vector. Decorative: it is not announced.
  */
 @Composable
 fun RubberDuck(modifier: Modifier = Modifier) {
   val gold = MaterialTheme.poolColors.highlight
   val beak = MaterialTheme.poolColors.accentRed
   val eye = MaterialTheme.colorScheme.background
-  Canvas(modifier = modifier.size(DuckWidth, DuckHeight).testTag(PoolStayScreenTestTags.DUCK)) {
-    drawDuck(gold, beak, eye)
-  }
+  Canvas(modifier = modifier.size(DuckWidth, DuckHeight)) { drawDuck(gold, beak, eye) }
 }
 
 private fun DrawScope.drawDuck(gold: Color, beak: Color, eye: Color) {
