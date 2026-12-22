@@ -49,7 +49,7 @@ fun entryFromDocument(
     data: Map<String, Any?>,
     nowEpochMilli: Long = System.currentTimeMillis(),
 ): Entry? =
-    decodeDocument(ENTRIES_COLLECTION, id, data, nowEpochMilli) {
+    decodeDocument(ENTRIES_COLLECTION, data, nowEpochMilli) {
       keys(REQUIRED_KEYS, OPTIONAL_KEYS)
       val entry =
           Entry(

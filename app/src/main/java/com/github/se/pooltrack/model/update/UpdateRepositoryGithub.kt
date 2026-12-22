@@ -30,8 +30,10 @@ private val json = Json { ignoreUnknownKeys = true }
  * An [UpdateRepository] that reads the latest GitHub release of the app and installs its APK.
  *
  * The APK is downloaded to the app's cache (so it never needs storage permissions), checked against
- * the size and SHA-256 the release publishes, then handed to the system installer. Android itself
- * refuses to install it unless it is signed with the same key as the running app.
+ * the size and SHA-256 the release publishes and against this app's package name, then handed to
+ * the system installer. Android itself refuses to install an update of a package unless it is
+ * signed with the same key, but it would install an APK of another package as a new app, hence the
+ * name check.
  */
 class UpdateRepositoryGithub(
     context: Context,
@@ -41,6 +43,9 @@ class UpdateRepositoryGithub(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val maxReleaseJsonBytes: Long = MAX_RELEASE_JSON_BYTES,
     private val maxApkBytes: Long = MAX_APK_BYTES,
+    private val apkPackageName: (File) -> String? = { apk ->
+      context.packageManager.getPackageArchiveInfo(apk.path, 0)?.packageName
+    },
 ) : UpdateRepository {
 
   private val context = context.applicationContext
@@ -74,6 +79,7 @@ class UpdateRepositoryGithub(
             }
           }
       verify(update, written, digest.digest().toHex())
+      verifyPackage(apk)
       emit(DownloadStatus.Finished(apk))
     } catch (e: Throwable) {
       deleteQuietly(apk)
@@ -116,6 +122,12 @@ class UpdateRepositoryGithub(
     }
     if (update.sha256 != null && update.sha256 != sha256) {
       throw IOException("Checksum mismatch")
+    }
+  }
+
+  private fun verifyPackage(apk: File) {
+    if (apkPackageName(apk) != context.packageName) {
+      throw IOException("The download is not an update of this app")
     }
   }
 }
