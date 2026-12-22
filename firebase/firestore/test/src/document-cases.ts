@@ -1,11 +1,13 @@
 import { readFileSync } from 'fs';
 
-/** One document the rules and the app's decoders must agree on, see fixtures/document-cases.json. */
+/** One document the rules and the app's decoders are checked against, see fixtures/document-cases.json. */
 export interface DocumentCase {
   collection: 'entries' | 'subscriptions' | 'settings';
   name: string;
   id: string;
   valid: boolean;
+  /** Set when the app still reads a document the rules refuse: data an earlier version stored. */
+  readable?: boolean;
   data: Record<string, unknown>;
 }
 

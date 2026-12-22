@@ -76,7 +76,6 @@ class SwimTrackingServiceTest {
     )
     assertNotNull(reminder.contentIntent)
     // The swim is no longer timed: nothing but the reminder happens.
-    assertNull(repository.storedEntries.single().swimDurationMillis)
     assertTrue(repository.storedEntries.single().awaitingDistance)
     assertTrue(shadowOf(controller.get()).isStoppedBySelf)
   }

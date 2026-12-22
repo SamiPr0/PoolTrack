@@ -13,7 +13,6 @@ import java.util.Locale
 data class SwimAmount(val value: String, val unit: String?, val caption: String?)
 
 private const val NOT_RECORDED = "Not recorded"
-private const val MINUTES_UNIT = "min"
 private const val KM_UNIT = "km"
 
 /** The skeleton of the day line: the weekday, the day and the month. */
@@ -22,10 +21,7 @@ private const val DAY_SKELETON = "EEEEdMMMM"
 /** The same with the year, for an entry of another year. */
 private const val DAY_YEAR_SKELETON = "EEEEdMMMMy"
 
-/**
- * The logged distance in kilometres ("1.25 km"), else the duration old entries have ("55 min"),
- * else "Not recorded" with nothing next to it.
- */
+/** The logged distance in kilometres ("1.25 km"), else "Not recorded" with nothing next to it. */
 internal fun swimAmount(details: EntryDetails, locale: Locale): SwimAmount =
     when {
       details.entry.swimDistanceMeters != null ->
@@ -34,8 +30,6 @@ internal fun swimAmount(details: EntryDetails, locale: Locale): SwimAmount =
               KM_UNIT,
               "swum",
           )
-      details.swimDuration != null ->
-          SwimAmount(details.swimDuration.toMinutes().toString(), MINUTES_UNIT, "in the water")
       else -> SwimAmount(NOT_RECORDED, unit = null, caption = null)
     }
 

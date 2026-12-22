@@ -189,44 +189,53 @@ describe('Firestore rules tests', async () => {
     });
   });
 
-  describe('Swim duration', () => {
-    // 6 hours, the cap the app puts on a swim (MAX_SWIM_DURATION).
-    const maxSwim = 6 * 3600 * 1000;
-    const withSwim = (swimDurationMillis: unknown) =>
-      setDoc(myEntry(untaggedEntryId), { ...untaggedEntry, swimDurationMillis });
+  // Swims are not timed any more. Versions up to 1.13.0 still write `swimDurationMillis: null`, and
+  // entries stored before that may hold a time, which must not stop them from being changed.
+  describe('Legacy swim duration', () => {
+    const oldSwim = 45 * 60 * 1000;
+    const storeOldEntry = () =>
+      env.withSecurityRulesDisabled(async ctx => {
+        await setDoc(doc(ctx.firestore(), `users/alice/entries/${entryId}`), {
+          ...entry,
+          swimDurationMillis: oldSwim,
+        });
+      });
 
-    test('Entries can be backed up before the swim is reported', async () => {
-      await assertSucceeds(withSwim(null));
-    });
-
-    test('Entries can carry a swim duration of up to 6 hours', async () => {
-      await assertSucceeds(withSwim(1));
-      await assertSucceeds(withSwim(45 * 60 * 1000));
-      await assertSucceeds(withSwim(maxSwim));
-    });
-
-    test('Swim durations must be positive and at most 6 hours', async () => {
-      await assertFails(withSwim(-1));
-      await assertFails(withSwim(0));
-      await assertFails(withSwim(maxSwim + 1));
-    });
-
-    test('Swim durations must be integers', async () => {
-      await assertFails(withSwim(1500.5));
-      await assertFails(withSwim('2700000'));
-      await assertFails(withSwim(true));
-    });
-
-    test('An existing entry can be re-saved with its swim duration', async () => {
+    test('A null swim duration is still accepted', async () => {
+      await assertSucceeds(
+        setDoc(myEntry(untaggedEntryId), { ...untaggedEntry, swimDurationMillis: null }),
+      );
       await assertSucceeds(setDoc(myEntry(), { ...entry, swimDurationMillis: null }));
-      await assertSucceeds(setDoc(myEntry(), { ...entry, swimDurationMillis: 45 * 60 * 1000 }));
-      await assertSucceeds(updateDoc(myEntry(), { swimDurationMillis: 50 * 60 * 1000 }));
     });
 
-    test('An existing entry cannot be updated with an invalid swim duration', async () => {
-      await assertFails(updateDoc(myEntry(), { swimDurationMillis: 0 }));
-      await assertFails(updateDoc(myEntry(), { swimDurationMillis: maxSwim + 1 }));
-      await assertFails(updateDoc(myEntry(), { swimDurationMillis: '2700000' }));
+    test('No entry can be created with a swim time', async () => {
+      for (const swimDurationMillis of [0, oldSwim, '2700000', true]) {
+        await assertFails(
+          setDoc(myEntry(untaggedEntryId), { ...untaggedEntry, swimDurationMillis }),
+        );
+      }
+    });
+
+    test('A swim time cannot be added to an existing entry', async () => {
+      await assertFails(updateDoc(myEntry(), { swimDurationMillis: oldSwim }));
+      await assertFails(setDoc(myEntry(), { ...entry, swimDurationMillis: oldSwim }));
+    });
+
+    test('A stored swim time cannot be changed', async () => {
+      await storeOldEntry();
+      await assertFails(updateDoc(myEntry(), { swimDurationMillis: oldSwim + 1 }));
+    });
+
+    test('The distance of an old entry can still be updated', async () => {
+      await storeOldEntry();
+      await assertSucceeds(updateDoc(myEntry(), { swimDistanceMeters: 900, awaitingDistance: false }));
+    });
+
+    test('Rewriting an old entry with set() drops its swim time', async () => {
+      await storeOldEntry();
+      await assertSucceeds(setDoc(myEntry(), { ...entry, swimDistanceMeters: 900 }));
+      // Once dropped, it cannot come back.
+      await assertFails(updateDoc(myEntry(), { swimDurationMillis: oldSwim }));
     });
   });
 
@@ -269,7 +278,7 @@ describe('Firestore rules tests', async () => {
   describe('Who may write', () => {
     test('An anonymous account cannot create, change or delete data', async () => {
       await assertFails(setDoc(doc(anonymousAccount, `users/alice/entries/${untaggedEntryId}`), untaggedEntry));
-      await assertFails(updateDoc(doc(anonymousAccount, `users/alice/entries/${entryId}`), { swimDurationMillis: 60000 }));
+      await assertFails(updateDoc(doc(anonymousAccount, `users/alice/entries/${entryId}`), { swimDistanceMeters: 100 }));
       await assertFails(deleteDoc(doc(anonymousAccount, `users/alice/entries/${entryId}`)));
       await assertFails(setDoc(doc(anonymousAccount, `users/alice/subscriptions/${subscriptionId}`), subscription));
       await assertFails(setDoc(doc(anonymousAccount, 'users/alice/settings/state'), { activeSubscriptionId: null }));

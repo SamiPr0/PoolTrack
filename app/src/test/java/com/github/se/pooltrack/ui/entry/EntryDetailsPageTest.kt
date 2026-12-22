@@ -12,7 +12,6 @@ import androidx.compose.ui.test.performClick
 import com.github.se.pooltrack.model.entry.Entry
 import com.github.se.pooltrack.model.subscription.Subscription
 import com.github.se.pooltrack.ui.theme.PoolTrackTheme
-import java.time.Duration
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -29,13 +28,11 @@ class EntryDetailsPageTest {
 
   private fun details(
       entry: Entry = Entry(1_000_000_000_000L, subscriptionId = "p"),
-      duration: Duration? = null,
       cost: Double? = null,
       subscription: Subscription? = pass,
   ) =
       EntryDetails(
           entry = entry,
-          swimDuration = duration,
           subscription = subscription,
           costOfEntry = cost,
           daysSincePreviousSwim = 4L,
@@ -84,15 +81,10 @@ class EntryDetailsPageTest {
   }
 
   @Test
-  fun anOldEntry_showsItsDuration_andTheCostRow() {
-    show(details(duration = Duration.ofMinutes(55), cost = 8.5))
+  fun anEntryWithACost_showsTheCostRow() {
+    show(details(cost = 8.5))
 
-    composeRule.onNodeWithTag(EntryDetailsScreenTestTags.SWIM_DURATION).assertTextContains("55")
-    composeRule.onNodeWithText("in the water").assertIsDisplayed()
     composeRule.onNodeWithTag(EntryDetailsScreenTestTags.COST).assertIsDisplayed()
-    composeRule
-        .onAllNodesWithTag(EntryDetailsScreenTestTags.ADD_DISTANCE_BUTTON)
-        .assertCountEquals(0)
   }
 
   @Test

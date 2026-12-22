@@ -35,6 +35,9 @@ private val LEGACY_ENTRIES_KEY = stringPreferencesKey("entries_json")
 private val LEGACY_ENTRY_TIMESTAMPS_KEY = stringPreferencesKey("entry_timestamps")
 private const val LEGACY_TIMESTAMP_SEPARATOR = "\n"
 
+// Ignores the fields entries no longer have, such as the swim time earlier versions stored.
+private val json = Json { ignoreUnknownKeys = true }
+
 /**
  * Stores confirmed entries on-device, using Jetpack DataStore, separately for each account.
  *
@@ -70,7 +73,7 @@ class EntryRepositoryLocal(
     val uid = requireUid()
     context.entryDataStore.edit { prefs ->
       claimLegacyEntries(prefs, uid)
-      prefs[entriesKey(uid)] = Json.encodeToString(readEntries(prefs, uid) + entry)
+      prefs[entriesKey(uid)] = json.encodeToString(readEntries(prefs, uid) + entry)
     }
     mirrorEntry(entry)
   }
@@ -86,7 +89,7 @@ class EntryRepositoryLocal(
       val withDistance = stored.copy(swimDistanceMeters = meters, awaitingDistance = false)
       updated = withDistance
       prefs[entriesKey(uid)] =
-          Json.encodeToString(existing.map { if (it === stored) withDistance else it })
+          json.encodeToString(existing.map { if (it === stored) withDistance else it })
     }
     updated?.let { mirrorEntry(it) }
   }
@@ -96,7 +99,7 @@ class EntryRepositoryLocal(
     context.entryDataStore.edit { prefs ->
       claimLegacyEntries(prefs, uid)
       prefs[entriesKey(uid)] =
-          Json.encodeToString(readEntries(prefs, uid).filterNot { it.isSameEntryAs(entry) })
+          json.encodeToString(readEntries(prefs, uid).filterNot { it.isSameEntryAs(entry) })
     }
     deleteFromFirestore(collection = ENTRIES_COLLECTION, docId = entry.documentId)
   }
@@ -116,7 +119,7 @@ class EntryRepositoryLocal(
     context.entryDataStore.edit { prefs ->
       val existing = readEntries(prefs, uid)
       val missing = restored.filter { entry -> existing.none { it.isSameEntryAs(entry) } }
-      prefs[entriesKey(uid)] = Json.encodeToString(existing + missing)
+      prefs[entriesKey(uid)] = json.encodeToString(existing + missing)
     }
   }
 
@@ -124,13 +127,13 @@ class EntryRepositoryLocal(
       checkNotNull(currentUid.first()) { "Entries can only be changed while signed in" }
 
   private fun readEntries(prefs: Preferences, uid: String): List<Entry> =
-      prefs[entriesKey(uid)]?.let { Json.decodeFromString<List<Entry>>(it) } ?: emptyList()
+      prefs[entriesKey(uid)]?.let { json.decodeFromString<List<Entry>>(it) } ?: emptyList()
 
   /** Moves any entries stored before they were scoped to an account over to [uid]'s. */
   private fun claimLegacyEntries(prefs: MutablePreferences, uid: String) {
     val legacy = readLegacyEntries(prefs) ?: return
     if (prefs[entriesKey(uid)] == null) {
-      prefs[entriesKey(uid)] = Json.encodeToString(legacy)
+      prefs[entriesKey(uid)] = json.encodeToString(legacy)
     }
     prefs.remove(LEGACY_ENTRIES_KEY)
     prefs.remove(LEGACY_ENTRY_TIMESTAMPS_KEY)
@@ -139,7 +142,7 @@ class EntryRepositoryLocal(
   /** The unscoped entries, from either legacy format, or `null` if there are none. */
   private fun readLegacyEntries(prefs: Preferences): List<Entry>? {
     prefs[LEGACY_ENTRIES_KEY]?.let {
-      return Json.decodeFromString<List<Entry>>(it)
+      return json.decodeFromString<List<Entry>>(it)
     }
     return prefs[LEGACY_ENTRY_TIMESTAMPS_KEY]?.let { raw ->
       raw.split(LEGACY_TIMESTAMP_SEPARATOR)
