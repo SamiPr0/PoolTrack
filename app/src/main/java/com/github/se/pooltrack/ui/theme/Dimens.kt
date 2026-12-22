@@ -32,6 +32,12 @@ object PoolDimens {
   /** The thick border of a focused field and of today's ring (`stroke/2`). */
   val BorderFocus: Dp = 2.dp
 
+  /** The space between the status bar and the header of a top-level screen. */
+  val PageTop: Dp = 20.dp
+
+  /** What a floating action button adds to the Scaffold's margin to float 20 above the water. */
+  val FabLift: Dp = 4.dp
+
   /** A floating action button, and a primary button (`size/56`). */
   val Fab: Dp = 56.dp
 
