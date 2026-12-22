@@ -41,4 +41,22 @@ class EntryDetailsPreviewTest {
     show { EntryNoPassPreview() }
     composeRule.onNodeWithText("None").assertIsDisplayed()
   }
+
+  @Test
+  fun editDistancePreview_showsTheDialog() {
+    show { EntryEditDistancePreview() }
+    composeRule.onNodeWithText("Edit distance").assertIsDisplayed()
+  }
+
+  @Test
+  fun editDistanceInvalidPreview_showsTheError() {
+    show { EntryEditDistanceInvalidPreview() }
+    composeRule.onNodeWithText("Enter a distance between 1 and 50000 metres").assertIsDisplayed()
+  }
+
+  @Test
+  fun deletePreview_asksToConfirm() {
+    show { EntryDeletePreview() }
+    composeRule.onNodeWithText("Delete this swim?").assertIsDisplayed()
+  }
 }
