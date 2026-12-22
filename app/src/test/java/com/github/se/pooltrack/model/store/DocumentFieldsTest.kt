@@ -36,7 +36,10 @@ class DocumentFieldsTest {
   @Test
   fun decodeDocument_isNullAndLogsWhy_forAnInvalidDocument() {
     assertNull(decode(mapOf("name" to "")) { string("name", 5) })
-    verify { Log.w(any<String>(), match<String> { "things/id-1" in it && "name" in it }) }
+    // The collection and the reason, never the id: an entry's holds the time of a pool visit.
+    verify {
+      Log.w(any<String>(), match<String> { "things" in it && "name" in it && "id-1" !in it })
+    }
   }
 
   @Test

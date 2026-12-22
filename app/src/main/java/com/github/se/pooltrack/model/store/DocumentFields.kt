@@ -106,6 +106,7 @@ fun <T> decodeDocument(
     try {
       DocumentFields(data, nowEpochMilli).decode()
     } catch (e: InvalidDocumentException) {
-      Log.w(TAG, "Skipping invalid $collection/$id: ${e.message}")
+      // Never the id: it holds the time of a pool visit and the pass it used.
+      Log.w(TAG, "Skipping an invalid $collection document: ${e.message}")
       null
     }
