@@ -129,7 +129,17 @@ fun HomeScreen(
         )
       },
       snackbarHost = {
-        SnackbarHost(snackbarHostState) { data -> PoolSnackbar(message = data.visuals.message) }
+        SnackbarHost(
+            snackbarHostState,
+            modifier =
+                Modifier.padding(
+                    start = MaterialTheme.spacing.lg,
+                    end = MaterialTheme.spacing.lg,
+                    bottom = MaterialTheme.spacing.md,
+                ),
+        ) { data ->
+          PoolSnackbar(message = data.visuals.message)
+        }
       },
       floatingActionButton = floatingActionButton@{
             // Stays clickable even while "locked" (rather than enabled = false) so tapping it can
