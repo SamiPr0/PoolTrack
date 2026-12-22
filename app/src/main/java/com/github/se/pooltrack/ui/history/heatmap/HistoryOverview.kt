@@ -82,7 +82,7 @@ fun HistoryOverview(
           )
           HeatmapLegend(modifier = Modifier.align(Alignment.End))
         } else {
-          WeekStrip(
+          HistoryWeekStrip(
               countsByDay = countsByDay,
               today = today,
               selectedDate = selectedDate,

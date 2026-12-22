@@ -268,7 +268,7 @@ class SubscriptionManagementFlowTest : EndToEndTest() {
     tag(SubscriptionScreenTestTags.EMPTY_ADD_BUTTON).assertIsDisplayed()
 
     click(NavigationTestTags.HOME_TAB)
-    tag(HomeScreenTestTags.NO_SUBSCRIPTION_TODO).assertIsDisplayed()
+    tag(HomeScreenTestTags.NO_PASS_CARD).assertIsDisplayed()
     click(NavigationTestTags.HISTORY_TAB)
     composeRule.onAllNodesWithTag(HistoryScreenTestTags.ENTRY_ITEM).assertCountEquals(2)
   }

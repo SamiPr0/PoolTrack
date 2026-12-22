@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.model.swim.CANCEL_WINDOW
+import com.github.se.pooltrack.ui.components.RubberDuck
 import java.time.Duration
 
 /** The diameter of the [CountdownRing]. */
@@ -78,6 +79,11 @@ fun CountdownRing(remaining: Duration, modifier: Modifier = Modifier) {
           color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     }
-    RubberDuck(modifier = Modifier.align(Alignment.TopStart).offset(DuckOffsetX, DuckOffsetY))
+    RubberDuck(
+        modifier =
+            Modifier.align(Alignment.TopStart)
+                .offset(DuckOffsetX, DuckOffsetY)
+                .testTag(PoolStayScreenTestTags.DUCK)
+    )
   }
 }

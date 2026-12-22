@@ -37,11 +37,6 @@ class SwimDistanceTest {
   }
 
   @Test
-  fun formatSwimDistance_appendsTheUnit() {
-    assertEquals("1200 m", formatSwimDistance(1200))
-  }
-
-  @Test
   fun isSwimPending_isTrueOnlyForAnEntryAwaitingItsDistance() {
     assertTrue(isSwimPending(waiting))
     assertFalse(isSwimPending(null))

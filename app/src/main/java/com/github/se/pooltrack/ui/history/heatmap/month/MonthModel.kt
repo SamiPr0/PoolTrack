@@ -49,17 +49,7 @@ fun buildMonthGrid(
   val leadingBlanks = (month.atDay(1).dayOfWeek.value - firstDayOfWeek.value + 7) % 7
   val slots: List<MonthDay?> =
       List(leadingBlanks) { null } +
-          (1..month.lengthOfMonth()).map { dayOfMonth ->
-            val date = month.atDay(dayOfMonth)
-            val count = countsByDay[date] ?: 0
-            MonthDay(
-                date = date,
-                count = count,
-                level = intensityLevel(count, maxCount),
-                isToday = date == today,
-                isFuture = date.isAfter(today),
-            )
-          }
+          (1..month.lengthOfMonth()).map { monthDay(month.atDay(it), countsByDay, today, maxCount) }
   val padded = slots + List((7 - slots.size % 7) % 7) { null }
   return MonthGrid(month, padded.chunked(7))
 }
@@ -82,15 +72,21 @@ fun buildWeekStrip(
     maxCount: Int = countsByDay.values.maxOrNull() ?: 0,
 ): List<MonthDay> {
   val start = today.with(TemporalAdjusters.previousOrSame(firstDayOfWeek))
-  return (0 until 7).map { offset ->
-    val date = start.plusDays(offset.toLong())
-    val count = countsByDay[date] ?: 0
-    MonthDay(
-        date = date,
-        count = count,
-        level = intensityLevel(count, maxCount),
-        isToday = date == today,
-        isFuture = date.isAfter(today),
-    )
-  }
+  return (0L until 7L).map { monthDay(start.plusDays(it), countsByDay, today, maxCount) }
+}
+
+private fun monthDay(
+    date: LocalDate,
+    countsByDay: Map<LocalDate, Int>,
+    today: LocalDate,
+    maxCount: Int,
+): MonthDay {
+  val count = countsByDay[date] ?: 0
+  return MonthDay(
+      date = date,
+      count = count,
+      level = intensityLevel(count, maxCount),
+      isToday = date == today,
+      isFuture = date.isAfter(today),
+  )
 }
