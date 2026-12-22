@@ -3,6 +3,7 @@ package com.github.se.pooltrack.model.subscription.pdf
 import android.content.Context
 import android.net.Uri
 import android.util.Log
+import androidx.core.net.toFile
 import androidx.core.net.toUri
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -208,7 +209,7 @@ class PdfFilesLocal(
   /** Deletes the file at [uri] if it is one of the copies made by [copyIntoAppStorage]. */
   private fun deleteCopy(uri: String) {
     if (!uri.startsWith(FILE_SCHEME)) return
-    val file = File(requireNotNull(uri.toUri().path))
+    val file = uri.toUri().toFile()
     if (file.parentFile == File(context.filesDir, PDF_DIRECTORY)) deleteFile(file)
   }
 
