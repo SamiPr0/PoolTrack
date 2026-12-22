@@ -38,7 +38,7 @@ fun <T> PoolSegmentedControl(
       color = scheme.surfaceContainer,
       border = poolHairlineBorder(),
   ) {
-    Row(modifier = Modifier.padding(MaterialTheme.spacing.xxs)) {
+    Row(modifier = Modifier.padding(MaterialTheme.spacing.xs)) {
       options.forEach { option ->
         val isSelected = option == selected
         Box(

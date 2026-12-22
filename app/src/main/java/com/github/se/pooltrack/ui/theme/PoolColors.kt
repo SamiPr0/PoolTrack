@@ -35,6 +35,9 @@ import androidx.compose.ui.graphics.Color
  * @property glowA The big soft glow at the top of a full-page screen (`color/glow-a`).
  * @property glowB The second glow, lower on the page (`color/glow-b`).
  * @property glowFab The soft halo under a main gold action (`color/glow/fab`).
+ * @property fabGlow The wide radial glow behind a floating action button (`color/fab-glow`).
+ * @property scrimTop The fade under the status bar (`color/scrim-top`).
+ * @property stateSelected The tint of a picked row (`color/state/selected`).
  */
 @Immutable
 data class PoolColors(
@@ -61,6 +64,9 @@ data class PoolColors(
     val glowA: Color,
     val glowB: Color,
     val glowFab: Color,
+    val fabGlow: Color,
+    val stateSelected: Color,
+    val scrimTop: Color,
 ) {
   /** The fill for [level] (0 to 4), clamped to the scale. */
   fun heatmapLevel(level: Int): Color = heatmap[level.coerceIn(0, heatmap.lastIndex)]
@@ -106,15 +112,18 @@ val LightPoolColors =
                 Color(0xFF8FBBD2),
             ),
         onWater = Color(0xFF0B2540),
-        heroTop = Color(0xFFC3E7FF),
-        heroBottom = Color(0xFFEAF4F9),
-        heroDriftBack = Color(0xFF8FBBD2),
-        heroDriftFront = Color(0xFFA9CFE2),
-        lane = Color(0xFF8FBBD2),
-        laneBright = Color(0xFF4FB3E0),
+        heroTop = Color(0xFF9CC9E2),
+        heroBottom = Color(0xFFD9EBF5),
+        heroDriftBack = Color(0xFFD3E7F1),
+        heroDriftFront = Color(0xFFFFFFFF),
+        lane = Color(0xFF8FC4DD),
+        laneBright = Color(0xFFE3F0F7),
         glowA = Color(0x597FBFE6),
         glowB = Color(0x4DA9D3EC),
         glowFab = Color(0x59F2C94D),
+        fabGlow = Color(0x33F2C94D),
+        stateSelected = Color(0x1200668A),
+        scrimTop = Color(0xFFF1F9FD),
     )
 
 val DarkPoolColors =
@@ -155,6 +164,9 @@ val DarkPoolColors =
         glowA = Color(0x388FD0EE),
         glowB = Color(0x29D13347),
         glowFab = Color(0x59F2C94D),
+        fabGlow = Color(0x33F2C94D),
+        stateSelected = Color(0x248FCBE3),
+        scrimTop = Color(0xFF050A14),
     )
 
 val LocalPoolColors = staticCompositionLocalOf { LightPoolColors }

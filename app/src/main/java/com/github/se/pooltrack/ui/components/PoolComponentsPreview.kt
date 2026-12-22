@@ -1,11 +1,14 @@
 package com.github.se.pooltrack.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.theme.PoolTrackTheme
+import com.github.se.pooltrack.ui.theme.spacing
 
 /** Every base component in one column, to compare Light and Dark side by side in Android Studio. */
 @Composable
@@ -30,7 +34,7 @@ private fun ComponentsSheet() {
       PoolButton(text = "Later", onClick = {}, style = PoolButtonStyle.Secondary)
       PoolButton(text = "Cancel", onClick = {}, style = PoolButtonStyle.Text)
       PoolButton(text = "Unavailable", onClick = {}, enabled = false)
-      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)) {
         PoolFilterChip(label = "Today", selected = false, onClick = {})
         PoolFilterChip(label = "Today", selected = true, onClick = {})
       }
@@ -109,4 +113,39 @@ internal fun DialogLightPreview() {
 @Composable
 internal fun DialogDarkPreview() {
   PoolTrackTheme(darkTheme = true) { DialogSheet() }
+}
+
+/** The floating buttons, the day dots, the underline field and the status scrim. */
+@Composable
+private fun FabAndDotsSheet() {
+  PoolGlowBackground {
+    Box {
+      Column(
+          modifier = Modifier.padding(MaterialTheme.spacing.xxl),
+          verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xxl),
+      ) {
+        PoolFab(label = "Add pass", icon = Icons.Filled.Add, onClick = {})
+        PoolFab(label = "Add entry", icon = Icons.Filled.Add, onClick = {}, expanded = false)
+        PoolFab(label = "Locked", icon = Icons.Filled.Add, onClick = {}, locked = true)
+        Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)) {
+          DayDotState.entries.forEach { PoolDayDot(it) }
+        }
+        PoolDayDot(DayDotState.Missed, ring = MaterialTheme.colorScheme.onSurface)
+        PoolUnderlineTextField(value = "1250", onValueChange = {}, label = "Distance (m)")
+      }
+      PoolStatusScrim()
+    }
+  }
+}
+
+@Preview(name = "Fab and dots Light", device = MEDIUM_PHONE)
+@Composable
+internal fun FabAndDotsLightPreview() {
+  PoolTrackTheme(darkTheme = false) { FabAndDotsSheet() }
+}
+
+@Preview(name = "Fab and dots Dark", device = MEDIUM_PHONE)
+@Composable
+internal fun FabAndDotsDarkPreview() {
+  PoolTrackTheme(darkTheme = true) { FabAndDotsSheet() }
 }

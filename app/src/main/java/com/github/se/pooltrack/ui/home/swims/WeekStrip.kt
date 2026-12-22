@@ -1,18 +1,13 @@
 package com.github.se.pooltrack.ui.home.swims
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -22,18 +17,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.components.DayDotState
+import com.github.se.pooltrack.ui.components.PoolDayDot
 import com.github.se.pooltrack.ui.home.state.DayStatus
 import com.github.se.pooltrack.ui.home.state.WeekDay
 import com.github.se.pooltrack.ui.theme.PillShape
-import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.poolColors
 import com.github.se.pooltrack.ui.theme.spacing
 
-private val DotSize = 34.dp
-private val TodayDotSize = 8.dp
 private val ChipVerticalPadding = 5.dp
 private val StarSize = 12.dp
-private val CheckSize = 18.dp
 private const val CHIP_ALPHA = 0.16f
 private val DAY_LABELS = listOf("M", "T", "W", "T", "F", "S", "S")
 
@@ -102,39 +95,7 @@ private fun DayDot(label: String, day: WeekDay) {
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.s6),
   ) {
-    Box(
-        modifier =
-            Modifier.size(DotSize)
-                .clip(CircleShape)
-                .then(
-                    when (day.status) {
-                      DayStatus.Done -> Modifier.background(scheme.primary)
-                      DayStatus.Missed -> Modifier.background(scheme.surfaceContainerHigh)
-                      DayStatus.Today ->
-                          Modifier.border(BorderStroke(PoolDimens.BorderStrong, gold), CircleShape)
-                      DayStatus.Future ->
-                          Modifier.border(
-                              BorderStroke(PoolDimens.BorderStrong, scheme.outlineVariant),
-                              CircleShape,
-                          )
-                    }
-                ),
-        contentAlignment = Alignment.Center,
-    ) {
-      when {
-        day.status == DayStatus.Done && day.isToday ->
-            Box(Modifier.size(TodayDotSize).background(scheme.onPrimary, CircleShape))
-        day.status == DayStatus.Done ->
-            Icon(
-                Icons.Filled.Check,
-                contentDescription = null,
-                tint = scheme.onPrimary,
-                modifier = Modifier.size(CheckSize),
-            )
-        day.status == DayStatus.Today ->
-            Box(Modifier.size(TodayDotSize).background(gold, CircleShape))
-      }
-    }
+    PoolDayDot(dotState(day))
     Text(
         text = label,
         style = MaterialTheme.typography.labelMedium,
@@ -142,3 +103,11 @@ private fun DayDot(label: String, day: WeekDay) {
     )
   }
 }
+
+private fun dotState(day: WeekDay): DayDotState =
+    when (day.status) {
+      DayStatus.Done -> if (day.isToday) DayDotState.DoneToday else DayDotState.Done
+      DayStatus.Missed -> DayDotState.Missed
+      DayStatus.Today -> DayDotState.Today
+      DayStatus.Future -> DayDotState.Future
+    }
