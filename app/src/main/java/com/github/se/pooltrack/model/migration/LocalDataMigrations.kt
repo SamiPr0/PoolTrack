@@ -1,6 +1,7 @@
 package com.github.se.pooltrack.model.migration
 
 import android.content.Context
+import androidx.core.content.edit
 import com.github.se.pooltrack.model.auth.AuthRepositoryProvider
 import com.github.se.pooltrack.model.entry.EntryRepositoryLocal
 import com.github.se.pooltrack.model.store.FirestoreDocumentStore
@@ -36,7 +37,7 @@ suspend fun migrateLocalDataOfSignedInAccounts(context: Context) {
                   store = FirestoreDocumentStore(account),
                   pdfFiles = PdfFilesLocal(appContext, account),
                   isDone = { preferences.getBoolean(key, false) },
-                  markDone = { preferences.edit().putBoolean(key, true).apply() },
+                  markDone = { preferences.edit { putBoolean(key, true) } },
               )
               .migrateOnce()
         }

@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.graphics.createBitmap
 import com.github.se.pooltrack.ui.subscription.passes.PassTransform
 import com.github.se.pooltrack.ui.theme.PoolTrackTheme
 import kotlin.random.Random
@@ -24,7 +25,7 @@ private val QR_INK = AndroidColor.rgb(0x0A, 0x14, 0x24)
 
 /** A fake (not scannable) pass page: ink modules on white, only to look at the layout. */
 private fun previewPage(): Bitmap {
-  val bitmap = Bitmap.createBitmap(PAGE_WIDTH, PAGE_HEIGHT, Bitmap.Config.ARGB_8888)
+  val bitmap = createBitmap(PAGE_WIDTH, PAGE_HEIGHT)
   val canvas = Canvas(bitmap)
   canvas.drawColor(AndroidColor.WHITE)
   val ink = Paint().apply { color = QR_INK }

@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
+import androidx.core.graphics.createBitmap
 import java.io.FileNotFoundException
 import java.io.IOException
 
@@ -26,7 +27,7 @@ fun renderFirstPdfPage(context: Context, uri: Uri): Bitmap? {
     PdfRenderer(it).use { renderer ->
       if (renderer.pageCount == 0) return null
       renderer.openPage(0).use { page ->
-        val bitmap = Bitmap.createBitmap(page.width, page.height, Bitmap.Config.ARGB_8888)
+        val bitmap = createBitmap(page.width, page.height)
         bitmap.eraseColor(Color.WHITE)
         page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
         return bitmap
