@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -39,6 +40,7 @@ import com.github.se.pooltrack.swim.SwimTrackingService
 import com.github.se.pooltrack.swim.UpdateCheckWorker
 import com.github.se.pooltrack.ui.account.AccountViewModel
 import com.github.se.pooltrack.ui.account.SignInScreen
+import com.github.se.pooltrack.ui.components.PoolStatusScrim
 import com.github.se.pooltrack.ui.entry.EntryDetailsScreen
 import com.github.se.pooltrack.ui.history.HistoryScreen
 import com.github.se.pooltrack.ui.home.HomeScreen
@@ -81,7 +83,16 @@ class MainActivity : ComponentActivity() {
       }
     }
 
-    setContent { PoolTrackTheme { Surface(modifier = Modifier.fillMaxSize()) { PoolTrackApp() } } }
+    setContent {
+      PoolTrackTheme {
+        Surface(modifier = Modifier.fillMaxSize()) {
+          Box {
+            PoolTrackApp()
+            PoolStatusScrim()
+          }
+        }
+      }
+    }
   }
 
   // Needed to remind the user to log their distance; without it the swim is tracked but silent.
