@@ -98,7 +98,8 @@ fun PassFormPage(
   val pickedFile = pickedUri?.let { rememberPickedFile(it) }
   // Until the user types, the name is the pass's, or the picked file's.
   var typedName by remember(pickedUri) { mutableStateOf<String?>(null) }
-  val nameText = typedName ?: initial?.displayName ?: pickedFile?.name.orEmpty()
+  val fileName = pickedFile?.name.orEmpty()
+  val nameText = typedName ?: if (initial == null) fileName else initial.displayName
   var mode by remember {
     mutableStateOf(
         when {
