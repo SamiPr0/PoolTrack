@@ -6,12 +6,19 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDefaults
+import androidx.compose.material3.TimePickerLayoutType
+import androidx.compose.material3.TimePickerSelectionMode
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.components.PoolButton
 import com.github.se.pooltrack.ui.components.PoolButtonDialogHeight
 import com.github.se.pooltrack.ui.components.PoolButtonStyle
@@ -37,6 +44,26 @@ internal fun PastEntryDatePicker(
       okModifier = Modifier.testTag(AddPastEntrySheetTestTags.PICKER_OK),
       cancelModifier = Modifier.testTag(AddPastEntrySheetTestTags.PICKER_CANCEL),
   )
+}
+
+// The sizes of the Material time selectors, which the Figma picker underlines.
+private val TimeSelectorWidth = 96.dp
+private val TimeSelectorHeight = 80.dp
+private val TimeColonWidth = 24.dp
+/** The AM / PM toggle of a 12 hour picker, with the gap before it. */
+private val TimePeriodWidth = 64.dp
+private val UnderlineSelected = 3.dp
+private val UnderlineUnselected = 1.dp
+
+/**
+ * Where the underlines of the hour and minute selectors start, in pixels, in a picker [width] wide
+ * that centres its row of selectors.
+ */
+internal fun Density.timeSelectorUnderlines(is24Hour: Boolean, width: Float): List<Float> {
+  val selectors = TimeSelectorWidth * 2 + TimeColonWidth
+  val row = if (is24Hour) selectors else selectors + TimePeriodWidth
+  val hour = (width - row.toPx()) / 2
+  return listOf(hour, hour + (TimeSelectorWidth + TimeColonWidth).toPx())
 }
 
 /** The time picker of the sheet, in the clock format of the device. */
@@ -85,8 +112,24 @@ internal fun PastEntryTimePicker(
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+    val selected = MaterialTheme.colorScheme.primary
+    val unselected = MaterialTheme.colorScheme.outlineVariant
     TimePicker(
         state = state,
+        layoutType = TimePickerLayoutType.Vertical,
+        modifier =
+            Modifier.drawWithContent {
+              drawContent()
+              timeSelectorUnderlines(state.is24hour, size.width).forEachIndexed { index, start ->
+                val active = (index == 0) == (state.selection == TimePickerSelectionMode.Hour)
+                val thickness = if (active) UnderlineSelected else UnderlineUnselected
+                drawRect(
+                    color = if (active) selected else unselected,
+                    topLeft = Offset(start, TimeSelectorHeight.toPx() - thickness.toPx()),
+                    size = Size(TimeSelectorWidth.toPx(), thickness.toPx()),
+                )
+              }
+            },
         colors =
             TimePickerDefaults.colors(
                 clockDialColor = Color.Transparent,
