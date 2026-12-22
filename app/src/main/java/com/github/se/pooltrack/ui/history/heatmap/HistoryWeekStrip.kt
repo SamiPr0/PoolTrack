@@ -57,7 +57,6 @@ fun HistoryWeekStrip(
     onDayClick: (LocalDate) -> Unit,
     firstDayOfWeek: DayOfWeek,
     modifier: Modifier = Modifier,
-    locale: Locale = Locale.getDefault(),
 ) {
   val days =
       remember(countsByDay, today, firstDayOfWeek) {
@@ -71,7 +70,7 @@ fun HistoryWeekStrip(
       HistoryWeekStripDay(
           day = day,
           selected = day.date == selectedDate,
-          letter = day.date.dayOfWeek.getDisplayName(TextStyle.NARROW, locale),
+          letter = day.date.dayOfWeek.getDisplayName(TextStyle.NARROW, Locale.getDefault()),
           onClick = { onDayClick(day.date) },
       )
     }

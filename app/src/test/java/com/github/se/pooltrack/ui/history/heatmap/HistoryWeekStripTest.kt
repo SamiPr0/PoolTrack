@@ -1,6 +1,9 @@
 package com.github.se.pooltrack.ui.history.heatmap
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertContentDescriptionEquals
@@ -13,7 +16,6 @@ import androidx.compose.ui.test.performClick
 import com.github.se.pooltrack.ui.theme.PoolTrackTheme
 import java.time.DayOfWeek
 import java.time.LocalDate
-import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -35,12 +37,13 @@ class HistoryWeekStripTest {
   @Test
   fun eachDaySaysHowOftenTheUserWent_andOnlyComingDaysCannotBeTapped() {
     val tapped = mutableListOf<LocalDate>()
+    var selected by mutableStateOf<LocalDate?>(monday)
     composeRule.setContent {
       PoolTrackTheme(darkTheme = false) {
         HistoryWeekStrip(
             countsByDay = mapOf(monday to 1, tuesday to 2),
             today = wednesday,
-            selectedDate = monday,
+            selectedDate = selected,
             onDayClick = { tapped += it },
             firstDayOfWeek = DayOfWeek.MONDAY,
         )
@@ -54,24 +57,31 @@ class HistoryWeekStripTest {
     day(wednesday).assertHasClickAction()
     day(tuesday).performClick()
     assertEquals(listOf(tuesday), tapped)
+
+    selected = tuesday
+    composeRule.waitForIdle()
+    day(tuesday).assertIsDisplayed()
   }
 
   @Test
-  fun takesItsModifierAndLocale() {
+  fun takesItsModifier_andFollowsTheDayMovingOn() {
+    var today by mutableStateOf(wednesday)
     composeRule.setContent {
       PoolTrackTheme(darkTheme = true) {
         HistoryWeekStrip(
             countsByDay = emptyMap(),
-            today = wednesday,
+            today = today,
             selectedDate = null,
             onDayClick = {},
             firstDayOfWeek = DayOfWeek.MONDAY,
             modifier = Modifier.testTag("strip"),
-            locale = Locale.FRANCE,
         )
       }
     }
 
-    day(monday).assertIsDisplayed()
+    day(thursday).assertHasNoClickAction()
+    today = thursday
+    composeRule.waitForIdle()
+    day(thursday).assertHasClickAction()
   }
 }
