@@ -12,9 +12,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +25,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -49,8 +47,8 @@ private val TileSize = 34.dp
 private val TileStep = 37.dp
 private val TileInset = 1.dp
 private val TileCorner = 6.dp
-private const val TILE_ALPHA = 0.14f
-private const val LANE_ALPHA = 0.85f
+private const val TILE_ALPHA = 0.1f
+private const val LANE_ALPHA = 0.9f
 private val LaneSegment = 16.dp
 private val LaneThickness = 6.dp
 private val LaneTop = 14.dp
@@ -62,7 +60,9 @@ private val TextWidth = 188.dp
 private val TextBottom = 10.dp
 private val ButtonEndPadding = 18.dp
 private val ButtonVerticalPadding = 9.dp
-private val ButtonIconSize = 16.dp
+private val ArrowWidth = 10.dp
+private val ArrowHeight = 12.dp
+private val ArrowStroke = 2.dp
 
 /** Where the [SunkenTree] sits in the footer. */
 private val TreeStart = 211.dp
@@ -147,12 +147,7 @@ fun DeepEndFooter(
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-          Icon(
-              Icons.Filled.KeyboardArrowUp,
-              contentDescription = null,
-              tint = MaterialTheme.poolColors.highlightStrong,
-              modifier = Modifier.size(ButtonIconSize),
-          )
+          UpArrow(MaterialTheme.poolColors.highlight)
           Text(
               text = "Swim back up",
               style = MaterialTheme.typography.labelLarge,
@@ -166,6 +161,18 @@ fun DeepEndFooter(
           gift = gift,
       )
     }
+  }
+}
+
+/** The up arrow of the "Swim back up" button: a shaft and a head, drawn as in Figma. */
+@Composable
+private fun UpArrow(color: Color) {
+  Canvas(modifier = Modifier.size(ArrowWidth, ArrowHeight)) {
+    val stroke = ArrowStroke.toPx()
+    val tip = Offset(size.width / 2, stroke / 2)
+    drawLine(color, Offset(size.width / 2, size.height), tip, stroke, StrokeCap.Round)
+    drawLine(color, Offset(stroke / 2, size.width / 2), tip, stroke, StrokeCap.Round)
+    drawLine(color, Offset(size.width - stroke / 2, size.width / 2), tip, stroke, StrokeCap.Round)
   }
 }
 
