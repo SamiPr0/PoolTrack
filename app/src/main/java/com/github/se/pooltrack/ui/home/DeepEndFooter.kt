@@ -53,7 +53,7 @@ private const val TILE_ALPHA = 0.14f
 private const val LANE_ALPHA = 0.85f
 private val LaneSegment = 16.dp
 private val LaneThickness = 6.dp
-private val LaneTop = 13.dp
+private val LaneTop = 14.dp
 
 /** Position and width of the text column. */
 private val TextStart = 23.dp

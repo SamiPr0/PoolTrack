@@ -32,7 +32,7 @@ import kotlin.math.ceil
 const val PASS_SEGMENTS = 12
 private val SegmentGap = 3.dp
 private val SegmentHeight = 8.dp
-private const val USED_ALPHA = 0.3f
+private const val USED_ALPHA = 0.35f
 
 private fun LocalDate.format(locale: Locale): String =
     format(DateTimeFormatter.ofPattern("d MMM yyyy", locale))
