@@ -18,7 +18,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.model.swim.CANCEL_WINDOW
-import com.github.se.pooltrack.ui.components.RubberDuck
 import java.time.Duration
 
 /** The diameter of the [CountdownRing]. */
@@ -43,7 +42,7 @@ fun cancelProgress(remaining: Duration, window: Duration = CANCEL_WINDOW): Float
 /**
  * The "In the pool" countdown of the v2 design: a primary arc on an outline track, both 10 dp thick
  * and starting at the top, that shrinks clockwise as the cancel window runs out. The time left is
- * inside it and the [RubberDuck] rides the top.
+ * inside it and the [SwimmingDuck] rides the top.
  */
 @Composable
 fun CountdownRing(remaining: Duration, modifier: Modifier = Modifier) {
@@ -79,7 +78,7 @@ fun CountdownRing(remaining: Duration, modifier: Modifier = Modifier) {
           color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     }
-    RubberDuck(
+    SwimmingDuck(
         modifier =
             Modifier.align(Alignment.TopStart)
                 .offset(DuckOffsetX, DuckOffsetY)
