@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.theme.poolColors
 
@@ -49,8 +50,15 @@ private val OuterEdgeWidth = 1.5.dp
 private val GlintLeft = 244.dp
 private val GlintTop = 114.dp
 private val GlintWidth = 3.dp
+/** The glint's curve, from [GlintLeft] and [GlintTop]: its start, two controls and end. */
+private val GlintStart = DpOffset(x = 0.dp, y = 15.dp)
+private val GlintFirstControl = DpOffset(x = 1.3.dp, y = 7.7.dp)
+private val GlintSecondControl = DpOffset(x = 6.dp, y = 2.7.dp)
+private val GlintEnd = DpOffset(x = 14.dp, y = 0.dp)
 private const val GLINT_ALPHA = 0.6f
 
+/** How far a cubic curve with two equal controls drops, per unit of t(1 - t). */
+private const val CUBIC_SAG = 3
 private val WireTop = 10.dp
 private val WireSag = 26.7.dp
 private val WireWidth = 1.5.dp
@@ -126,15 +134,13 @@ private fun DrawScope.drawBuoy(red: Color, white: Color, shade: Color) {
   val top = GlintTop.toPx()
   val glint =
       Path().apply {
-        moveTo(left, top + 15.dp.toPx())
-        cubicTo(
-            left + 1.3.dp.toPx(),
-            top + 7.7.dp.toPx(),
-            left + 6.dp.toPx(),
-            top + 2.7.dp.toPx(),
-            left + 14.dp.toPx(),
-            top,
-        )
+        fun at(point: DpOffset) = Offset(left + point.x.toPx(), top + point.y.toPx())
+        val start = at(GlintStart)
+        val first = at(GlintFirstControl)
+        val second = at(GlintSecondControl)
+        val end = at(GlintEnd)
+        moveTo(start.x, start.y)
+        cubicTo(first.x, first.y, second.x, second.y, end.x, end.y)
       }
   drawPath(
       glint,
@@ -155,7 +161,7 @@ private fun DrawScope.drawWire(color: Color) {
 }
 
 /** Where the wire is at [t] (0 to 1) along the hero, below [WireTop]. */
-private fun wireDrop(t: Float): Float = 3 * t * (1 - t)
+private fun wireDrop(t: Float): Float = CUBIC_SAG * t * (1 - t)
 
 private fun DrawScope.drawBulbs(colors: List<Color>, glows: List<Color>) {
   val bulb = Size(BulbWidth.toPx(), BulbHeight.toPx())

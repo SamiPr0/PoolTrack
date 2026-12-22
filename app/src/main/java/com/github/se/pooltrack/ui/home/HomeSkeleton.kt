@@ -52,10 +52,30 @@ private val DateTop = 14.dp
 private val RowPitch = 62.dp
 private const val ROWS = 3
 private val TextStart = 74.dp
-private val FirstLineOffset = 8.dp
-private val SecondLineOffset = 28.dp
-private val DistanceOffset = 16.dp
 private val DistanceEnd = 16.dp
+
+/** The place and size of one placeholder line or block in its card. */
+private class BarSpec(val top: Dp, val width: Dp, val height: Dp)
+
+private val HeroDateBar = BarSpec(top = 40.dp, width = 70.dp, height = 12.dp)
+private val HeroNumberBar = BarSpec(top = 62.dp, width = 150.dp, height = 44.dp)
+private val HeroCaptionBar = BarSpec(top = 118.dp, width = 190.dp, height = 12.dp)
+
+private val PassLabelBar = BarSpec(top = 24.dp, width = 80.dp, height = 11.dp)
+private val PassTitleBar = BarSpec(top = 46.dp, width = 170.dp, height = 16.dp)
+private val PassValidityBar = BarSpec(top = 78.dp, width = 200.dp, height = 8.dp)
+
+private val StatsLabelBar = BarSpec(top = 22.dp, width = 120.dp, height = 11.dp)
+private val StatsNumberBar = BarSpec(top = 44.dp, width = 110.dp, height = 36.dp)
+private val LaneTopOffset = 100.dp
+private val LaneHeight = 34.dp
+private val LaneStartBar = BarSpec(top = 144.dp, width = 60.dp, height = 10.dp)
+private val LaneEndBar = BarSpec(top = 144.dp, width = 80.dp, height = 10.dp)
+
+/** The bars of a list row, their tops counted from the top of the row's date block. */
+private val RowTitleBar = BarSpec(top = 8.dp, width = 130.dp, height = 12.dp)
+private val RowSubtitleBar = BarSpec(top = 28.dp, width = 80.dp, height = 9.dp)
+private val RowDistanceBar = BarSpec(top = 16.dp, width = 44.dp, height = 12.dp)
 
 private val ShimmerWidth = 110.dp
 private const val SHIMMER_MILLIS = 1400
@@ -77,9 +97,9 @@ fun HomeSkeleton(modifier: Modifier = Modifier) {
       verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.lg),
   ) {
     SkeletonCard(HeroCardHeight, MaterialTheme.shapes.extraLarge, sweep) {
-      Bar(CardInset, 40.dp, 70.dp, 12.dp)
-      Bar(CardInset, 62.dp, 150.dp, 44.dp, MaterialTheme.shapes.medium)
-      Bar(CardInset, 118.dp, 190.dp, 12.dp)
+      Bar(CardInset, HeroDateBar)
+      Bar(CardInset, HeroNumberBar, MaterialTheme.shapes.medium)
+      Bar(CardInset, HeroCaptionBar)
     }
     Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.s14)) {
       Block(Modifier.size(WeekTitleWidth, WeekTitleHeight), PillShape)
@@ -88,29 +108,32 @@ fun HomeSkeleton(modifier: Modifier = Modifier) {
       }
     }
     SkeletonCard(PassCardHeight, large, sweep) {
-      Bar(CardInset, 24.dp, 80.dp, 11.dp)
-      Bar(CardInset, 46.dp, 170.dp, 16.dp)
-      Bar(CardInset, 78.dp, 200.dp, 8.dp)
+      Bar(CardInset, PassLabelBar)
+      Bar(CardInset, PassTitleBar)
+      Bar(CardInset, PassValidityBar)
     }
     SkeletonCard(StatsCardHeight, large, sweep) {
-      Bar(CardInset, 22.dp, 120.dp, 11.dp)
-      Bar(CardInset, 44.dp, 110.dp, 36.dp, MaterialTheme.shapes.medium)
+      Bar(CardInset, StatsLabelBar)
+      Bar(CardInset, StatsNumberBar, MaterialTheme.shapes.medium)
       Block(
-          Modifier.padding(start = CardInset, top = 100.dp, end = CardInset)
+          Modifier.padding(start = CardInset, top = LaneTopOffset, end = CardInset)
               .fillMaxWidth()
-              .height(34.dp),
+              .height(LaneHeight),
           PillShape,
       )
-      Bar(CardInset, 144.dp, 60.dp, 10.dp)
-      EndBar(CardInset, 144.dp, 80.dp, 10.dp)
+      Bar(CardInset, LaneStartBar)
+      EndBar(CardInset, LaneEndBar)
     }
     SkeletonCard(ListCardHeight, large, sweep) {
       repeat(ROWS) {
         val top = DateTop + RowPitch * it
-        Bar(DateStart, top, DateSize, DateSize, MaterialTheme.shapes.medium)
-        Bar(TextStart, top + FirstLineOffset, 130.dp, 12.dp)
-        Bar(TextStart, top + SecondLineOffset, 80.dp, 9.dp)
-        EndBar(DistanceEnd, top + DistanceOffset, 44.dp, 12.dp)
+        Block(
+            Modifier.offset(DateStart, top).size(DateSize),
+            MaterialTheme.shapes.medium,
+        )
+        Bar(TextStart, RowTitleBar, offset = top)
+        Bar(TextStart, RowSubtitleBar, offset = top)
+        EndBar(DistanceEnd, RowDistanceBar, offset = top)
       }
     }
   }
@@ -147,16 +170,21 @@ private fun SkeletonCard(
   }
 }
 
-/** A placeholder line or block at ([x], [y]) in its card. */
+/** A placeholder line or block at [x] in its card, lowered by [offset] from the [spec]'s top. */
 @Composable
-private fun Bar(x: Dp, y: Dp, width: Dp, height: Dp, shape: Shape = PillShape) {
-  Block(Modifier.offset(x, y).size(width, height), shape)
+private fun Bar(x: Dp, spec: BarSpec, shape: Shape = PillShape, offset: Dp = 0.dp) {
+  Block(Modifier.offset(x, offset + spec.top).size(spec.width, spec.height), shape)
 }
 
 /** A [Bar] placed [end] from the right edge. */
 @Composable
-private fun BoxScope.EndBar(end: Dp, y: Dp, width: Dp, height: Dp) {
-  Block(Modifier.align(Alignment.TopEnd).offset(-end, y).size(width, height), PillShape)
+private fun BoxScope.EndBar(end: Dp, spec: BarSpec, offset: Dp = 0.dp) {
+  Block(
+      Modifier.align(Alignment.TopEnd)
+          .offset(-end, offset + spec.top)
+          .size(spec.width, spec.height),
+      PillShape,
+  )
 }
 
 @Composable

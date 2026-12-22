@@ -35,22 +35,22 @@ private val SwimmerReach = 53.dp
 private val SwimmerHeight = 30.dp
 private val SwimmerSplashes =
     listOf(
-        SwimmerPart(2, 8, 6, 6, alpha = 0.6f),
-        SwimmerPart(-6, 13, 5, 5, alpha = 0.5f),
-        SwimmerPart(-12, 6, 4, 4, alpha = 0.4f),
-        SwimmerPart(-4, 19, 4, 4, alpha = 0.3f),
+        SwimmerPart(x = 2, y = 8, width = 6, height = 6, alpha = 0.6f),
+        SwimmerPart(x = -6, y = 13, width = 5, height = 5, alpha = 0.5f),
+        SwimmerPart(x = -12, y = 6, width = 4, height = 4, alpha = 0.4f),
+        SwimmerPart(x = -4, y = 19, width = 4, height = 4, alpha = 0.3f),
     )
 /** The two legs, the arm pulling back and the arm reaching forward. */
 private val SwimmerLimbs =
     listOf(
-        SwimmerPart(6, 10, 14, 4, alpha = 0.8f),
-        SwimmerPart(6, 16, 14, 4, alpha = 0.8f),
-        SwimmerPart(22, 20, 16, 4, alpha = 0.9f),
-        SwimmerPart(44, 6, 20, 4, alpha = 0.9f),
+        SwimmerPart(x = 6, y = 10, width = 14, height = 4, alpha = 0.8f),
+        SwimmerPart(x = 6, y = 16, width = 14, height = 4, alpha = 0.8f),
+        SwimmerPart(x = 22, y = 20, width = 16, height = 4, alpha = 0.9f),
+        SwimmerPart(x = 44, y = 6, width = 20, height = 4, alpha = 0.9f),
     )
-private val SwimmerTorso = SwimmerPart(18, 9, 28, 12, alpha = 0.9f)
-private val SwimmerCap = SwimmerPart(42, 8, 13, 13)
-private val SwimmerPompom = SwimmerPart(41, 12, 4, 4)
+private val SwimmerTorso = SwimmerPart(x = 18, y = 9, width = 28, height = 12, alpha = 0.9f)
+private val SwimmerCap = SwimmerPart(x = 42, y = 8, width = 13, height = 13)
+private val SwimmerPompom = SwimmerPart(x = 41, y = 12, width = 4, height = 4)
 private const val PROGRESS_ALPHA = 0.9f
 private const val BORDER_ALPHA = 0.4f
 
