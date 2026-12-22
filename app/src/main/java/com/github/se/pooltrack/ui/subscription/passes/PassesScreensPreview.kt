@@ -14,8 +14,6 @@ import com.github.se.pooltrack.model.subscription.Subscription
 import com.github.se.pooltrack.ui.components.MEDIUM_PHONE
 import com.github.se.pooltrack.ui.components.PoolPageHeader
 import com.github.se.pooltrack.ui.components.SectionHeader
-import com.github.se.pooltrack.ui.subscription.EmptyAddCard
-import com.github.se.pooltrack.ui.subscription.NoActivePass
 import com.github.se.pooltrack.ui.subscription.card.WalletCard
 import com.github.se.pooltrack.ui.theme.PoolTrackTheme
 import com.github.se.pooltrack.ui.theme.spacing
