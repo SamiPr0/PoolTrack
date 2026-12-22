@@ -8,8 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -19,6 +18,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -27,13 +29,20 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.components.PROGRESS_END
 import com.github.se.pooltrack.ui.components.PoolCard
 import com.github.se.pooltrack.ui.components.poolHairlineBorder
 import com.github.se.pooltrack.ui.theme.PillShape
 import com.github.se.pooltrack.ui.theme.poolColors
 import com.github.se.pooltrack.ui.theme.spacing
+import java.time.Clock
+import java.time.LocalDate
 
 private val FooterHeight = 204.dp
 private val TileSize = 34.dp
@@ -50,6 +59,7 @@ private val LaneTop = 13.dp
 private val TextStart = 23.dp
 private val TextTop = 57.dp
 private val TextWidth = 188.dp
+private val TextBottom = 10.dp
 private val ButtonEndPadding = 18.dp
 private val ButtonVerticalPadding = 9.dp
 private val ButtonIconSize = 16.dp
@@ -67,33 +77,60 @@ private const val VIGNETTE_RADIUS = 0.75f
 
 /**
  * The end of Home (`Deep end footer` of the Figma file): a dark pool floor with a lane line, a
- * joke, a [SunkenTree] and a button, [onSwimBackUp], that takes the user back to the top.
+ * joke, a [SunkenTree] and a button, [onSwimBackUp], that takes the user back to the top. At
+ * Christmas (see [isChristmas], by [clock]) the tree's gift opens and its message replaces the
+ * joke, until the footer leaves the screen. It grows when large text needs the room.
  */
 @Composable
-fun DeepEndFooter(onSwimBackUp: () -> Unit, modifier: Modifier = Modifier) {
+fun DeepEndFooter(
+    onSwimBackUp: () -> Unit,
+    modifier: Modifier = Modifier,
+    clock: Clock = Clock.systemDefaultZone(),
+    initiallyOpen: Boolean = false,
+) {
+  val christmas = isChristmas(LocalDate.now(clock))
+  val gift = rememberGiftState(initiallyOpen)
+  val showMessage by remember { derivedStateOf { gift.openness >= MESSAGE_AT } }
   val scheme = MaterialTheme.colorScheme
   val pool = MaterialTheme.poolColors
-  PoolCard(modifier.height(FooterHeight), scheme.surfaceContainerLow) {
+  PoolCard(modifier.heightIn(min = FooterHeight), scheme.surfaceContainerLow) {
     Box {
-      Canvas(modifier = Modifier.fillMaxWidth().height(FooterHeight)) {
+      Canvas(modifier = Modifier.matchParentSize()) {
         drawFloor(pool.lane, scheme.background)
         drawLane(pool.accentRed, pool.laneWhite)
       }
       Column(
-          modifier = Modifier.padding(start = TextStart, top = TextTop).width(TextWidth),
+          modifier =
+              Modifier.padding(start = TextStart, top = TextTop, bottom = TextBottom)
+                  .width(TextWidth),
           verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.s6),
       ) {
-        Text(
-            text = "The deep end",
-            style = MaterialTheme.typography.headlineSmall,
-            color = scheme.onSurface,
-        )
-        Text(
-            text = "Even the duck went home.",
-            style = MaterialTheme.typography.bodyMedium,
-            fontStyle = FontStyle.Italic,
-            color = scheme.onSurfaceVariant,
-        )
+        Column(
+            modifier =
+                Modifier.semantics(mergeDescendants = true) {
+                      if (showMessage) liveRegion = LiveRegionMode.Polite
+                    }
+                    .graphicsLayer {
+                      if (showMessage) {
+                        alpha = (gift.openness - MESSAGE_AT) / (PROGRESS_END - MESSAGE_AT)
+                      }
+                    },
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.s6),
+        ) {
+          Text(
+              text = if (showMessage) "Merry swim!" else "The deep end",
+              style = MaterialTheme.typography.headlineSmall,
+              color = scheme.onSurface,
+          )
+          Text(
+              text =
+                  if (showMessage) "May your water be warm and your lane be free."
+                  else "Even the duck went home.",
+              style = MaterialTheme.typography.bodyMedium,
+              fontStyle = FontStyle.Italic,
+              color = scheme.onSurfaceVariant,
+          )
+        }
         Row(
             modifier =
                 Modifier.padding(top = MaterialTheme.spacing.s6)
@@ -123,7 +160,11 @@ fun DeepEndFooter(onSwimBackUp: () -> Unit, modifier: Modifier = Modifier) {
           )
         }
       }
-      SunkenTree(modifier = Modifier.padding(start = TreeStart, top = TreeTop))
+      SunkenTree(
+          modifier = Modifier.padding(start = TreeStart, top = TreeTop),
+          christmas = christmas,
+          gift = gift,
+      )
     }
   }
 }
