@@ -1,4 +1,4 @@
-package com.github.se.pooltrack.ui.poolstay
+package com.github.se.pooltrack.ui.components
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -20,9 +20,9 @@ class RubberDuckTest {
 
   @Test
   fun rubberDuck_isDrawn() {
-    composeTestRule.setContent { RubberDuck() }
+    composeTestRule.setContent { RubberDuck(Modifier.testTag("duck")) }
 
-    composeTestRule.onNodeWithTag(PoolStayScreenTestTags.DUCK).assertIsDisplayed()
+    composeTestRule.onNodeWithTag("duck").assertIsDisplayed()
   }
 
   @Test
@@ -34,8 +34,8 @@ class RubberDuckTest {
 
   @Test
   fun rubberDuck_drawsItsShapes() {
-    composeTestRule.setContent { RubberDuck() }
+    composeTestRule.setContent { RubberDuck(Modifier.testTag("duck")) }
 
-    composeTestRule.onNodeWithTag(PoolStayScreenTestTags.DUCK).captureToImage()
+    composeTestRule.onNodeWithTag("duck").captureToImage()
   }
 }

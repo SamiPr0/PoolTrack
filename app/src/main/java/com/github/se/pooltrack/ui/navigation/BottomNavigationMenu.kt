@@ -1,11 +1,13 @@
 package com.github.se.pooltrack.ui.navigation
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -24,6 +26,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.components.RubberDuck
 import com.github.se.pooltrack.ui.components.poolHairlineBorder
 import com.github.se.pooltrack.ui.theme.WaterDepth
 import com.github.se.pooltrack.ui.theme.poolColors
@@ -81,10 +84,15 @@ private val BAR_HEIGHT = 72.dp
 /** The space left on each side of the tabs, so they sit towards the middle. */
 private val BAR_SIDE_PADDING = 48.dp
 
+/** Where the duck floats, from the top-left corner of the water (the Figma frame). */
+private val DuckStart = 109.dp
+private val DuckTop = (-18).dp
+
 /**
  * The bottom bar shared by every top-level screen, letting the user switch between them directly.
  * It is a body of water with rounded top corners and never hides, however the screen scrolls: it is
  * always the screen's `bottomBar`. The water gets darker the deeper it is ([depth]), and never red.
+ * At [WaterDepth.Abyss] a rubber duck floats on the surface, half above the bar; it is decorative.
  */
 @Composable
 fun BottomNavigationMenu(
@@ -94,22 +102,31 @@ fun BottomNavigationMenu(
     depth: WaterDepth = WaterDepth.Surface,
 ) {
   val pool = MaterialTheme.poolColors
-  Surface(
+  Box(
       modifier = modifier.fillMaxWidth().testTag(NavigationTestTags.BOTTOM_NAVIGATION_MENU),
-      color = pool.waterAt(depth),
-      contentColor = pool.onWater,
-      shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-      border = poolHairlineBorder(),
   ) {
-    Row(
-        modifier =
-            Modifier.navigationBarsPadding()
-                .height(BAR_HEIGHT)
-                .padding(horizontal = BAR_SIDE_PADDING),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = pool.waterAt(depth),
+        contentColor = pool.onWater,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        border = poolHairlineBorder(),
     ) {
-      bottomBarTabs.forEach { tab -> TabItem(tab, selected = tab == selectedTab, onTabSelected) }
+      Row(
+          modifier =
+              Modifier.navigationBarsPadding()
+                  .height(BAR_HEIGHT)
+                  .padding(horizontal = BAR_SIDE_PADDING),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically,
+      ) {
+        bottomBarTabs.forEach { tab -> TabItem(tab, selected = tab == selectedTab, onTabSelected) }
+      }
+    }
+    if (depth == WaterDepth.Abyss) {
+      RubberDuck(
+          modifier = Modifier.offset(DuckStart, DuckTop).testTag(NavigationTestTags.BOTTOM_BAR_DUCK)
+      )
     }
   }
 }

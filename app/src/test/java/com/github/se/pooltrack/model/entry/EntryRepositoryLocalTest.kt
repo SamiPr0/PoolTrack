@@ -144,62 +144,20 @@ class EntryRepositoryLocalTest {
   }
 
   @Test
-  fun recordSwimDuration_storesDurationOnThatEntryOnly() = runTest {
-    repository.addEntry(oldest)
-    repository.addEntry(newest)
-
-    repository.recordSwimDuration(newest, 4_000L)
-
-    assertEquals(
-        listOf(newest.copy(swimDurationMillis = 4_000L), oldest),
-        repository.getEntries().first(),
-    )
-  }
-
-  @Test
-  fun recordSwimDuration_mirrorsUpdatedEntryToFirestore() = runTest {
-    repository.addEntry(oldest)
-
-    repository.recordSwimDuration(oldest, 4_000L)
-
-    verify(exactly = 1) {
-      firebase.targetDocument.set(
-          mapOf(
-              "timestampEpochMilli" to 1_000L,
-              "subscriptionId" to "pass-a",
-              "swimDurationMillis" to 4_000L,
-              "swimDistanceMeters" to null,
-              "awaitingDistance" to false,
-          )
-      )
-    }
-  }
-
-  @Test
-  fun recordSwimDuration_onlyTouchesTheSignedInAccount() = runTest {
+  fun recordSwimDistance_onlyTouchesTheSignedInAccount() = runTest {
     repository.addEntry(oldest)
     currentUid.value = "user-2"
     repository.addEntry(oldest)
 
-    repository.recordSwimDuration(oldest, 4_000L)
+    repository.recordSwimDistance(oldest, 400)
 
     currentUid.value = "user-1"
     assertEquals(listOf(oldest), repository.getEntries().first())
     currentUid.value = "user-2"
     assertEquals(
-        listOf(oldest.copy(swimDurationMillis = 4_000L)),
+        listOf(oldest.copy(swimDistanceMeters = 400)),
         repository.getEntries().first(),
     )
-  }
-
-  @Test
-  fun recordSwimDuration_doesNothing_whenEntryWasDeleted() = runTest {
-    repository.addEntry(oldest)
-    repository.deleteEntry(oldest)
-
-    repository.recordSwimDuration(oldest, 4_000L)
-
-    assertEquals(emptyList<Entry>(), repository.getEntries().first())
   }
 
   @Test
@@ -225,9 +183,9 @@ class EntryRepositoryLocalTest {
   }
 
   @Test
-  fun deleteEntry_removesTheEntry_evenFromAStaleSnapshotWithoutSwimDuration() = runTest {
+  fun deleteEntry_removesTheEntry_evenFromAStaleSnapshotWithoutItsDistance() = runTest {
     repository.addEntry(oldest)
-    repository.recordSwimDuration(oldest, 60_000L)
+    repository.recordSwimDistance(oldest, 600)
 
     repository.deleteEntry(oldest)
 

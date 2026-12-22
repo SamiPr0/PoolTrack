@@ -112,6 +112,8 @@ dependencies {
   implementation(libs.androidx.credentials)
   implementation(libs.androidx.credentials.play.services.auth)
   implementation(libs.googleid)
+  // Firebase brings a Guava with a known vulnerability (GHSA-xxph-c9ww-hj94); require the fix.
+  constraints { implementation(libs.guava) }
 
   // Jetpack Compose UI
   implementation(libs.androidx.ui)

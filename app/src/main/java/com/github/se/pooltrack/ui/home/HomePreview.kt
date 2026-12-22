@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.components.MEDIUM_PHONE
 import com.github.se.pooltrack.ui.components.poolGlows
 import com.github.se.pooltrack.ui.home.pass.PassFab
 import com.github.se.pooltrack.ui.home.state.DayStatus
@@ -59,7 +60,6 @@ private const val LAST_SWIM_DAYS = 3L
 private const val SECOND_SWIM_DAYS = 5L
 private const val THIRD_SWIM_DAYS = 7L
 private const val PASS_DAYS_LEFT = 242L
-private const val MEDIUM_PHONE = "spec:width=411dp,height=914dp"
 private val NOW = Instant.now()
 private val ZONE = ZoneId.systemDefault()
 private val TODAY = LocalDate.now(ZONE)

@@ -33,7 +33,7 @@ class ScanJourneyTest : EndToEndTest() {
 
     // Home before anything: no entries, no subscription.
     tag(HomeScreenTestTags.LAST_SWIM_HERO).assertIsDisplayed()
-    tag(HomeScreenTestTags.NO_SUBSCRIPTION_TODO).assertIsDisplayed()
+    tag(HomeScreenTestTags.NO_PASS_CARD).assertIsDisplayed()
     tag(HomeScreenTestTags.SWIMS_PLACEHOLDER).assertExists()
 
     // The todo card leads to the Subscriptions tab, which starts empty.
@@ -149,7 +149,7 @@ class ScanJourneyTest : EndToEndTest() {
     seedSubscription(active = false)
     launchApp()
 
-    tag(HomeScreenTestTags.NO_SUBSCRIPTION_TODO).assertIsDisplayed()
+    tag(HomeScreenTestTags.NO_PASS_CARD).assertIsDisplayed()
     tag(HomeScreenTestTags.OPEN_SUBSCRIPTION_FAB).assertDoesNotExist()
   }
 
