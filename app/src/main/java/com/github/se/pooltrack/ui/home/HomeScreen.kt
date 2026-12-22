@@ -62,7 +62,7 @@ object HomeScreenTestTags {
   const val WEEK_STRIP = "HomeScreenWeekStrip"
   const val EXPIRATION_BANNER = "HomeScreenExpirationBanner"
   const val PASS_TICKET = "HomeScreenPassTicket"
-  const val NO_SUBSCRIPTION_TODO = "HomeScreenNoSubscriptionTodo"
+  const val NO_PASS_CARD = "HomeScreenNoPassCard"
   const val DISTANCE_CARD = "HomeScreenDistanceCard"
   const val LIFETIME_CARD = "HomeScreenLifetimeCard"
   const val RECENT_SWIMS = "HomeScreenRecentSwims"
@@ -214,7 +214,7 @@ internal fun HomeContent(
   if (pass == null) {
     NoPassCard(
         onImport = onOpenPasses,
-        modifier = Modifier.testTag(HomeScreenTestTags.NO_SUBSCRIPTION_TODO),
+        modifier = Modifier.testTag(HomeScreenTestTags.NO_PASS_CARD),
     )
   } else {
     passBannerText(pass)?.let {

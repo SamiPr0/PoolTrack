@@ -75,21 +75,6 @@ class EntryRepositoryLocal(
     mirrorEntry(entry)
   }
 
-  override suspend fun recordSwimDuration(entry: Entry, durationMillis: Long) {
-    val uid = requireUid()
-    var updated: Entry? = null
-    context.entryDataStore.edit { prefs ->
-      claimLegacyEntries(prefs, uid)
-      val existing = readEntries(prefs, uid)
-      if (entry !in existing) return@edit
-      val withDuration = entry.copy(swimDurationMillis = durationMillis)
-      updated = withDuration
-      prefs[entriesKey(uid)] =
-          Json.encodeToString(existing.map { if (it == entry) withDuration else it })
-    }
-    updated?.let { mirrorEntry(it) }
-  }
-
   override suspend fun recordSwimDistance(entry: Entry, meters: Int) {
     val uid = requireUid()
     var updated: Entry? = null
