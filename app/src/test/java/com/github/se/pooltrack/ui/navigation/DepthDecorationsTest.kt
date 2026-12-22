@@ -1,8 +1,18 @@
 package com.github.se.pooltrack.ui.navigation
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import com.github.se.pooltrack.ui.theme.PoolTrackTheme
 import com.github.se.pooltrack.ui.theme.WaterDepth
 import org.junit.Assert.assertEquals
@@ -39,5 +49,31 @@ class DepthDecorationsTest {
               .assertExists()
           assertEquals(label, depthLabel(below))
         }
+  }
+
+  @Test
+  fun depthSign_isSkippedByScreenReaders() {
+    composeRule.setContent { PoolTrackTheme { DepthSign(WaterDepth.Deep) } }
+
+    composeRule
+        .onNodeWithTag(NavigationTestTags.DEPTH_SIGN)
+        .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.HideFromAccessibility))
+    composeRule.onNodeWithText("3.0 m").assertDoesNotExist()
+  }
+
+  @Test
+  fun depthSign_letsTapsThroughToTheContentUnderIt() {
+    var taps = 0
+    composeRule.setContent {
+      PoolTrackTheme {
+        Box(Modifier.fillMaxSize().clickable { taps++ }) {
+          Box(Modifier.align(Alignment.Center)) { DepthSign(WaterDepth.Deep) }
+        }
+      }
+    }
+
+    composeRule.onNodeWithTag(NavigationTestTags.DEPTH_SIGN, useUnmergedTree = true).performClick()
+
+    assertEquals(1, taps)
   }
 }
