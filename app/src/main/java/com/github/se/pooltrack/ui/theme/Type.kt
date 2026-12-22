@@ -1,18 +1,41 @@
 package com.github.se.pooltrack.ui.theme
 
 import androidx.compose.material3.Typography
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.github.se.pooltrack.R
 
-/**
- * The heading family of the design is Sora and the body family Inter. Neither font is bundled yet,
- * so both fall back to the system font; point these two at the real families once the font files
- * are added and every style below picks them up.
- */
-val HeadingFontFamily: FontFamily = FontFamily.Default
-val BodyFontFamily: FontFamily = FontFamily.Default
+/** One weight of a bundled variable font. */
+@OptIn(ExperimentalTextApi::class)
+private fun variableFont(resId: Int, weight: FontWeight, style: FontStyle = FontStyle.Normal) =
+    Font(
+        resId = resId,
+        weight = weight,
+        style = style,
+        variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
+    )
+
+/** Sora, the heading family of the design (SIL Open Font License, see `assets/licenses`). */
+val HeadingFontFamily: FontFamily =
+    FontFamily(
+        variableFont(R.font.sora, FontWeight.SemiBold),
+        variableFont(R.font.sora, FontWeight.Bold),
+    )
+
+/** Inter, the body family of the design (SIL Open Font License, see `assets/licenses`). */
+val BodyFontFamily: FontFamily =
+    FontFamily(
+        variableFont(R.font.inter, FontWeight.Normal),
+        variableFont(R.font.inter, FontWeight.Medium),
+        variableFont(R.font.inter, FontWeight.SemiBold),
+        variableFont(R.font.inter_italic, FontWeight.Normal, FontStyle.Italic),
+    )
 
 private fun heading(
     weight: FontWeight,

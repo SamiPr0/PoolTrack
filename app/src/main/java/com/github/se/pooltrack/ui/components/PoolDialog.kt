@@ -22,8 +22,8 @@ import androidx.compose.ui.window.DialogWindowProvider
 import com.github.se.pooltrack.ui.theme.Elevation
 import com.github.se.pooltrack.ui.theme.spacing
 
-/** The dimming behind a dialog: `color/scrim` (black) at 45 %. */
-const val PoolDialogScrimAlpha = 0.45f
+/** The dimming behind a dialog: `color/scrim` (black) at 40 %. */
+const val PoolDialogScrimAlpha = 0.4f
 
 /** Each of the two action buttons of a dialog takes this share of the row (`flex 1` in Figma). */
 const val PoolDialogActionWeight = 1f
