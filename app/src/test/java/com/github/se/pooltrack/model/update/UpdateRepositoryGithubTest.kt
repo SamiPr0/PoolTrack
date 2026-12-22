@@ -39,8 +39,18 @@ class UpdateRepositoryGithubTest {
 
   private val routes = mutableMapOf<String, () -> HttpResponse>()
   private val http = HttpSource { url -> routes.getValue(url)() }
-  private val repository =
-      UpdateRepositoryGithub(context, http, apiUrl, prefix, UnconfinedTestDispatcher())
+  // The served bytes are not a real APK, so the package name is faked.
+  private val repository = repositoryReading { context.packageName }
+
+  private fun repositoryReading(apkPackageName: (File) -> String?) =
+      UpdateRepositoryGithub(
+          context,
+          http,
+          apiUrl,
+          prefix,
+          UnconfinedTestDispatcher(),
+          apkPackageName = apkPackageName,
+      )
 
   private val update =
       AppUpdate("1.2.0", "", apkUrl, sizeBytes = apkBytes.size.toLong(), sha256 = null)
@@ -248,6 +258,28 @@ class UpdateRepositoryGithubTest {
     val error = runCatching { repository.download(update).toList() }
 
     assertEquals("HTTP 404", error.exceptionOrNull()?.message)
+    assertEquals(emptyList<File>(), updatesDir().listFiles()?.toList())
+  }
+
+  @Test
+  fun download_fails_whenTheApkIsOfAnotherPackage() = runTest {
+    serve(apkUrl, apkBytes)
+
+    val error = runCatching { repositoryReading { "com.example.other" }.download(update).toList() }
+
+    assertEquals("The download is not an update of this app", error.exceptionOrNull()?.message)
+    assertEquals(emptyList<File>(), updatesDir().listFiles()?.toList())
+  }
+
+  @Test
+  fun download_fails_whenTheFileIsNotAnApk() = runTest {
+    serve(apkUrl, apkBytes)
+    // The real reader: Android finds no package in these bytes.
+    val real = UpdateRepositoryGithub(context, http, apiUrl, prefix, UnconfinedTestDispatcher())
+
+    val error = runCatching { real.download(update).toList() }
+
+    assertEquals("The download is not an update of this app", error.exceptionOrNull()?.message)
     assertEquals(emptyList<File>(), updatesDir().listFiles()?.toList())
   }
 
