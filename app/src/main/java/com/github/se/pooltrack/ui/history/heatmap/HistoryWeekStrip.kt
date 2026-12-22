@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -32,7 +33,6 @@ import com.github.se.pooltrack.ui.theme.spacing
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
-import java.util.Locale
 
 object HistoryWeekStripTestTags {
   const val STRIP = "WeekStrip"
@@ -58,6 +58,7 @@ fun HistoryWeekStrip(
     firstDayOfWeek: DayOfWeek,
     modifier: Modifier = Modifier,
 ) {
+  val locale = LocalLocale.current.platformLocale
   val days =
       remember(countsByDay, today, firstDayOfWeek) {
         buildWeekStrip(today, countsByDay, firstDayOfWeek)
@@ -70,7 +71,7 @@ fun HistoryWeekStrip(
       HistoryWeekStripDay(
           day = day,
           selected = day.date == selectedDate,
-          letter = day.date.dayOfWeek.getDisplayName(TextStyle.NARROW, Locale.getDefault()),
+          letter = day.date.dayOfWeek.getDisplayName(TextStyle.NARROW, locale),
           onClick = { onDayClick(day.date) },
       )
     }
