@@ -12,13 +12,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.theme.spacing
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /** Both buttons of the dialog are this wide. */
 private val ButtonWidth = 120.dp
@@ -60,6 +60,7 @@ fun PoolDatePickerDialog(
   val container = MaterialTheme.colorScheme.surfaceContainerHigh
   val spacing = MaterialTheme.spacing
   val colors = DatePickerDefaults.colors(containerColor = container)
+  val locale = LocalLocale.current.platformLocale
   DatePickerDialog(
       onDismissRequest = onDismiss,
       confirmButton = {
@@ -100,7 +101,7 @@ fun PoolDatePickerDialog(
         headline = {
           Text(
               text =
-                  DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())
+                  DateTimeFormatter.ofPattern("EEE, MMM d", locale)
                       .format(pickedDate(state.selectedDateMillis, selected)),
               style = MaterialTheme.typography.headlineSmall,
               modifier = Modifier.padding(start = spacing.xl, bottom = spacing.md),
