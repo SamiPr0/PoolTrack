@@ -32,6 +32,7 @@ import com.github.se.pooltrack.ui.subscription.card.WalletCard
 import com.github.se.pooltrack.ui.subscription.card.addedDateFormatter
 import com.github.se.pooltrack.ui.subscription.card.priceLabel
 import com.github.se.pooltrack.ui.subscription.card.pricePerEntryLabel
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.spacing
 
 /**
@@ -59,7 +60,7 @@ fun PassDetailPage(
       modifier =
           modifier
               .fillMaxSize()
-              .padding(horizontal = spacing.lg)
+              .padding(start = spacing.lg, top = PoolDimens.PageTop, end = spacing.lg)
               .testTag(SubscriptionScreenTestTags.DETAIL_PAGE),
   ) {
     Column(modifier = Modifier.fillMaxSize()) {

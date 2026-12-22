@@ -129,7 +129,7 @@ internal fun ShowPassPage(onBack: () -> Unit, content: @Composable ColumnScope.(
               Modifier.fillMaxSize()
                   .padding(paddingValues)
                   .padding(horizontal = MaterialTheme.spacing.lg)
-                  .padding(bottom = MaterialTheme.spacing.s20),
+                  .padding(top = MaterialTheme.spacing.xl, bottom = MaterialTheme.spacing.s20),
           verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
       ) {
         PoolTopBar(
