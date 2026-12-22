@@ -3,11 +3,9 @@ package com.github.se.pooltrack.ui.update
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.github.se.pooltrack.model.update.AppUpdate
+import com.github.se.pooltrack.ui.components.MEDIUM_PHONE
 import com.github.se.pooltrack.ui.theme.PoolTrackTheme
 import java.io.File
-
-/** A Medium Phone (411 x 914 dp), the Android Studio device the previews are checked on. */
-private const val MEDIUM_PHONE = "spec:width=411dp,height=914dp"
 
 /** The download progress the "Downloading" previews show, as in Figma (42%). */
 private const val PREVIEW_PROGRESS = 0.42f

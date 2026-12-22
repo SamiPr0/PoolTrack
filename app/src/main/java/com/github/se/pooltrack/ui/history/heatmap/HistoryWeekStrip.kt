@@ -34,7 +34,7 @@ import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
 
-object WeekStripTestTags {
+object HistoryWeekStripTestTags {
   const val STRIP = "WeekStrip"
 
   fun day(date: LocalDate) = "WeekStripDay_$date"
@@ -50,7 +50,7 @@ object WeekStripTestTags {
  * @param onDayClick Called with the tapped day.
  */
 @Composable
-fun WeekStrip(
+fun HistoryWeekStrip(
     countsByDay: Map<LocalDate, Int>,
     today: LocalDate,
     selectedDate: LocalDate?,
@@ -64,11 +64,11 @@ fun WeekStrip(
         buildWeekStrip(today, countsByDay, firstDayOfWeek)
       }
   Row(
-      modifier = modifier.fillMaxWidth().testTag(WeekStripTestTags.STRIP),
+      modifier = modifier.fillMaxWidth().testTag(HistoryWeekStripTestTags.STRIP),
       horizontalArrangement = Arrangement.SpaceBetween,
   ) {
     days.forEach { day ->
-      WeekStripDay(
+      HistoryWeekStripDay(
           day = day,
           selected = day.date == selectedDate,
           letter = day.date.dayOfWeek.getDisplayName(TextStyle.NARROW, locale),
@@ -84,7 +84,12 @@ fun WeekStrip(
  * disc and a coming day a thin ring.
  */
 @Composable
-private fun WeekStripDay(day: MonthDay, selected: Boolean, letter: String, onClick: () -> Unit) {
+private fun HistoryWeekStripDay(
+    day: MonthDay,
+    selected: Boolean,
+    letter: String,
+    onClick: () -> Unit,
+) {
   val scheme = MaterialTheme.colorScheme
   val pool = MaterialTheme.poolColors
   val done = day.count > 0
@@ -100,7 +105,7 @@ private fun WeekStripDay(day: MonthDay, selected: Boolean, letter: String, onCli
       modifier =
           Modifier.then(if (day.isFuture) Modifier else Modifier.clickable(onClick = onClick))
               .semantics { contentDescription = description }
-              .testTag(WeekStripTestTags.day(day.date)),
+              .testTag(HistoryWeekStripTestTags.day(day.date)),
   ) {
     Box(
         contentAlignment = Alignment.Center,

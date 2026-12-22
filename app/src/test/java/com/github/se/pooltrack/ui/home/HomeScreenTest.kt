@@ -133,7 +133,7 @@ class HomeScreenTest {
     show(entries = FakeEntryRepository(), pass = null)
 
     composeRule.onNodeWithText("WELCOME").assertIsDisplayed()
-    tag(HomeScreenTestTags.NO_SUBSCRIPTION_TODO).assertIsDisplayed()
+    tag(HomeScreenTestTags.NO_PASS_CARD).assertIsDisplayed()
     tag(HomeScreenTestTags.SWIMS_PLACEHOLDER).assertExists()
     tag(HomeScreenTestTags.DISTANCE_CARD).assertDoesNotExist()
     tag(HomeScreenTestTags.LIFETIME_CARD).assertDoesNotExist()

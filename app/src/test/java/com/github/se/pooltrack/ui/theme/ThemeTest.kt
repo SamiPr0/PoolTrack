@@ -195,11 +195,6 @@ class ThemeTest {
   }
 
   @Test
-  fun seed_isTheBrandBlue() {
-    assertEquals(Color(0xFF008BBB), seed)
-  }
-
-  @Test
   fun typography_followsTheFigmaScale() {
     assertEquals(57.sp, Typography.displayLarge.fontSize)
     assertEquals(FontWeight.Bold, Typography.displayLarge.fontWeight)

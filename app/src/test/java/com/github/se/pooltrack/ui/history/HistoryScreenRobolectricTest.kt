@@ -31,7 +31,7 @@ import com.github.se.pooltrack.ui.account.AccountButtonTestTags
 import com.github.se.pooltrack.ui.account.AccountViewModel
 import com.github.se.pooltrack.ui.history.entry.AddPastEntrySheetTestTags
 import com.github.se.pooltrack.ui.history.heatmap.HistoryOverviewTestTags
-import com.github.se.pooltrack.ui.history.heatmap.WeekStripTestTags
+import com.github.se.pooltrack.ui.history.heatmap.HistoryWeekStripTestTags
 import com.github.se.pooltrack.ui.history.heatmap.month.MonthCalendarTestTags
 import com.github.se.pooltrack.ui.history.heatmap.year.YearCalendarTestTags
 import com.github.se.pooltrack.ui.navigation.NavigationActions
@@ -404,7 +404,7 @@ class HistoryScreenRobolectricTest {
     show(FakeEntryRepository(listOf(entryAt(today))))
 
     composeTestRule.onNodeWithTag(HistoryOverviewTestTags.CARD).assertIsDisplayed()
-    composeTestRule.onNodeWithTag(WeekStripTestTags.day(today)).assertExists()
+    composeTestRule.onNodeWithTag(HistoryWeekStripTestTags.day(today)).assertExists()
     composeTestRule.onAllNodesWithTag(MonthCalendarTestTags.CALENDAR).assertCountEquals(0)
   }
 
@@ -422,11 +422,11 @@ class HistoryScreenRobolectricTest {
     expandCalendar()
 
     composeTestRule.onNodeWithTag(MonthCalendarTestTags.CALENDAR).assertIsDisplayed()
-    composeTestRule.onAllNodesWithTag(WeekStripTestTags.STRIP).assertCountEquals(0)
+    composeTestRule.onAllNodesWithTag(HistoryWeekStripTestTags.STRIP).assertCountEquals(0)
 
     expandCalendar()
 
-    composeTestRule.onNodeWithTag(WeekStripTestTags.STRIP).assertIsDisplayed()
+    composeTestRule.onNodeWithTag(HistoryWeekStripTestTags.STRIP).assertIsDisplayed()
     composeTestRule.onAllNodesWithTag(MonthCalendarTestTags.CALENDAR).assertCountEquals(0)
   }
 
@@ -434,7 +434,7 @@ class HistoryScreenRobolectricTest {
   fun historyScreen_keepsEveryEntryListed_whenADayIsTapped() {
     show(FakeEntryRepository(listOf(entryAt(today), entryAt(today.minusDays(40)))))
 
-    composeTestRule.onNodeWithTag(WeekStripTestTags.day(today)).performClick()
+    composeTestRule.onNodeWithTag(HistoryWeekStripTestTags.day(today)).performClick()
     composeTestRule.waitForIdle()
 
     composeTestRule.onAllNodesWithTag(HistoryScreenTestTags.ENTRY_ITEM).assertCountEquals(2)
@@ -445,7 +445,7 @@ class HistoryScreenRobolectricTest {
   fun historyScreen_saysSoWhenTheTappedDayHasNoVisit() {
     show(FakeEntryRepository(listOf(entryAt(today.minusDays(40)))))
 
-    composeTestRule.onNodeWithTag(WeekStripTestTags.day(today)).performClick()
+    composeTestRule.onNodeWithTag(HistoryWeekStripTestTags.day(today)).performClick()
     composeTestRule.waitForIdle()
 
     composeTestRule.onNodeWithText("No visit on Today").assertIsDisplayed()
