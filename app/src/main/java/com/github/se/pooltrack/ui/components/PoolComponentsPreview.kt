@@ -1,11 +1,14 @@
 package com.github.se.pooltrack.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -109,4 +112,39 @@ internal fun DialogLightPreview() {
 @Composable
 internal fun DialogDarkPreview() {
   PoolTrackTheme(darkTheme = true) { DialogSheet() }
+}
+
+/** The floating buttons, the day dots, the underline field and the status scrim. */
+@Composable
+private fun FabAndDotsSheet() {
+  PoolGlowBackground {
+    Box {
+      Column(
+          modifier = Modifier.padding(32.dp),
+          verticalArrangement = Arrangement.spacedBy(32.dp),
+      ) {
+        PoolFab(label = "Add pass", icon = Icons.Filled.Add, onClick = {})
+        PoolFab(label = "Add entry", icon = Icons.Filled.Add, onClick = {}, expanded = false)
+        PoolFab(label = "Locked", icon = Icons.Filled.Add, onClick = {}, locked = true)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          DayDotState.entries.forEach { PoolDayDot(it) }
+        }
+        PoolDayDot(DayDotState.Missed, ring = MaterialTheme.colorScheme.onSurface)
+        PoolUnderlineTextField(value = "1250", onValueChange = {}, label = "Distance (m)")
+      }
+      PoolStatusScrim()
+    }
+  }
+}
+
+@Preview(name = "Fab and dots Light", widthDp = 411, heightDp = 914)
+@Composable
+internal fun FabAndDotsLightPreview() {
+  PoolTrackTheme(darkTheme = false) { FabAndDotsSheet() }
+}
+
+@Preview(name = "Fab and dots Dark", widthDp = 411, heightDp = 914)
+@Composable
+internal fun FabAndDotsDarkPreview() {
+  PoolTrackTheme(darkTheme = true) { FabAndDotsSheet() }
 }

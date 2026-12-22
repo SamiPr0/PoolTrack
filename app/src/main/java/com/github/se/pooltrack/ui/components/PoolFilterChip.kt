@@ -1,6 +1,7 @@
 package com.github.se.pooltrack.ui.components
 
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -60,6 +61,8 @@ private fun CheckIcon() {
   Icon(
       Icons.Filled.Check,
       contentDescription = null,
-      modifier = Modifier.size(FilterChipDefaults.IconSize),
+      // 12 dp from the pill edge: the chip itself already pads 8 dp.
+      modifier =
+          Modifier.padding(start = MaterialTheme.spacing.xs).size(FilterChipDefaults.IconSize),
   )
 }
