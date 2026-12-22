@@ -22,6 +22,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -89,6 +93,10 @@ private val TAB_ICON_SLOT_HEIGHT = 30.dp
 private val TAB_ICON_SIZE = 22.dp
 private val TAB_LABEL_GAP = 2.dp
 
+/** The fade from the page into the water (`Content fade`), and how dark it gets (`scrim/a85`). */
+private val CONTENT_FADE_HEIGHT = 28.dp
+private const val CONTENT_FADE_ALPHA = 0.85f
+
 /** The rounded top corners of the water. */
 private val BAR_CORNER_RADIUS = 28.dp
 
@@ -97,11 +105,28 @@ private val DuckStart = 109.dp
 private val DuckTop = (-18).dp
 
 /**
+ * Darkens the content just above the bar. Drawn outside the bar's bounds, so the screens keep their
+ * layout; it continues under the rounded corners.
+ */
+private fun Modifier.contentFade(color: Color): Modifier = drawBehind {
+  val height = CONTENT_FADE_HEIGHT.toPx()
+  drawRect(
+      brush =
+          Brush.verticalGradient(
+              colors = listOf(color.copy(alpha = 0f), color.copy(alpha = CONTENT_FADE_ALPHA)),
+              startY = -height,
+              endY = 0f,
+          ),
+      topLeft = Offset(0f, -height),
+      size = Size(size.width, height + BAR_CORNER_RADIUS.toPx()),
+  )
+}
+
+/**
  * The bottom bar shared by every top-level screen, letting the user switch between them directly.
  * It is a body of water with rounded top corners and never hides, however the screen scrolls: it is
  * always the screen's `bottomBar`. The water gets darker the deeper it is ([depth]), and never red.
- * Below the surface a pool tile sign says how deep the water is and bubbles rise in it. At
- * [WaterDepth.Abyss] a rubber duck floats on the surface, half above the bar; it is decorative.
+ * At [WaterDepth.Abyss] a rubber duck floats on the surface, half above the bar; it is decorative.
  */
 @Composable
 fun BottomNavigationMenu(
@@ -111,7 +136,6 @@ fun BottomNavigationMenu(
     depth: WaterDepth = WaterDepth.Surface,
 ) {
   val pool = MaterialTheme.poolColors
-  val bubble = pool.onWater.copy(alpha = bubbleAlpha(depth))
   Box(
       modifier =
           modifier
@@ -129,7 +153,6 @@ fun BottomNavigationMenu(
       Row(
           modifier =
               Modifier.fillMaxWidth()
-                  .drawBehind { drawBubbles(bubble) }
                   .navigationBarsPadding()
                   .height(BAR_HEIGHT)
                   .padding(start = BAR_SIDE_PADDING, top = TAB_TOP, end = BAR_SIDE_PADDING),
@@ -138,7 +161,6 @@ fun BottomNavigationMenu(
         bottomBarTabs.forEach { tab -> TabItem(tab, selected = tab == selectedTab, onTabSelected) }
       }
     }
-    if (depth != WaterDepth.Surface) DepthSign(depth)
     if (depth == WaterDepth.Abyss) {
       RubberDuck(
           modifier = Modifier.offset(DuckStart, DuckTop).testTag(NavigationTestTags.BOTTOM_BAR_DUCK)

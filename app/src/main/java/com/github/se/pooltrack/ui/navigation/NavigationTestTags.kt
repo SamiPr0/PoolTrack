@@ -8,5 +8,4 @@ object NavigationTestTags {
   const val SUBSCRIPTION_TAB = "SubscriptionTab"
   const val HISTORY_TAB = "HistoryTab"
   const val BOTTOM_BAR_DUCK = "BottomBarDuck"
-  const val DEPTH_SIGN = "BottomBarDepthSign"
 }
