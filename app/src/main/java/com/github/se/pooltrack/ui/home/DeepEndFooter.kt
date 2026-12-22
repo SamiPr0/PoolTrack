@@ -26,7 +26,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
@@ -55,13 +54,9 @@ private val ButtonEndPadding = 18.dp
 private val ButtonVerticalPadding = 9.dp
 private val ButtonIconSize = 16.dp
 
-/** Position and size of the tree. */
+/** Where the [SunkenTree] sits in the footer. */
 private val TreeStart = 211.dp
 private val TreeTop = 47.dp
-private val TreeWidth = 108.dp
-private val TreeHeight = 124.dp
-private val TrunkHalfWidth = 4.dp
-private val StarRadius = 7.dp
 
 /** The vignette: alpha of the dark colour at the centre, halfway and at the edge, and its reach. */
 private const val VIGNETTE_CENTER_ALPHA = 0f
@@ -70,34 +65,9 @@ private const val VIGNETTE_EDGE_ALPHA = 0.85f
 private const val VIGNETTE_MID_STOP = 0.6f
 private const val VIGNETTE_RADIUS = 0.75f
 
-/** Tree proportions, as fractions of its box: tier tops, tier height, widths and the trunk. */
-private const val TREE_AXIS = 0.45f
-private const val TIER_FIRST_TOP = 0.12f
-private const val TIER_TOP_STEP = 0.2f
-private const val TIER_HEIGHT = 0.34f
-private const val TIER_HALF_WIDTH_SHARE = 0.5f
-private const val TIER_OVERHANG = 0.1f
-private const val TIER_WIDE = 0.55f
-private const val TIER_MIDDLE = 0.42f
-private const val TIER_NARROW = 0.3f
-private const val TRUNK_TOP = 0.84f
-private const val TRUNK_HEIGHT = 0.14f
-private const val STAR_Y = 0.08f
-private const val GIFT_TOP = 0.74f
-private const val GIFT_HEIGHT = 0.2f
-private const val GIFT_START = 0.72f
-private const val GIFT_WIDTH = 0.24f
-private const val RIBBON_START = 0.82f
-private const val RIBBON_WIDTH = 0.04f
-
-// The tree's greens are the `pine/500`, `pine/600` and `pine/700` primitives of the Figma file.
-private val Pine500 = Color(0xFF2E8B5E)
-private val Pine600 = Color(0xFF1F6B4A)
-private val Pine700 = Color(0xFF175038)
-
 /**
  * The end of Home (`Deep end footer` of the Figma file): a dark pool floor with a lane line, a
- * joke, a Christmas tree and a button, [onSwimBackUp], that takes the user back to the top.
+ * joke, a [SunkenTree] and a button, [onSwimBackUp], that takes the user back to the top.
  */
 @Composable
 fun DeepEndFooter(onSwimBackUp: () -> Unit, modifier: Modifier = Modifier) {
@@ -153,11 +123,7 @@ fun DeepEndFooter(onSwimBackUp: () -> Unit, modifier: Modifier = Modifier) {
           )
         }
       }
-      Canvas(
-          modifier = Modifier.padding(start = TreeStart, top = TreeTop).size(TreeWidth, TreeHeight)
-      ) {
-        drawTree(pool.highlight, pool.accentRed)
-      }
+      SunkenTree(modifier = Modifier.padding(start = TreeStart, top = TreeTop))
     }
   }
 }
@@ -205,34 +171,4 @@ private fun DrawScope.drawLane(red: Color, white: Color) {
     x += segment
     index++
   }
-}
-
-/** A small Christmas tree: three tiers, a trunk, a star and a gift. */
-private fun DrawScope.drawTree(gold: Color, red: Color) {
-  val w = size.width
-  val h = size.height
-  val tiers = listOf(Pine700 to TIER_WIDE, Pine600 to TIER_MIDDLE, Pine500 to TIER_NARROW)
-  val axis = w * TREE_AXIS
-  tiers.forEachIndexed { i, (color, share) ->
-    val top = h * (TIER_FIRST_TOP + i * TIER_TOP_STEP)
-    val bottom = top + h * TIER_HEIGHT
-    val reach = w * share * TIER_HALF_WIDTH_SHARE + w * TIER_OVERHANG
-    drawPath(
-        Path().apply {
-          moveTo(axis, top)
-          lineTo(axis + reach, bottom)
-          lineTo(axis - reach, bottom)
-          close()
-        },
-        color,
-    )
-  }
-  drawRect(
-      Pine700,
-      Offset(axis - TrunkHalfWidth.toPx(), h * TRUNK_TOP),
-      Size(TrunkHalfWidth.toPx() * 2, h * TRUNK_HEIGHT),
-  )
-  drawCircle(gold, StarRadius.toPx(), Offset(axis, h * STAR_Y))
-  drawRect(red, Offset(w * GIFT_START, h * GIFT_TOP), Size(w * GIFT_WIDTH, h * GIFT_HEIGHT))
-  drawRect(gold, Offset(w * RIBBON_START, h * GIFT_TOP), Size(w * RIBBON_WIDTH, h * GIFT_HEIGHT))
 }
