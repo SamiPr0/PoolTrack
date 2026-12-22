@@ -53,6 +53,13 @@ class ManifestSecurityTest {
     assertEquals(null, context.applicationInfo.backupAgentName)
   }
 
+  @Test
+  fun application_disallowsCleartextTraffic() {
+    val flags = context.applicationInfo.flags
+
+    assertEquals(0, flags and ApplicationInfo.FLAG_USES_CLEARTEXT_TRAFFIC)
+  }
+
   // Debug builds also export ui-test-manifest's test host activity, so only the app's own
   // activities are checked.
   @Test
