@@ -59,15 +59,17 @@ class FirestoreDocumentStore(
       }
 
   override suspend fun set(collection: String, id: String, data: Map<String, Any?>) {
-    documentOf(requireUid(), collection, id).set(data).logFailure("Saving $collection/$id")
+    documentOf(requireUid(), collection, id).set(data).logFailure("Saving a $collection document")
   }
 
   override suspend fun update(collection: String, id: String, fields: Map<String, Any?>) {
-    documentOf(requireUid(), collection, id).update(fields).logFailure("Updating $collection/$id")
+    documentOf(requireUid(), collection, id)
+        .update(fields)
+        .logFailure("Updating a $collection document")
   }
 
   override suspend fun delete(collection: String, id: String) {
-    documentOf(requireUid(), collection, id).delete().logFailure("Deleting $collection/$id")
+    documentOf(requireUid(), collection, id).delete().logFailure("Deleting a $collection document")
   }
 
   private suspend fun requireUid(): String =
