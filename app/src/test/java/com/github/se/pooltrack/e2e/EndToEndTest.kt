@@ -116,7 +116,6 @@ abstract class EndToEndTest {
 
   @Before
   fun setUpWorld() {
-    assumeClockIsAwayFromMidnight()
     previousLocale = Locale.getDefault()
     Locale.setDefault(Locale.US)
     FirebaseTestApp.ensureInitialized(ApplicationProvider.getApplicationContext())
@@ -134,6 +133,8 @@ abstract class EndToEndTest {
         {
           Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888)
         }
+    // Last: a skipped test is still torn down, which needs everything above.
+    assumeClockIsAwayFromMidnight()
   }
 
   /**
