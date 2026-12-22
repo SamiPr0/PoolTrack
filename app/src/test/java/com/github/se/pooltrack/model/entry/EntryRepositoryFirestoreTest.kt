@@ -131,18 +131,6 @@ class EntryRepositoryFirestoreTest {
   }
 
   @Test
-  fun recordSwimDuration_storesTheDuration() = runTest {
-    repository.addEntry(oldest)
-
-    repository.recordSwimDuration(oldest, 90_000L)
-
-    assertEquals(
-        listOf(oldest.copy(swimDurationMillis = 90_000L)),
-        repository.getEntries().first(),
-    )
-  }
-
-  @Test
   fun setSubscription_movesTheEntryToAnotherSubscription() = runTest {
     repository.addEntry(oldest)
 

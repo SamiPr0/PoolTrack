@@ -7,4 +7,5 @@ object NavigationTestTags {
   const val HOME_TAB = "HomeTab"
   const val SUBSCRIPTION_TAB = "SubscriptionTab"
   const val HISTORY_TAB = "HistoryTab"
+  const val BOTTOM_BAR_DUCK = "BottomBarDuck"
 }

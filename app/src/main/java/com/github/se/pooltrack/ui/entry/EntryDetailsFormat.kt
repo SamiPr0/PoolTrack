@@ -2,6 +2,7 @@ package com.github.se.pooltrack.ui.entry
 
 import android.text.format.DateFormat
 import com.github.se.pooltrack.model.entry.timestamp
+import com.github.se.pooltrack.model.swim.METERS_PER_KM
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -12,7 +13,6 @@ import java.util.Locale
 data class SwimAmount(val value: String, val unit: String?, val caption: String?)
 
 private const val NOT_RECORDED = "Not recorded"
-private const val METERS_PER_KM = 1000.0
 private const val MINUTES_UNIT = "min"
 private const val KM_UNIT = "km"
 

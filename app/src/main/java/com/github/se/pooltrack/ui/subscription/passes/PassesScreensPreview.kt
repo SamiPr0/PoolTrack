@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.github.se.pooltrack.model.subscription.Subscription
+import com.github.se.pooltrack.ui.components.MEDIUM_PHONE
 import com.github.se.pooltrack.ui.components.PoolPageHeader
 import com.github.se.pooltrack.ui.components.SectionHeader
 import com.github.se.pooltrack.ui.subscription.EmptyAddCard
@@ -20,9 +21,6 @@ import com.github.se.pooltrack.ui.theme.PoolTrackTheme
 import com.github.se.pooltrack.ui.theme.spacing
 import java.time.Duration
 import java.time.Instant
-
-/** Size of the Medium Phone of Android Studio. */
-private const val MEDIUM_PHONE = "spec:width=411dp,height=914dp,dpi=420"
 
 /** Medium Phone, Light and Dark: open a view below in Android Studio to compare it with Figma. */
 @Preview(

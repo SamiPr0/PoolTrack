@@ -26,7 +26,7 @@ import com.github.se.pooltrack.ui.entry.EntryDetailsScreenTestTags
 import com.github.se.pooltrack.ui.history.HistoryScreenTestTags
 import com.github.se.pooltrack.ui.history.entry.AddPastEntrySheetTestTags
 import com.github.se.pooltrack.ui.history.heatmap.HistoryOverviewTestTags
-import com.github.se.pooltrack.ui.history.heatmap.WeekStripTestTags
+import com.github.se.pooltrack.ui.history.heatmap.HistoryWeekStripTestTags
 import com.github.se.pooltrack.ui.history.heatmap.month.MonthCalendarTestTags
 import com.github.se.pooltrack.ui.history.heatmap.year.YearCalendarTestTags
 import com.github.se.pooltrack.ui.navigation.NavigationTestTags
@@ -104,7 +104,7 @@ class HistoryFlowTest : EndToEndTest() {
     launchApp()
     openHistory()
 
-    click(WeekStripTestTags.day(today))
+    click(HistoryWeekStripTestTags.day(today))
     composeRule.onNodeWithText("No visit on Today").assertIsDisplayed()
     // The picked row would be highlighted, but there is none: the list keeps its entry.
     composeRule.onAllNodesWithTag(HistoryScreenTestTags.ENTRY_ITEM).assertCountEquals(1)

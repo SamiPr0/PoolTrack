@@ -37,16 +37,6 @@ interface EntryRepository {
   suspend fun deleteEntry(entry: Entry)
 
   /**
-   * Stores how long the swim of an already recorded entry lasted (no longer used by the app, which
-   * asks for a distance instead). Does nothing if [entry] is no longer recorded (e.g. it was
-   * deleted in the meantime).
-   *
-   * @param entry The entry the swim belongs to.
-   * @param durationMillis The swim duration, in milliseconds.
-   */
-  suspend fun recordSwimDuration(entry: Entry, durationMillis: Long)
-
-  /**
    * Stores how far the swim of an already recorded entry was, and marks the entry as no longer
    * awaiting it. Does nothing if [entry] is no longer recorded (e.g. it was cancelled).
    *
