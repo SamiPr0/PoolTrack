@@ -60,7 +60,7 @@ fun subscriptionFromDocument(
     data: Map<String, Any?>,
     nowEpochMilli: Long = System.currentTimeMillis(),
 ): Subscription? =
-    decodeDocument(SUBSCRIPTIONS_COLLECTION, id, data, nowEpochMilli) {
+    decodeDocument(SUBSCRIPTIONS_COLLECTION, data, nowEpochMilli) {
       keys(SUBSCRIPTION_KEYS)
       val subscription =
           Subscription(
@@ -93,7 +93,7 @@ fun activeSubscriptionFromDocument(
     id: String,
     data: Map<String, Any?>,
 ): ActiveSubscriptionSetting? =
-    decodeDocument(SETTINGS_COLLECTION, id, data) {
+    decodeDocument(SETTINGS_COLLECTION, data) {
       fail(id != SETTINGS_DOCUMENT_ID) {
         "the settings document must be called $SETTINGS_DOCUMENT_ID"
       }

@@ -93,12 +93,11 @@ class DocumentFields(private val data: Map<String, Any?>, private val nowEpochMi
 }
 
 /**
- * Decodes the document [id] of [collection] with [decode], or returns `null` and logs why when it
- * is not valid. An invalid document is skipped, never repaired.
+ * Decodes a document of [collection] with [decode], or returns `null` and logs why when it is not
+ * valid. An invalid document is skipped, never repaired.
  */
 fun <T> decodeDocument(
     collection: String,
-    id: String,
     data: Map<String, Any?>,
     nowEpochMilli: Long = System.currentTimeMillis(),
     decode: DocumentFields.() -> T,
@@ -106,7 +105,7 @@ fun <T> decodeDocument(
     try {
       DocumentFields(data, nowEpochMilli).decode()
     } catch (e: InvalidDocumentException) {
-      // Never the id: it holds the time of a pool visit and the pass it used.
+      // Never the document id: it holds the time of a pool visit and the pass it used.
       Log.w(TAG, "Skipping an invalid $collection document: ${e.message}")
       null
     }

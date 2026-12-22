@@ -26,7 +26,7 @@ class DocumentFieldsTest {
   @After fun tearDown() = unmockkAll()
 
   private fun <T> decode(data: Map<String, Any?>, decode: DocumentFields.() -> T): T? =
-      decodeDocument("things", "id-1", data, now, decode)
+      decodeDocument("things", data, now, decode)
 
   @Test
   fun decodeDocument_returnsTheDecodedValue_forAValidDocument() {
@@ -36,10 +36,8 @@ class DocumentFieldsTest {
   @Test
   fun decodeDocument_isNullAndLogsWhy_forAnInvalidDocument() {
     assertNull(decode(mapOf("name" to "")) { string("name", 5) })
-    // The collection and the reason, never the id: an entry's holds the time of a pool visit.
-    verify {
-      Log.w(any<String>(), match<String> { "things" in it && "name" in it && "id-1" !in it })
-    }
+    // The collection and the reason: no document id is passed in, so none can be logged.
+    verify { Log.w(any<String>(), match<String> { "things" in it && "name" in it }) }
   }
 
   @Test
