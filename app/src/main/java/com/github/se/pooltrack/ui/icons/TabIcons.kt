@@ -1,36 +1,17 @@
-package com.github.se.pooltrack.ui.navigation
+package com.github.se.pooltrack.ui.icons
 
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.PathParser
-import androidx.compose.ui.graphics.vector.group
 import androidx.compose.ui.unit.dp
 
-/**
- * The bottom bar's icons, taken from the v2 Figma file. Material's core icon set has neither the
- * history nor the card-membership icon, and the design draws each at a fixed 20 dp height in a 22
- * dp square, so they are kept here as paths. Each is placed at ([x], [y]) in that square.
- */
-private fun tabIcon(name: String, pathData: String, x: Float, y: Float): ImageVector =
-    ImageVector.Builder(
-            name = name,
-            defaultWidth = 22.dp,
-            defaultHeight = 22.dp,
-            viewportWidth = 22f,
-            viewportHeight = 22f,
-        )
-        .apply {
-          group(translationX = x, translationY = y) {
-            addPath(
-                pathData = PathParser().parsePathString(pathData).toNodes(),
-                pathFillType = PathFillType.EvenOdd,
-                fill = SolidColor(Color.Black),
-            )
-          }
-        }
-        .build()
+/** The square the design draws each bottom bar icon in. */
+private val TabIconSize = 22.dp
+
+/** Where each glyph, drawn at a fixed 20 dp height, sits in that square. */
+private const val HOME_X = -0.76f
+private const val HISTORY_X = -0.67f
+private const val PASSES_X = 1f
+private const val TAB_ICON_Y = 1f
 
 private const val HOME_FILLED =
     "M 9.4118 20 L 9.4118 12.9412 L 14.1176 12.9412 L 14.1176 20 L 20 20 L 20 10.5882 " +
@@ -59,15 +40,18 @@ private const val PASSES_FILLED =
 
 private const val PASSES_OUTLINE = "$PASSES_FILLED M 18 8 L 2 8 L 2 2 L 18 2 L 18 8 Z"
 
+private fun tabIcon(name: String, pathData: String, x: Float): ImageVector =
+    pathIcon(name, pathData, TabIconSize, PathFillType.EvenOdd, x, TAB_ICON_Y)
+
 /**
- * The bottom bar's icons: an outline for a tab that is not selected and a filled one for the one
- * that is.
+ * The bottom bar's icons, taken from the v2 Figma file: an outline for a tab that is not selected
+ * and a filled one for the one that is.
  */
 object TabIcons {
-  val HomeFilled: ImageVector = tabIcon("HomeFilled", HOME_FILLED, -0.76f, 1f)
-  val HomeOutline: ImageVector = tabIcon("HomeOutline", HOME_OUTLINE, -0.76f, 1f)
+  val HomeFilled: ImageVector = tabIcon("HomeFilled", HOME_FILLED, HOME_X)
+  val HomeOutline: ImageVector = tabIcon("HomeOutline", HOME_OUTLINE, HOME_X)
   /** The history icon has a single style, so it is the same selected or not. */
-  val History: ImageVector = tabIcon("History", HISTORY, -0.67f, 1f)
-  val PassesFilled: ImageVector = tabIcon("PassesFilled", PASSES_FILLED, 1f, 1f)
-  val PassesOutline: ImageVector = tabIcon("PassesOutline", PASSES_OUTLINE, 1f, 1f)
+  val History: ImageVector = tabIcon("History", HISTORY, HISTORY_X)
+  val PassesFilled: ImageVector = tabIcon("PassesFilled", PASSES_FILLED, PASSES_X)
+  val PassesOutline: ImageVector = tabIcon("PassesOutline", PASSES_OUTLINE, PASSES_X)
 }

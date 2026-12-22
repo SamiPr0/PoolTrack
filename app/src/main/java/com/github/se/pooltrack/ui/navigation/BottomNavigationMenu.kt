@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.components.RubberDuck
 import com.github.se.pooltrack.ui.components.poolHairlineBorder
+import com.github.se.pooltrack.ui.icons.TabIcons
 import com.github.se.pooltrack.ui.theme.WaterDepth
 import com.github.se.pooltrack.ui.theme.poolColors
 

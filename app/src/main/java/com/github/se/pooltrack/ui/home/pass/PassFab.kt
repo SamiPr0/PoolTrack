@@ -3,6 +3,7 @@ package com.github.se.pooltrack.ui.home.pass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.github.se.pooltrack.ui.components.PoolFab
+import com.github.se.pooltrack.ui.icons.QrCodeIcon
 
 /**
  * The gold "Show pass" button floating above the water bar (`Pass FAB` of the Figma file). It keeps
