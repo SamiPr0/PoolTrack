@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.history.HistoryScreenTestTags
+import com.github.se.pooltrack.ui.theme.poolColors
 import com.github.se.pooltrack.ui.theme.spacing
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -77,7 +78,7 @@ internal fun HistoryEntryRow(
   Surface(
       onClick = onClick,
       modifier = modifier.testTag(HistoryScreenTestTags.ENTRY_ITEM),
-      color = if (highlighted) scheme.primary.copy(alpha = SELECTED_ALPHA) else scheme.background,
+      color = if (highlighted) MaterialTheme.poolColors.stateSelected else scheme.background,
   ) {
     Column {
       Row(
@@ -112,9 +113,6 @@ internal fun HistoryEntryRow(
     }
   }
 }
-
-/** The tint of a picked row; mirrors the `state/selected` variable of the Figma file (7%). */
-private const val SELECTED_ALPHA = 0.07f
 
 /** The side of the square date block (`History row` in Figma). */
 private val DATE_BLOCK_SIZE = 46.dp

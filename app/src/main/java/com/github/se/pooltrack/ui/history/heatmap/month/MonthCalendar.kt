@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -102,7 +101,10 @@ fun MonthCalendar(
   val current = months[pagerState.currentPage]
   LaunchedEffect(current) { onMonthChanged(current) }
 
-  Column(modifier = modifier.fillMaxWidth().testTag(MonthCalendarTestTags.CALENDAR)) {
+  Column(
+      modifier = modifier.fillMaxWidth().testTag(MonthCalendarTestTags.CALENDAR),
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
+  ) {
     if (onZoomOut != null) {
       // Like the iPhone's "< 2026": one step back to the year.
       Row(
@@ -144,7 +146,7 @@ fun MonthCalendar(
       IconButton(
           onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) } },
           enabled = pagerState.currentPage > 0,
-          modifier = Modifier.testTag(MonthCalendarTestTags.PREVIOUS),
+          modifier = Modifier.size(NAV_BUTTON_SIZE).testTag(MonthCalendarTestTags.PREVIOUS),
       ) {
         Icon(
             Icons.AutoMirrored.Filled.KeyboardArrowLeft,
@@ -155,7 +157,7 @@ fun MonthCalendar(
       IconButton(
           onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) } },
           enabled = pagerState.currentPage < months.lastIndex,
-          modifier = Modifier.testTag(MonthCalendarTestTags.NEXT),
+          modifier = Modifier.size(NAV_BUTTON_SIZE).testTag(MonthCalendarTestTags.NEXT),
       ) {
         Icon(
             Icons.AutoMirrored.Filled.KeyboardArrowRight,
@@ -166,7 +168,7 @@ fun MonthCalendar(
     }
 
     Row(
-        modifier = Modifier.fillMaxWidth().padding(top = MaterialTheme.spacing.sm),
+        modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(GRID_GAP),
     ) {
       (0 until 7).forEach { offset ->
@@ -190,7 +192,7 @@ fun MonthCalendar(
             buildMonthGrid(months[page], countsByDay, today, firstDayOfWeek, maxCount)
           }
       Column(
-          modifier = Modifier.fillMaxWidth().padding(top = GRID_GAP),
+          modifier = Modifier.fillMaxWidth(),
           verticalArrangement = Arrangement.spacedBy(GRID_GAP),
       ) {
         grid.weeks.forEach { week ->
@@ -218,6 +220,7 @@ fun MonthCalendar(
 }
 
 private val GRID_GAP = 3.dp
+private val NAV_BUTTON_SIZE = 40.dp
 private val DAY_TILE_HEIGHT = 38.dp
 
 @Composable

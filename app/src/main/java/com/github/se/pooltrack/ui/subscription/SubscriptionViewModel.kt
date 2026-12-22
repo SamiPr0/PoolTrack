@@ -72,9 +72,10 @@ class SubscriptionViewModel(
       expiresAtEpochMilli: Long? = null,
       maxEntries: Int? = null,
       price: Double? = null,
+      name: String? = null,
   ) {
     viewModelScope.launch {
-      subscriptionRepository.addSubscription(uri, expiresAtEpochMilli, maxEntries, price)
+      subscriptionRepository.addSubscription(uri, expiresAtEpochMilli, maxEntries, price, name)
     }
   }
 

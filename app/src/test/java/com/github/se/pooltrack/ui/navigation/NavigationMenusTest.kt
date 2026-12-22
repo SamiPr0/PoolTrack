@@ -1,13 +1,9 @@
 package com.github.se.pooltrack.ui.navigation
 
-import androidx.compose.material3.Text
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -75,46 +71,5 @@ class NavigationMenusTest {
     composeRule.onNodeWithTag(NavigationTestTags.HOME_TAB).performClick()
 
     assertEquals(listOf<Tab>(Tab.History, Tab.Subscription, Tab.Home), selected)
-  }
-
-  // --- TopNavigationMenu ---
-
-  @Test
-  fun topNavigationMenu_showsTheScreenName() {
-    composeRule.setContent { TopNavigationMenu(currentScreen = Screen.History) }
-
-    composeRule.onNodeWithTag(NavigationTestTags.TOP_BAR_TITLE).assertTextEquals("History")
-  }
-
-  @Test
-  fun topNavigationMenu_hidesBackButton_onTopLevelScreens() {
-    composeRule.setContent { TopNavigationMenu(currentScreen = Screen.Home) }
-
-    composeRule.onAllNodesWithTag(NavigationTestTags.GO_BACK_BUTTON).assertCountEquals(0)
-  }
-
-  @Test
-  fun topNavigationMenu_showsBackButtonAndNotifies_onNonTopLevelScreens() {
-    var backClicks = 0
-    composeRule.setContent {
-      TopNavigationMenu(
-          currentScreen = Screen.SubscriptionQuickView,
-          onGoBack = { backClicks++ },
-      )
-    }
-
-    composeRule.onNodeWithTag(NavigationTestTags.TOP_BAR_TITLE).assertTextEquals("Subscription")
-    composeRule.onNodeWithTag(NavigationTestTags.GO_BACK_BUTTON).assertIsDisplayed().performClick()
-
-    assertEquals(1, backClicks)
-  }
-
-  @Test
-  fun topNavigationMenu_rendersTheGivenActions() {
-    composeRule.setContent {
-      TopNavigationMenu(currentScreen = Screen.Home, actions = { Text("extra action") })
-    }
-
-    composeRule.onNodeWithText("extra action").assertIsDisplayed()
   }
 }

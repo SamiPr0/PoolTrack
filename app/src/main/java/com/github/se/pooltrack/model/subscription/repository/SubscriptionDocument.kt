@@ -20,6 +20,10 @@ private const val ACTIVE_ID_FIELD = "activeSubscriptionId"
 /** The longest display name, in characters. */
 const val MAX_DISPLAY_NAME_LENGTH = 500
 
+/** The [name] the user typed for a pass, cut to the longest allowed one, or `null` if blank. */
+internal fun chosenName(name: String?): String? =
+    name?.trim()?.take(MAX_DISPLAY_NAME_LENGTH)?.ifEmpty { null }
+
 /** The most entries a subscription may be good for. */
 const val MAX_SUBSCRIPTION_ENTRIES = 100_000
 

@@ -530,4 +530,11 @@ class SubscriptionRepositoryLocalTest {
     val LEGACY_SUBSCRIPTIONS_KEY = stringPreferencesKey("subscriptions_json")
     val LEGACY_ACTIVE_ID_KEY = stringPreferencesKey("active_subscription_id")
   }
+
+  @Test
+  fun addSubscription_keepsTheTypedName_overTheFileName() = runTest {
+    val added = repository.addSubscription(uri = pdfUri, name = " Summer pass ")
+
+    assertEquals("Summer pass", added.displayName)
+  }
 }

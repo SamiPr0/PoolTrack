@@ -184,4 +184,11 @@ class SubscriptionRepositoryFirestoreTest {
 
     assertEquals(second, repository.getActiveSubscription().first())
   }
+
+  @Test
+  fun addSubscription_keepsTheTypedName_overTheFileName() = runTest {
+    val added = repository.addSubscription(uri = "content://docs/pass.pdf", name = " Summer pass ")
+
+    assertEquals("Summer pass", added.displayName)
+  }
 }

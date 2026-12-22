@@ -2,6 +2,7 @@ package com.github.se.pooltrack.utils
 
 import com.github.se.pooltrack.model.subscription.Subscription
 import com.github.se.pooltrack.model.subscription.repository.SubscriptionRepository
+import com.github.se.pooltrack.model.subscription.repository.chosenName
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -41,13 +42,14 @@ class FakeSubscriptionRepository(
       expiresAtEpochMilli: Long?,
       maxEntries: Int?,
       price: Double?,
+      name: String?,
   ): Subscription {
     addedCount++
     val subscription =
         Subscription(
             id = "sub-$addedCount",
             uri = uri,
-            displayName = "Subscription",
+            displayName = chosenName(name) ?: "Subscription",
             addedAtEpochMilli = addedCount.toLong(),
             expiresAtEpochMilli = expiresAtEpochMilli,
             maxEntries = maxEntries,
