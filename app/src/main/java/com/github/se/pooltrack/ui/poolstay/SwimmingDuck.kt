@@ -32,6 +32,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.components.PROGRESS_END
+import com.github.se.pooltrack.ui.components.PROGRESS_START
 import com.github.se.pooltrack.ui.components.RubberDuck
 import com.github.se.pooltrack.ui.components.rememberMotionEnabled
 import kotlin.math.PI
@@ -40,6 +42,10 @@ import kotlin.math.sin
 import kotlinx.coroutines.launch
 
 private const val SWIM_MILLIS = 1200
+
+/** The duck's seat on the ring, and its height when it does not bob. */
+private const val SEAT = 0f
+private const val RESTING = 0f
 
 /** The duck itself, which moves; the node around it stays on its seat. */
 internal const val SWIMMING_DUCK_BODY = "SwimmingDuckBody"
@@ -80,7 +86,7 @@ private val Squeak =
         listOf(30.dp, (-7).dp, 33.dp, (-14).dp),
     )
 
-/** Where the duck is, from its seat, [phase] (0 to 1) of the way round. */
+/** Where the duck is, from its seat, [phase] of the way round. */
 internal fun swimOffsetX(phase: Float): Float {
   val travelled = SwimSpan.value * phase
   return if (travelled <= SwimExit.value) travelled else travelled - SwimSpan.value
@@ -89,8 +95,8 @@ internal fun swimOffsetX(phase: Float): Float {
 /** How visible the duck is at [offsetX] from its seat: it fades out at the edges of its swim. */
 internal fun swimAlpha(offsetX: Float): Float {
   val toEdge =
-      if (offsetX > 0f) SwimExit.value - offsetX else offsetX - (SwimExit.value - SwimSpan.value)
-  return (toEdge / SwimFade.value).coerceIn(0f, 1f)
+      if (offsetX > SEAT) SwimExit.value - offsetX else offsetX - (SwimExit.value - SwimSpan.value)
+  return (toEdge / SwimFade.value).coerceIn(PROGRESS_START, PROGRESS_END)
 }
 
 /**
@@ -103,12 +109,12 @@ internal fun SwimmingDuck(modifier: Modifier = Modifier) {
   val motion = rememberMotionEnabled()
   val haptics = LocalHapticFeedback.current
   val scope = rememberCoroutineScope()
-  val swim = remember { Animatable(1f) }
-  val swimming by remember { derivedStateOf { swim.value < 1f } }
+  val swim = remember { Animatable(PROGRESS_END) }
+  val swimming by remember { derivedStateOf { swim.value < PROGRESS_END } }
   val bob = if (motion) rememberBob() else null
   DuckAt(
       phase = { swim.value },
-      bob = { bob?.value ?: 0f },
+      bob = { bob?.value ?: RESTING },
       marks = swimming,
       modifier =
           modifier.pointerInput(Unit) {
@@ -116,8 +122,8 @@ internal fun SwimmingDuck(modifier: Modifier = Modifier) {
               haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
               if (motion) {
                 scope.launch {
-                  swim.snapTo(0f)
-                  swim.animateTo(1f, tween(SWIM_MILLIS, easing = LinearEasing))
+                  swim.snapTo(PROGRESS_START)
+                  swim.animateTo(PROGRESS_END, tween(SWIM_MILLIS, easing = LinearEasing))
                 }
               }
             }
@@ -130,7 +136,7 @@ internal fun SwimmingDuck(modifier: Modifier = Modifier) {
 internal fun DuckAt(
     phase: () -> Float,
     modifier: Modifier = Modifier,
-    bob: () -> Float = { 0f },
+    bob: () -> Float = { RESTING },
     marks: Boolean = true,
 ) {
   val color = MaterialTheme.colorScheme.primary

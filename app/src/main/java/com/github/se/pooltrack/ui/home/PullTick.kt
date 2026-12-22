@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 
 /** How far past the top the page has to be pulled to tick. */
 private val PullThreshold = 32.dp
+private const val NOT_PULLED = 0f
 
 /**
  * One soft haptic tick each time the user drags [threshold] pixels past the top of a page. It takes
@@ -21,7 +22,7 @@ private val PullThreshold = 32.dp
  */
 internal class PullTick(private val haptics: HapticFeedback, private val threshold: Float) :
     NestedScrollConnection {
-  private var pulled = 0f
+  private var pulled = NOT_PULLED
   private var ticked = false
 
   override fun onPostScroll(
@@ -30,7 +31,7 @@ internal class PullTick(private val haptics: HapticFeedback, private val thresho
       source: NestedScrollSource,
   ): Offset {
     // Only what the page could not scroll is left: downwards, that means it is already at the top.
-    if (source == NestedScrollSource.UserInput && available.y > 0f) {
+    if (source == NestedScrollSource.UserInput && available.y > NOT_PULLED) {
       pulled += available.y
       if (!ticked && pulled >= threshold) {
         ticked = true
@@ -42,7 +43,7 @@ internal class PullTick(private val haptics: HapticFeedback, private val thresho
 
   /** The finger lifted: the next pull can tick again. */
   override suspend fun onPreFling(available: Velocity): Velocity {
-    pulled = 0f
+    pulled = NOT_PULLED
     ticked = false
     return Velocity.Zero
   }

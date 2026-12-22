@@ -10,10 +10,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 private const val THRESHOLD = 100f
+private const val HALF_THRESHOLD = THRESHOLD / 2
+private const val NO_TICK = 0
+private const val ONE_TICK = 1
+private const val TWO_TICKS = 2
 
 class PullTickTest {
 
-  private var ticks = 0
+  private var ticks = NO_TICK
 
   private val haptics =
       object : HapticFeedback {
@@ -25,17 +29,17 @@ class PullTickTest {
   private val pull = PullTick(haptics, THRESHOLD)
 
   private fun drag(y: Float, source: NestedScrollSource = NestedScrollSource.UserInput) =
-      pull.onPostScroll(Offset.Zero, Offset(0f, y), source)
+      pull.onPostScroll(Offset.Zero, Offset(Offset.Zero.x, y), source)
 
   @Test
   fun aPullPastTheThreshold_ticksOnceAndTakesNoScroll() {
-    drag(THRESHOLD / 2)
-    assertEquals(0, ticks)
+    drag(HALF_THRESHOLD)
+    assertEquals(NO_TICK, ticks)
 
-    drag(THRESHOLD / 2)
+    drag(HALF_THRESHOLD)
     val taken = drag(THRESHOLD)
 
-    assertEquals(1, ticks)
+    assertEquals(ONE_TICK, ticks)
     assertEquals(Offset.Zero, taken)
   }
 
@@ -44,7 +48,7 @@ class PullTickTest {
     drag(-THRESHOLD)
     drag(THRESHOLD, NestedScrollSource.SideEffect)
 
-    assertEquals(0, ticks)
+    assertEquals(NO_TICK, ticks)
   }
 
   @Test
@@ -53,6 +57,6 @@ class PullTickTest {
     pull.onPreFling(Velocity.Zero)
     drag(THRESHOLD)
 
-    assertEquals(2, ticks)
+    assertEquals(TWO_TICKS, ticks)
   }
 }

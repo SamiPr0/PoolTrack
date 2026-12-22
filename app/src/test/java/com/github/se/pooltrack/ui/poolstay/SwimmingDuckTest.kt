@@ -27,9 +27,21 @@ import org.robolectric.annotation.GraphicsMode
 private const val TAG = "duck"
 private const val MID_SWIM_MILLIS = 300L
 private const val PAST_SWIM_MILLIS = 2_000L
+private const val START = 0f
+private const val END = 1f
+private const val ON_THE_WAY_OUT = 0.3f
+private const val ON_THE_WAY_BACK = 0.7f
+private const val SEAT = 0f
+private const val RIGHT_EDGE = 110f
+private const val LEFT_EDGE = -150f
+private const val HIDDEN = 0f
+private const val VISIBLE = 1f
+private const val ANIMATIONS_OFF = 0f
+private const val NO_TICK = 0
+private const val ONE_TICK = 1
 
 private class CountingHaptics : HapticFeedback {
-  var ticks = 0
+  var ticks = NO_TICK
 
   override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
     ticks++
@@ -57,17 +69,17 @@ class SwimmingDuckTest {
 
   @Test
   fun theSwim_goesOutToTheRightAndComesBackFromTheLeft() {
-    assertEquals(0f, swimOffsetX(0f))
-    assertEquals(0f, swimOffsetX(1f))
-    assert(swimOffsetX(0.3f) > 0f)
-    assert(swimOffsetX(0.7f) < 0f)
+    assertEquals(SEAT, swimOffsetX(START))
+    assertEquals(SEAT, swimOffsetX(END))
+    assert(swimOffsetX(ON_THE_WAY_OUT) > SEAT)
+    assert(swimOffsetX(ON_THE_WAY_BACK) < SEAT)
   }
 
   @Test
   fun theDuck_fadesOnlyAtTheEdges() {
-    assertEquals(1f, swimAlpha(0f))
-    assertEquals(0f, swimAlpha(110f))
-    assertEquals(0f, swimAlpha(-150f))
+    assertEquals(VISIBLE, swimAlpha(SEAT))
+    assertEquals(HIDDEN, swimAlpha(RIGHT_EDGE))
+    assertEquals(HIDDEN, swimAlpha(LEFT_EDGE))
   }
 
   @Test
@@ -80,7 +92,7 @@ class SwimmingDuckTest {
     composeRule.mainClock.advanceTimeBy(MID_SWIM_MILLIS)
     composeRule.onRoot().captureToImage()
 
-    assertEquals(1, haptics.ticks)
+    assertEquals(ONE_TICK, haptics.ticks)
     assertNotEquals(seat.left, composeRule.body().getBoundsInRoot().left)
 
     composeRule.mainClock.advanceTimeBy(PAST_SWIM_MILLIS)
@@ -100,7 +112,7 @@ class SwimmingDuckTest {
 class SwimmingDuckReducedMotionTest {
 
   private object NoMotion : MotionDurationScale {
-    override val scaleFactor = 0f
+    override val scaleFactor = ANIMATIONS_OFF
   }
 
   @get:Rule val composeRule = createComposeRule(effectContext = NoMotion)
@@ -114,7 +126,7 @@ class SwimmingDuckReducedMotionTest {
     composeRule.tapDuck()
     composeRule.waitForIdle()
 
-    assertEquals(1, haptics.ticks)
+    assertEquals(ONE_TICK, haptics.ticks)
     assertEquals(seat, composeRule.body().getBoundsInRoot())
   }
 }
