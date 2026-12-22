@@ -17,9 +17,9 @@ rules_version = '2';
 //     when the scanner accepted the scan
 //   - subscriptionId: string | null (required key, <= 64 chars) - the
 //     subscription active at that time, if any
-//   - swimDurationMillis: int | null (optional key, 1..21600000 when set) -
-//     how long the swim lasted, once reported; 21600000 is 6 hours, the cap
-//     the app puts on a swim (no longer written by the app, kept for old entries)
+//   - swimDurationMillis: null (optional key) - swims are no longer timed. Versions
+//     up to 1.13.0 still write it as null. An entry stored with a time keeps it until
+//     it is rewritten with set(); it can be neither added nor changed
 //   - swimDistanceMeters: int | null (optional key, 1..50000 when set) - how
 //     far the user said they swam
 //   - awaitingDistance: bool (optional key) - true until the user logged the
@@ -118,7 +118,7 @@ service cloud.firestore {
           'swimDistanceMeters', 'awaitingDistance']) &&
         isPastEpochMilli(data.timestampEpochMilli) &&
         (data.subscriptionId == null || isBoundedString(data.subscriptionId, 64)) &&
-        isValidSwimDuration(data) &&
+        hasNoNewSwimDuration(data) &&
         isValidSwimDistance(data) &&
         (!('awaitingDistance' in data) || data.awaitingDistance is bool) &&
         // The ID is derived from the fields, so they can't drift apart.
@@ -126,11 +126,13 @@ service cloud.firestore {
           (data.subscriptionId == null ? 'none' : data.subscriptionId);
     }
 
-    // The swim duration is optional, and null until the swim has been reported.
-    function isValidSwimDuration(data) {
+    // Swims are not timed: no write may add or change a swim time. A null is still accepted, as
+    // installed versions write it, and so is the time an entry already holds, so that changing
+    // another field of an old entry with update() keeps working.
+    function hasNoNewSwimDuration(data) {
       return !('swimDurationMillis' in data) || data.swimDurationMillis == null ||
-        (data.swimDurationMillis is int && data.swimDurationMillis > 0 &&
-          data.swimDurationMillis <= 21600000);
+        (resource != null && 'swimDurationMillis' in resource.data &&
+          data.swimDurationMillis == resource.data.swimDurationMillis);
     }
 
     // The swim distance is optional, and null until the user logged it.

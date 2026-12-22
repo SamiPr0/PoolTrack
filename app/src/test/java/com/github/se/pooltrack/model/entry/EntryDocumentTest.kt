@@ -3,13 +3,13 @@ package com.github.se.pooltrack.model.entry
 import android.util.Log
 import com.github.se.pooltrack.model.store.StoredDocument
 import com.github.se.pooltrack.model.swim.MAX_SWIM_DISTANCE_METERS
-import com.github.se.pooltrack.model.swim.MAX_SWIM_DURATION_MILLIS
 import com.github.se.pooltrack.utils.T0
 import io.mockk.every
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
@@ -21,7 +21,6 @@ class EntryDocumentTest {
       Entry(
           timestampEpochMilli = T0,
           subscriptionId = "pass-a",
-          swimDurationMillis = 60_000L,
           swimDistanceMeters = 750,
           awaitingDistance = true,
       )
@@ -58,13 +57,21 @@ class EntryDocumentTest {
 
   @Test
   fun entryFromDocument_acceptsTheLimits() {
-    val atLimits =
-        entry.copy(
-            swimDurationMillis = MAX_SWIM_DURATION_MILLIS,
-            swimDistanceMeters = MAX_SWIM_DISTANCE_METERS,
-        )
+    val atLimits = entry.copy(swimDistanceMeters = MAX_SWIM_DISTANCE_METERS)
 
     assertEquals(atLimits, decode(atLimits.toDocument()))
+  }
+
+  @Test
+  fun toDocument_neverWritesASwimTime() {
+    assertFalse("swimDurationMillis" in entry.toDocument())
+  }
+
+  @Test
+  fun entryFromDocument_ignoresTheSwimTimeOfEarlierVersions() {
+    for (legacy in listOf(null, 60_000L, "anything")) {
+      assertEquals(entry, decode(entry.toDocument() + ("swimDurationMillis" to legacy)))
+    }
   }
 
   @Test
@@ -94,7 +101,6 @@ class EntryDocumentTest {
   @Test
   fun entryFromDocument_rejectsWrongTypedOptionalFields() {
     assertNull(decode(entry.toDocument() + ("swimDistanceMeters" to "750")))
-    assertNull(decode(entry.toDocument() + ("swimDurationMillis" to 1.5)))
     assertNull(decode(entry.toDocument() + ("awaitingDistance" to "yes")))
     assertNull(decode(entry.toDocument() + ("subscriptionId" to 3), id = "${T0}_3"))
   }
@@ -103,8 +109,6 @@ class EntryDocumentTest {
   fun entryFromDocument_rejectsOutOfRangeSwimValues() {
     assertNull(decode(entry.toDocument() + ("swimDistanceMeters" to 0)))
     assertNull(decode(entry.toDocument() + ("swimDistanceMeters" to MAX_SWIM_DISTANCE_METERS + 1)))
-    assertNull(decode(entry.toDocument() + ("swimDurationMillis" to 0L)))
-    assertNull(decode(entry.toDocument() + ("swimDurationMillis" to MAX_SWIM_DURATION_MILLIS + 1)))
   }
 
   @Test

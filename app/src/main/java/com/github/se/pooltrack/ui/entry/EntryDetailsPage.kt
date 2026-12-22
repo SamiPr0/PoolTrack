@@ -103,15 +103,12 @@ fun EntryDetailsPage(
   }
 }
 
-/**
- * The `Swim hero`: the day and time, then how far (or, for old entries, how long) the user swam.
- */
+/** The `Swim hero`: the day and time, then how far the user swam. */
 @Composable
 private fun SwimHero(details: EntryDetails, onAddDistance: () -> Unit) {
   val scheme = MaterialTheme.colorScheme
   val locale = LocalConfiguration.current.locales[0]
   val amount = swimAmount(details, locale)
-  val recorded = details.entry.swimDistanceMeters != null
   PoolCard(Modifier) {
     Column {
       PoolCandyEdge()
@@ -131,7 +128,7 @@ private fun SwimHero(details: EntryDetails, onAddDistance: () -> Unit) {
             color = scheme.primary,
             modifier = Modifier.testTag(EntryDetailsScreenTestTags.DATE),
         )
-        AmountRow(amount, recorded)
+        AmountRow(amount)
         amount.caption?.let {
           Text(
               text = it,
@@ -146,7 +143,7 @@ private fun SwimHero(details: EntryDetails, onAddDistance: () -> Unit) {
 }
 
 @Composable
-private fun AmountRow(amount: SwimAmount, recorded: Boolean) {
+private fun AmountRow(amount: SwimAmount) {
   Row(
       horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
       verticalAlignment = Alignment.Bottom,
@@ -155,11 +152,7 @@ private fun AmountRow(amount: SwimAmount, recorded: Boolean) {
         text = amount.value,
         style = MaterialTheme.typography.displaySmall,
         color = MaterialTheme.colorScheme.onSurface,
-        modifier =
-            Modifier.testTag(
-                if (recorded) EntryDetailsScreenTestTags.SWIM_DISTANCE
-                else EntryDetailsScreenTestTags.SWIM_DURATION
-            ),
+        modifier = Modifier.testTag(EntryDetailsScreenTestTags.SWIM_DISTANCE),
     )
     amount.unit?.let {
       Text(

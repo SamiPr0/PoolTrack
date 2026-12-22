@@ -42,10 +42,9 @@ class EntryDetailsScreenTest {
           maxEntries = 10,
           price = 50.0,
       )
-  // Fixed, long-past times: a swim without a duration or distance is "Not recorded".
+  // Fixed, long-past times: a swim without a distance is "Not recorded".
   private val first = Entry(1_000_000_000_000L, subscriptionId = "sub-1")
-  private val second =
-      Entry(1_000_259_200_000L, subscriptionId = "sub-1", swimDurationMillis = 4_320_000L)
+  private val second = Entry(1_000_259_200_000L, subscriptionId = "sub-1")
 
   private fun show(
       timestamp: Long,
@@ -65,8 +64,9 @@ class EntryDetailsScreenTest {
     composeTestRule
         .onNodeWithTag(EntryDetailsScreenTestTags.DATE)
         .assertTextContains("SEPTEMBER", substring = true)
-    composeTestRule.onNodeWithTag(EntryDetailsScreenTestTags.SWIM_DURATION).assertTextContains("72")
-    composeTestRule.onNodeWithText("in the water").assertIsDisplayed()
+    composeTestRule
+        .onNodeWithTag(EntryDetailsScreenTestTags.SWIM_DISTANCE)
+        .assertTextContains("Not recorded")
     composeTestRule
         .onNodeWithTag(EntryDetailsScreenTestTags.SUBSCRIPTION)
         .assertTextContains("Pool 10x")
@@ -82,7 +82,7 @@ class EntryDetailsScreenTest {
     show(first.timestampEpochMilli, subscriptions = emptyList())
 
     composeTestRule
-        .onNodeWithTag(EntryDetailsScreenTestTags.SWIM_DURATION)
+        .onNodeWithTag(EntryDetailsScreenTestTags.SWIM_DISTANCE)
         .assertTextContains("Not recorded")
     composeTestRule.onNodeWithText("Deleted subscription").assertIsDisplayed()
     composeTestRule.onNodeWithText("First swim").assertIsDisplayed()
@@ -91,22 +91,13 @@ class EntryDetailsScreenTest {
 
   @Test
   fun entryDetailsScreen_showsTheLoggedDistance_whenRecorded() {
-    val logged = second.copy(swimDurationMillis = null, swimDistanceMeters = 1200)
+    val logged = second.copy(swimDistanceMeters = 1200)
     show(logged.timestampEpochMilli, entries = FakeEntryRepository(listOf(first, logged)))
 
     composeTestRule
         .onNodeWithTag(EntryDetailsScreenTestTags.SWIM_DISTANCE)
         .assertTextContains("1.20")
     composeTestRule.onNodeWithText("swum").assertIsDisplayed()
-    composeTestRule.onAllNodesWithTag(EntryDetailsScreenTestTags.SWIM_DURATION).assertCountEquals(0)
-  }
-
-  @Test
-  fun entryDetailsScreen_showsTheOldDuration_whenNoDistanceWasLogged() {
-    show(second.timestampEpochMilli)
-
-    composeTestRule.onAllNodesWithTag(EntryDetailsScreenTestTags.SWIM_DISTANCE).assertCountEquals(0)
-    composeTestRule.onNodeWithTag(EntryDetailsScreenTestTags.SWIM_DURATION).assertTextContains("72")
   }
 
   @Test

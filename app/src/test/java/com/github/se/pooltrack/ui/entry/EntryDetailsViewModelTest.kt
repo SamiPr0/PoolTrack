@@ -46,7 +46,6 @@ class EntryDetailsViewModelTest {
     assertEquals(
         EntryDetails(
             entry = newer,
-            swimDuration = null,
             subscription = subscription,
             costOfEntry = 5.0,
             daysSincePreviousSwim = 0L,

@@ -98,7 +98,6 @@ class EntryRepositoryLocalTest {
           mapOf(
               "timestampEpochMilli" to 1_000L,
               "subscriptionId" to "pass-a",
-              "swimDurationMillis" to null,
               "swimDistanceMeters" to null,
               "awaitingDistance" to false,
           )
@@ -116,7 +115,6 @@ class EntryRepositoryLocalTest {
           mapOf(
               "timestampEpochMilli" to 2_000L,
               "subscriptionId" to null,
-              "swimDurationMillis" to null,
               "swimDistanceMeters" to null,
               "awaitingDistance" to false,
           )
@@ -208,7 +206,7 @@ class EntryRepositoryLocalTest {
 
   @Test
   fun recordSwimDistance_findsTheEntry_fromAStaleSnapshot() = runTest {
-    val stored = oldest.copy(swimDurationMillis = 5L, awaitingDistance = true)
+    val stored = oldest.copy(awaitingDistance = true)
     repository.addEntry(stored)
 
     repository.recordSwimDistance(oldest, 50)
@@ -230,7 +228,6 @@ class EntryRepositoryLocalTest {
           mapOf(
               "timestampEpochMilli" to 1_000L,
               "subscriptionId" to "pass-a",
-              "swimDurationMillis" to null,
               "swimDistanceMeters" to 800,
               "awaitingDistance" to false,
           )
@@ -249,7 +246,7 @@ class EntryRepositoryLocalTest {
   }
 
   @Test
-  fun getEntries_defaultsTheNewFields_forEntriesStoredBeforeTheyExisted() = runTest {
+  fun getEntries_ignoresTheSwimTime_andDefaultsTheNewFields_forOldEntries() = runTest {
     productionPreferencesDataStore(appContext, FILE_CLASS, PROPERTY).edit {
       it[stringPreferencesKey("entries_json_user-1")] =
           """[{"timestampEpochMilli":1000,"subscriptionId":"pass-a","swimDurationMillis":7}]"""
@@ -257,7 +254,7 @@ class EntryRepositoryLocalTest {
 
     val entry = repository.getEntries().first().single()
 
-    assertEquals(oldest.copy(swimDurationMillis = 7L), entry)
+    assertEquals(oldest, entry)
     assertNull(entry.swimDistanceMeters)
     assertFalse(entry.awaitingDistance)
   }

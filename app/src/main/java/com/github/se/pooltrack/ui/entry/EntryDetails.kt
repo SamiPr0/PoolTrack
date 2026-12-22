@@ -3,7 +3,6 @@ package com.github.se.pooltrack.ui.entry
 import com.github.se.pooltrack.model.entry.Entry
 import com.github.se.pooltrack.model.subscription.Subscription
 import com.github.se.pooltrack.model.subscription.pricePerEntry
-import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
@@ -12,7 +11,6 @@ import java.time.temporal.ChronoUnit
  * Everything the Entry details screen shows about one confirmed entry.
  *
  * @property entry The entry itself.
- * @property swimDuration How long the swim lasted, or `null` if it was not recorded.
  * @property subscription The subscription the entry counted against, or `null` if there was none or
  *   it has since been deleted.
  * @property costOfEntry What this entry cost on an entry-limited [subscription], or `null` if that
@@ -24,7 +22,6 @@ import java.time.temporal.ChronoUnit
  */
 data class EntryDetails(
     val entry: Entry,
-    val swimDuration: Duration?,
     val subscription: Subscription?,
     val costOfEntry: Double?,
     val daysSincePreviousSwim: Long?,
@@ -54,7 +51,6 @@ fun computeEntryDetails(
 
   return EntryDetails(
       entry = entry,
-      swimDuration = entry.swimDurationMillis?.let { Duration.ofMillis(it) },
       subscription = subscription,
       costOfEntry = subscription?.pricePerEntry,
       daysSincePreviousSwim = daysSincePreviousSwim,

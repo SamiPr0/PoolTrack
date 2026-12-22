@@ -32,12 +32,12 @@ class EntryRepositoryTest {
   }
 
   @Test
-  fun deleteEntry_matchesTimestampAndSubscription_ignoringSwimDuration() = runTest {
-    val stored = Entry(timestampEpochMilli = 1_000L, subscriptionId = "a", swimDurationMillis = 5L)
+  fun deleteEntry_matchesTimestampAndSubscription_ignoringSwimDistance() = runTest {
+    val stored = Entry(timestampEpochMilli = 1_000L, subscriptionId = "a", swimDistanceMeters = 5)
     val other = Entry(timestampEpochMilli = 1_000L, subscriptionId = "b")
     val repository = FakeEntryRepository(listOf(stored, other))
 
-    repository.deleteEntry(stored.copy(swimDurationMillis = null))
+    repository.deleteEntry(stored.copy(swimDistanceMeters = null))
 
     assertEquals(listOf(other), repository.storedEntries)
   }

@@ -79,7 +79,7 @@ class HistoryFlowTest : EndToEndTest() {
     val nextSunday = monday.plusDays(6)
     listOf(lastSunday, monday, nextSunday).forEach { day -> seedEntry(daysAgoOf(day)) }
     seedEntry(daysAgo = 0, minutesEarlier = 2, distance = 1200)
-    seedEntry(daysAgo = 0, minutesEarlier = 1, distance = 300, durationMillis = 72 * MINUTE_MILLIS)
+    seedEntry(daysAgo = 0, minutesEarlier = 1, distance = 300)
     launchApp()
     openHistory()
 
@@ -93,7 +93,7 @@ class HistoryFlowTest : EndToEndTest() {
         )
         .assertExists()
     composeRule.onNodeWithText("1.20 km").assertIsDisplayed()
-    composeRule.onNodeWithText("1 h 12 min", substring = true).assertIsDisplayed()
+    composeRule.onNodeWithText("0.30 km").assertIsDisplayed()
   }
 
   // ---------- the calendar overview ----------
@@ -340,7 +340,7 @@ class HistoryFlowTest : EndToEndTest() {
   fun entryDetails_showTheSwim_theDistanceCanBeEdited_andBackReturnsToHistory() {
     seedSubscription(id = "sub-1", name = "Season pass", maxEntries = 10, price = 50.0)
     seedEntry(daysAgo = 8, subscriptionId = "sub-1", distance = 500)
-    seedEntry(daysAgo = 1, subscriptionId = "sub-1", distance = 600, durationMillis = 45 * 60_000L)
+    seedEntry(daysAgo = 1, subscriptionId = "sub-1", distance = 600)
     launchApp()
     openHistory()
 
@@ -551,7 +551,6 @@ class HistoryFlowTest : EndToEndTest() {
     /** The time of day the sheet proposes. */
     val DEFAULT_ENTRY_TIME: LocalTime = LocalTime.NOON
 
-    const val MINUTE_MILLIS = 60_000L
     const val LONG_HISTORY_SIZE = 40
     const val LONG_HISTORY_SCROLL_INDEX = 30
   }

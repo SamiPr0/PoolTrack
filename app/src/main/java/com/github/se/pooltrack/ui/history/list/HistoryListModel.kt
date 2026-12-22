@@ -3,7 +3,6 @@ package com.github.se.pooltrack.ui.history.list
 import com.github.se.pooltrack.model.entry.Entry
 import com.github.se.pooltrack.model.entry.timestamp
 import java.time.DayOfWeek
-import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
@@ -70,25 +69,18 @@ fun List<HistoryRow>.indexOfDay(day: LocalDate): Int? = indexOfFirst {
  * what swims are compared by; otherwise the time does.
  *
  * @property primary The bold line: the distance, or the time if no distance was logged.
- * @property secondary The lighter line: the time (when the distance leads) and the swim duration;
- *   `null` when there is nothing more to say.
+ * @property secondary The lighter line: the time when the distance leads, else `null`.
  */
 data class EntryRowTexts(val primary: String, val secondary: String?)
 
 /**
  * The [EntryRowTexts] for [entry], with its time already formatted as [time].
  *
- * Examples: "1.20 km" over "6:42 PM · 52 min"; just "6:42 PM" over "52 min" for an entry without a
- * distance; just "6:42 PM" when it has neither.
+ * Examples: "1.20 km" over "6:42 PM"; just "6:42 PM" for an entry without a distance.
  */
 fun entryRowTexts(entry: Entry, time: String): EntryRowTexts {
-  val duration = entry.swimDurationMillis?.let { formatEntryDuration(Duration.ofMillis(it)) }
   val distance = entry.swimDistanceMeters?.let { formatEntryDistance(it) }
-  return if (distance != null) {
-    EntryRowTexts(distance, listOfNotNull(time, duration).joinToString(" · "))
-  } else {
-    EntryRowTexts(time, duration)
-  }
+  return if (distance != null) EntryRowTexts(distance, time) else EntryRowTexts(time, null)
 }
 
 /** "850 m" under a kilometre, otherwise kilometres with one decimal ("4.2 km"). */
@@ -98,10 +90,3 @@ fun formatTotalDistance(meters: Int, locale: Locale = Locale.getDefault()): Stri
 /** A swim's distance as the History row shows it: kilometres with two decimals ("1.25 km"). */
 fun formatEntryDistance(meters: Int, locale: Locale = Locale.getDefault()): String =
     String.format(locale, "%.2f km", meters / 1000.0)
-
-/** A swim's duration as the History row shows it: "50 min", or "1 h 12 min" from an hour up. */
-fun formatEntryDuration(duration: Duration): String {
-  val hours = duration.toHours()
-  val minutes = duration.toMinutes() % 60
-  return if (hours > 0) "$hours h $minutes min" else "$minutes min"
-}

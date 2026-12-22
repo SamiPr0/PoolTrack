@@ -189,28 +189,23 @@ class HistoryScreenRobolectricTest {
   }
 
   @Test
-  fun historyScreen_showsTheTimeAndSwimDuration_whenNoDistanceWasLogged() {
-    val reported = entryAt(today, hour = 8).copy(swimDurationMillis = 4_320_000L)
-    val unreported = entryAt(today.minusDays(1), hour = 9)
-    show(FakeEntryRepository(listOf(reported, unreported)))
+  fun historyScreen_showsTheTime_whenNoDistanceWasLogged() {
+    val unlogged = entryAt(today, hour = 8)
+    show(FakeEntryRepository(listOf(unlogged)))
 
-    composeTestRule.onNodeWithText(timeLabel(reported)).assertIsDisplayed()
-    composeTestRule.onNodeWithText("1 h 12 min").assertIsDisplayed()
-    composeTestRule.onNodeWithText(timeLabel(unreported)).assertIsDisplayed()
+    composeTestRule.onNodeWithText(timeLabel(unlogged)).assertIsDisplayed()
   }
 
   @Test
   fun historyScreen_leadsWithTheLoggedDistance_overTheTime() {
     val logged = entryAt(today, hour = 8).copy(swimDistanceMeters = 1200)
-    val both =
-        entryAt(today.minusDays(1), hour = 9)
-            .copy(swimDurationMillis = 4_320_000L, swimDistanceMeters = 800)
-    show(FakeEntryRepository(listOf(logged, both)))
+    val older = entryAt(today.minusDays(1), hour = 9).copy(swimDistanceMeters = 800)
+    show(FakeEntryRepository(listOf(logged, older)))
 
     composeTestRule.onNodeWithText("1.20 km").assertIsDisplayed()
     composeTestRule.onNodeWithText(timeLabel(logged)).assertIsDisplayed()
     composeTestRule.onNodeWithText("0.80 km").assertIsDisplayed()
-    composeTestRule.onNodeWithText("${timeLabel(both)} · 1 h 12 min").assertIsDisplayed()
+    composeTestRule.onNodeWithText(timeLabel(older)).assertIsDisplayed()
   }
 
   @Test
