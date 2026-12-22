@@ -75,7 +75,7 @@ sealed class Tab(
 val bottomBarTabs: List<Tab> = listOf(Tab.Home, Tab.History, Tab.Subscription)
 
 /** How visible a tab that is not selected is. */
-private const val INACTIVE_TAB_ALPHA = 0.72f
+internal const val INACTIVE_TAB_ALPHA = 0.72f
 
 /** The height of the water, above the system navigation bar. */
 private val BAR_HEIGHT = 72.dp

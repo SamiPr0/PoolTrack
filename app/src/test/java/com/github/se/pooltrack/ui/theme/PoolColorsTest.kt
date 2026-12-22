@@ -38,7 +38,7 @@ class PoolColorsTest {
 
   @Test
   fun goldText_isDarkerOnLightPages() {
-    assertEquals(Color(0xFF805E00), LightPoolColors.highlightStrong)
+    assertEquals(Color(0xFF7B5A00), LightPoolColors.highlightStrong)
     assertEquals(Color(0xFFF2C94C), DarkPoolColors.highlightStrong)
   }
 
@@ -84,7 +84,7 @@ class PoolColorsTest {
 
   @Test
   fun onWater_readsAgainstTheWater() {
-    assertEquals(Color(0xFF0B2540), LightPoolColors.onWater)
+    assertEquals(Color(0xFF091E34), LightPoolColors.onWater)
     assertEquals(Color(0xFFF7FBFD), DarkPoolColors.onWater)
   }
 
