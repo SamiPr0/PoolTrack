@@ -12,7 +12,7 @@ class HomeFlowTest : EndToEndTest() {
     launchApp()
 
     assertShows(HomeScreenTestTags.LAST_SWIM_HERO, "swims yet")
-    tag(HomeScreenTestTags.NO_SUBSCRIPTION_TODO).assertIsDisplayed()
+    tag(HomeScreenTestTags.NO_PASS_CARD).assertIsDisplayed()
     tag(HomeScreenTestTags.SWIMS_PLACEHOLDER).assertExists()
     tag(HomeScreenTestTags.DISTANCE_CARD).assertDoesNotExist()
   }
