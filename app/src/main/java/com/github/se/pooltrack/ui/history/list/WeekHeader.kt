@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import com.github.se.pooltrack.ui.format.formatTotalDistance
 import com.github.se.pooltrack.ui.history.HistoryScreenTestTags
 import com.github.se.pooltrack.ui.theme.spacing
 

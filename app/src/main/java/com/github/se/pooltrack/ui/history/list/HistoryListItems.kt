@@ -1,5 +1,6 @@
 package com.github.se.pooltrack.ui.history.list
 
+import com.github.se.pooltrack.ui.history.heatmap.DAYS_PER_WEEK
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -25,7 +26,7 @@ internal fun weekLabel(
   if (weekStart == thisWeek) return "This week"
   if (weekStart == thisWeek.minusWeeks(1)) return "Last week"
 
-  val end = weekStart.plusDays(6)
+  val end = weekStart.plusDays(DAYS_PER_WEEK - 1L)
   fun format(date: LocalDate, pattern: String) =
       date.format(DateTimeFormatter.ofPattern(pattern, locale))
   return when {

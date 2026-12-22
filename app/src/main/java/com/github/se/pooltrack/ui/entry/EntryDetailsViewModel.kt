@@ -7,6 +7,7 @@ import com.github.se.pooltrack.model.entry.EntryRepositoryProvider
 import com.github.se.pooltrack.model.subscription.repository.SubscriptionRepository
 import com.github.se.pooltrack.model.subscription.repository.SubscriptionRepositoryProvider
 import com.github.se.pooltrack.model.swim.MAX_SWIM_DISTANCE_METERS
+import com.github.se.pooltrack.model.swim.digitsOnly
 import com.github.se.pooltrack.model.swim.parseSwimDistance
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -96,4 +97,4 @@ class EntryDetailsViewModel(
 
 /** [text] without anything but digits, cut to the longest distance that can be saved. */
 internal fun sanitizeDistanceInput(text: String): String =
-    text.filter { it in '0'..'9' }.take(MAX_SWIM_DISTANCE_METERS.toString().length)
+    digitsOnly(text, MAX_SWIM_DISTANCE_METERS.toString().length)

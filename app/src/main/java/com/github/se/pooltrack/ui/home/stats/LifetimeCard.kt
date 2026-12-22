@@ -5,6 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.github.se.pooltrack.ui.components.PoolCard
+import com.github.se.pooltrack.ui.format.formatKm
 import com.github.se.pooltrack.ui.home.CardPaddingVertical
 import com.github.se.pooltrack.ui.theme.spacing
 import java.time.YearMonth

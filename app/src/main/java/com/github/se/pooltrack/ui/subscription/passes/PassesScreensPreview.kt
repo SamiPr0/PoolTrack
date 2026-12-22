@@ -48,6 +48,8 @@ private const val EXPIRED_ADDED_DAYS_AGO = 400L
 private const val EXPIRED_DAYS_AGO = 35L
 private const val EXPIRED_PRICE = 540.0
 
+private const val LINKED_ENTRY_COUNT = 6
+
 private val now: Instant = Instant.now()
 
 private val unlimited =
@@ -150,7 +152,12 @@ internal fun PassDetailExpiredPreview() = Page { Detail(expired, isActive = fals
 @Composable
 internal fun DeletePassPreview() = Page {
   Detail(entries, isActive = false, usedCount = ENTRIES_USED)
-  DeletePassDialog(subscription = entries, entryCount = 6, onConfirm = {}, onDismiss = {})
+  DeletePassDialog(
+      subscription = entries,
+      entryCount = LINKED_ENTRY_COUNT,
+      onConfirm = {},
+      onDismiss = {},
+  )
 }
 
 @Composable

@@ -7,6 +7,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 
+/** The fingers a pinch takes. */
+private const val PINCH_POINTERS = 2
+
 /** A pinch that shrinks the content by this factor (or more) counts as zooming out. */
 internal const val ZOOM_OUT_FACTOR = 0.8f
 
@@ -39,7 +42,7 @@ internal fun Modifier.pinchToZoom(onZoomOut: () -> Unit, onZoomIn: () -> Unit): 
         var handled = false
         do {
           val event = awaitPointerEvent(PointerEventPass.Initial)
-          if (event.changes.count { it.pressed } >= 2 && !handled) {
+          if (event.changes.count { it.pressed } >= PINCH_POINTERS && !handled) {
             scale *= event.calculateZoom()
             when (zoomChangeFor(scale)) {
               ZoomChange.Out -> onZoomOut()
@@ -48,7 +51,7 @@ internal fun Modifier.pinchToZoom(onZoomOut: () -> Unit, onZoomIn: () -> Unit): 
             }
             handled = zoomChangeFor(scale) != null
           }
-          if (handled || event.changes.count { it.pressed } >= 2) {
+          if (handled || event.changes.count { it.pressed } >= PINCH_POINTERS) {
             event.changes.forEach { it.consume() }
           }
         } while (event.changes.any { it.pressed })

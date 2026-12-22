@@ -6,6 +6,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import com.github.se.pooltrack.ui.format.formatKm
+import com.github.se.pooltrack.ui.format.formatSwimKm
 import com.github.se.pooltrack.ui.theme.PoolTrackTheme
 import java.util.Locale
 import org.junit.Assert.assertEquals

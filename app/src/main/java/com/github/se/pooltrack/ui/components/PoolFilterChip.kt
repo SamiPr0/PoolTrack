@@ -18,6 +18,8 @@ import com.github.se.pooltrack.ui.theme.PillShape
 import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.spacing
 
+private val ChipHeight = 36.dp
+
 /**
  * A pill to filter or pick one of a few values. Mirrors the `Filter chip` component of the v2 Figma
  * file: outlined when not [selected], a filled ice-blue container when selected.
@@ -35,7 +37,7 @@ fun PoolFilterChip(
       onClick = onClick,
       label = { Text(label, style = MaterialTheme.typography.labelLarge) },
       leadingIcon = if (selected) ({ CheckIcon() }) else null,
-      modifier = modifier.height(36.dp),
+      modifier = modifier.height(ChipHeight),
       shape = PillShape,
       colors =
           FilterChipDefaults.filterChipColors(

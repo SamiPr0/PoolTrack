@@ -36,6 +36,8 @@ fun renderFirstPdfPage(context: Context, uri: Uri): Bitmap? {
   }
 }
 
+/** `BitmapFactory` only shrinks by powers of two. */
+private const val SAMPLE_STEP = 2
 /** The longest side, in pixels, an image pass is decoded at; larger photos are scaled down. */
 private const val MAX_IMAGE_SIDE = 4096
 
@@ -51,7 +53,7 @@ private fun decodeImage(context: Context, uri: Uri): Bitmap? {
   val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
   if (!readImage(context, uri, bounds) || bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
   var sample = 1
-  while (maxOf(bounds.outWidth, bounds.outHeight) / sample > MAX_IMAGE_SIDE) sample *= 2
+  while (maxOf(bounds.outWidth, bounds.outHeight) / sample > MAX_IMAGE_SIDE) sample *= SAMPLE_STEP
   val options = BitmapFactory.Options().apply { inSampleSize = sample }
   var bitmap: Bitmap? = null
   readImage(context, uri, options) { bitmap = it }

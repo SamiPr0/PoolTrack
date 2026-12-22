@@ -1,5 +1,6 @@
 package com.github.se.pooltrack.ui.history.heatmap.month
 
+import com.github.se.pooltrack.ui.history.heatmap.DAYS_PER_WEEK
 import com.github.se.pooltrack.ui.history.heatmap.MAX_LEVEL
 import com.github.se.pooltrack.ui.history.heatmap.entryCountsByDay
 import com.github.se.pooltrack.ui.history.heatmap.intensityLevel
@@ -46,12 +47,13 @@ fun buildMonthGrid(
     firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY,
     maxCount: Int = countsByDay.values.maxOrNull() ?: 0,
 ): MonthGrid {
-  val leadingBlanks = (month.atDay(1).dayOfWeek.value - firstDayOfWeek.value + 7) % 7
+  val leadingBlanks =
+      (month.atDay(1).dayOfWeek.value - firstDayOfWeek.value + DAYS_PER_WEEK) % DAYS_PER_WEEK
   val slots: List<MonthDay?> =
       List(leadingBlanks) { null } +
           (1..month.lengthOfMonth()).map { monthDay(month.atDay(it), countsByDay, today, maxCount) }
-  val padded = slots + List((7 - slots.size % 7) % 7) { null }
-  return MonthGrid(month, padded.chunked(7))
+  val padded = slots + List((DAYS_PER_WEEK - slots.size % DAYS_PER_WEEK) % DAYS_PER_WEEK) { null }
+  return MonthGrid(month, padded.chunked(DAYS_PER_WEEK))
 }
 
 /** Every month from [first] to [last], oldest first; just [last] if [first] is after it. */
@@ -72,7 +74,9 @@ fun buildWeekStrip(
     maxCount: Int = countsByDay.values.maxOrNull() ?: 0,
 ): List<MonthDay> {
   val start = today.with(TemporalAdjusters.previousOrSame(firstDayOfWeek))
-  return (0L until 7L).map { monthDay(start.plusDays(it), countsByDay, today, maxCount) }
+  return (0 until DAYS_PER_WEEK).map {
+    monthDay(start.plusDays(it.toLong()), countsByDay, today, maxCount)
+  }
 }
 
 private fun monthDay(

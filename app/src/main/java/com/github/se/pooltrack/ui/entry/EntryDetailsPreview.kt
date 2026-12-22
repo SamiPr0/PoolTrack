@@ -16,11 +16,8 @@ private const val LIMITED_ENTRY_GAP_DAYS = 12L
 private const val RECENT_ENTRY_GAP_DAYS = 4L
 private const val NOT_RECORDED_GAP_DAYS = 5L
 
-private fun millisOf(year: Int, month: Int, day: Int, hour: Int, minute: Int): Long =
-    LocalDateTime.of(year, month, day, hour, minute)
-        .atZone(ZoneId.systemDefault())
-        .toInstant()
-        .toEpochMilli()
+private fun millisOf(localDateTime: String): Long =
+    LocalDateTime.parse(localDateTime).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
 
 private val unlimited =
     Subscription(
@@ -37,7 +34,7 @@ private val swum =
     EntryDetails(
         entry =
             Entry(
-                millisOf(2026, 11, 16, 19, 10),
+                millisOf("2026-11-16T19:10"),
                 subscriptionId = unlimited.id,
                 swimDistanceMeters = SWUM_METERS,
             ),
@@ -48,13 +45,13 @@ private val swum =
 
 private val notRecorded =
     swum.copy(
-        entry = Entry(millisOf(2026, 11, 21, 14, 5), subscriptionId = unlimited.id),
+        entry = Entry(millisOf("2026-11-21T14:05"), subscriptionId = unlimited.id),
         daysSincePreviousSwim = NOT_RECORDED_GAP_DAYS,
     )
 
 private val limitedEntry =
     EntryDetails(
-        entry = Entry(millisOf(2026, 3, 14, 10, 30), subscriptionId = poolTen.id),
+        entry = Entry(millisOf("2026-03-14T10:30"), subscriptionId = poolTen.id),
         subscription = poolTen,
         costOfEntry = LIMITED_ENTRY_COST,
         daysSincePreviousSwim = LIMITED_ENTRY_GAP_DAYS,
