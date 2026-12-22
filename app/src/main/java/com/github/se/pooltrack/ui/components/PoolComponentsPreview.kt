@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.theme.PoolTrackTheme
+import com.github.se.pooltrack.ui.theme.spacing
 
 /** Every base component in one column, to compare Light and Dark side by side in Android Studio. */
 @Composable
@@ -33,7 +34,7 @@ private fun ComponentsSheet() {
       PoolButton(text = "Later", onClick = {}, style = PoolButtonStyle.Secondary)
       PoolButton(text = "Cancel", onClick = {}, style = PoolButtonStyle.Text)
       PoolButton(text = "Unavailable", onClick = {}, enabled = false)
-      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)) {
         PoolFilterChip(label = "Today", selected = false, onClick = {})
         PoolFilterChip(label = "Today", selected = true, onClick = {})
       }
@@ -120,13 +121,13 @@ private fun FabAndDotsSheet() {
   PoolGlowBackground {
     Box {
       Column(
-          modifier = Modifier.padding(32.dp),
-          verticalArrangement = Arrangement.spacedBy(32.dp),
+          modifier = Modifier.padding(MaterialTheme.spacing.xxl),
+          verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xxl),
       ) {
         PoolFab(label = "Add pass", icon = Icons.Filled.Add, onClick = {})
         PoolFab(label = "Add entry", icon = Icons.Filled.Add, onClick = {}, expanded = false)
         PoolFab(label = "Locked", icon = Icons.Filled.Add, onClick = {}, locked = true)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)) {
           DayDotState.entries.forEach { PoolDayDot(it) }
         }
         PoolDayDot(DayDotState.Missed, ring = MaterialTheme.colorScheme.onSurface)
@@ -137,13 +138,13 @@ private fun FabAndDotsSheet() {
   }
 }
 
-@Preview(name = "Fab and dots Light", widthDp = 411, heightDp = 914)
+@Preview(name = "Fab and dots Light", device = MEDIUM_PHONE)
 @Composable
 internal fun FabAndDotsLightPreview() {
   PoolTrackTheme(darkTheme = false) { FabAndDotsSheet() }
 }
 
-@Preview(name = "Fab and dots Dark", widthDp = 411, heightDp = 914)
+@Preview(name = "Fab and dots Dark", device = MEDIUM_PHONE)
 @Composable
 internal fun FabAndDotsDarkPreview() {
   PoolTrackTheme(darkTheme = true) { FabAndDotsSheet() }
