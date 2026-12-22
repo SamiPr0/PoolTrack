@@ -56,7 +56,8 @@ fun PoolTopBar(
 ) {
   val scheme = MaterialTheme.colorScheme
   Row(
-      modifier = modifier.fillMaxWidth().height(PoolDimens.TopBarHeight),
+      modifier =
+          modifier.fillMaxWidth().padding(top = PoolDimens.PageTop).height(PoolDimens.TopBarHeight),
       verticalAlignment = Alignment.CenterVertically,
   ) {
     val icon: @Composable () -> Unit = {
