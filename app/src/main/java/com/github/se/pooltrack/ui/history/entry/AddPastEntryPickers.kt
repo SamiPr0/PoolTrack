@@ -8,6 +8,7 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.material3.TimePickerLayoutType
 import androidx.compose.material3.TimePickerSelectionMode
+import androidx.compose.material3.TimePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -15,6 +16,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Density
@@ -64,6 +66,25 @@ internal fun Density.timeSelectorUnderlines(is24Hour: Boolean, width: Float): Li
   val row = if (is24Hour) selectors else selectors + TimePeriodWidth
   val hour = (width - row.toPx()) / 2
   return listOf(hour, hour + (TimeSelectorWidth + TimeColonWidth).toPx())
+}
+
+/** Underlines the hour and minute selectors, the one being set in [selected] and thicker. */
+@OptIn(ExperimentalMaterial3Api::class)
+internal fun DrawScope.drawTimeSelectorUnderlines(
+    state: TimePickerState,
+    selected: Color,
+    unselected: Color,
+) {
+  val starts = timeSelectorUnderlines(state.is24hour, size.width)
+  starts.forEachIndexed { index, start ->
+    val active = (index == 0) == (state.selection == TimePickerSelectionMode.Hour)
+    val thickness = if (active) UnderlineSelected else UnderlineUnselected
+    drawRect(
+        color = if (active) selected else unselected,
+        topLeft = Offset(start, TimeSelectorHeight.toPx() - thickness.toPx()),
+        size = Size(TimeSelectorWidth.toPx(), thickness.toPx()),
+    )
+  }
 }
 
 /** The time picker of the sheet, in the clock format of the device. */
@@ -120,15 +141,7 @@ internal fun PastEntryTimePicker(
         modifier =
             Modifier.drawWithContent {
               drawContent()
-              timeSelectorUnderlines(state.is24hour, size.width).forEachIndexed { index, start ->
-                val active = (index == 0) == (state.selection == TimePickerSelectionMode.Hour)
-                val thickness = if (active) UnderlineSelected else UnderlineUnselected
-                drawRect(
-                    color = if (active) selected else unselected,
-                    topLeft = Offset(start, TimeSelectorHeight.toPx() - thickness.toPx()),
-                    size = Size(TimeSelectorWidth.toPx(), thickness.toPx()),
-                )
-              }
+              drawTimeSelectorUnderlines(state, selected, unselected)
             },
         colors =
             TimePickerDefaults.colors(
