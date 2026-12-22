@@ -27,7 +27,13 @@ object PoolDimens {
   val SegmentedControlHeight: Dp = 48.dp
 
   /** The height of one segment inside a segmented control (`size/44`). */
-  val SegmentHeight: Dp = 44.dp
+  val SegmentHeight: Dp = 38.dp
+
+  /** The thick border of a focused field and of today's ring (`stroke/2`). */
+  val BorderFocus: Dp = 2.dp
+
+  /** A floating action button, and a primary button (`size/56`). */
+  val Fab: Dp = 56.dp
 
   /** The blur of the gold halo under the main button (`color/glow/fab`: 6 down, 9 blur). */
   val Halo: Dp = 9.dp
