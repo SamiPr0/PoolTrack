@@ -161,6 +161,18 @@ class PdfThumbnailTest {
     assertNull(renderPassFirstPage(context, uri))
   }
 
+  @Test
+  fun pdfPageCount_isNull_whenTheFileCannotBeOpened() {
+    every { resolver.openFileDescriptor(uri, "r") } returns null
+    assertNull(pdfPageCount(context, uri))
+
+    every { resolver.openFileDescriptor(uri, "r") } throws FileNotFoundException("gone")
+    assertNull(pdfPageCount(context, uri))
+
+    every { resolver.openFileDescriptor(uri, "r") } throws SecurityException("revoked")
+    assertNull(pdfPageCount(context, uri))
+  }
+
   private companion object {
     const val PAGE_WIDTH = 20
     const val PAGE_HEIGHT = 30

@@ -78,3 +78,15 @@ private fun readImage(
     } catch (_: SecurityException) {
       false
     }
+
+/** How many pages the PDF at [uri] has, or `null` if it is not a PDF that can be opened. */
+fun pdfPageCount(context: Context, uri: Uri): Int? =
+    try {
+      context.contentResolver.openFileDescriptor(uri, "r")?.use { pfd ->
+        PdfRenderer(pfd).use { it.pageCount }
+      }
+    } catch (_: IOException) {
+      null
+    } catch (_: SecurityException) {
+      null
+    }
