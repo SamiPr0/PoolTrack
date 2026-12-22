@@ -20,11 +20,11 @@ class PassFabTest {
   @get:Rule val composeRule = createAndroidComposeRule<ComponentActivity>()
 
   @Test
-  fun expanded_showsTheLabelAndClicks() {
+  fun showsTheLabelAndClicks() {
     var clicks = 0
     composeRule.setContent {
       PoolTrackTheme(darkTheme = true) {
-        PassFab(expanded = true, onClick = { clicks++ }, modifier = Modifier.testTag("fab"))
+        PassFab(onClick = { clicks++ }, modifier = Modifier.testTag("fab"))
       }
     }
 
@@ -35,21 +35,11 @@ class PassFabTest {
   }
 
   @Test
-  fun collapsed_hidesTheLabel() {
-    composeRule.setContent {
-      PoolTrackTheme(darkTheme = false) { PassFab(expanded = false, onClick = {}) }
-    }
-
-    composeRule.onNodeWithText("Show pass", useUnmergedTree = true).assertDoesNotExist()
-  }
-
-  @Test
   fun locked_staysClickable() {
     var clicks = 0
     composeRule.setContent {
       PoolTrackTheme(darkTheme = true) {
         PassFab(
-            expanded = true,
             onClick = { clicks++ },
             locked = true,
             modifier = Modifier.testTag("fab"),

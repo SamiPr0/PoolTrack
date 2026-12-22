@@ -11,4 +11,4 @@ internal val CardPaddingVertical = 18.dp
 internal val SwimTileSize = 46.dp
 
 /** Height of a pill button of the banner and of the empty pass card. */
-internal val BannerButtonHeight = 40.dp
+internal val BannerButtonHeight = 36.dp

@@ -1,7 +1,6 @@
 package com.github.se.pooltrack.ui.home.pass
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,11 +21,11 @@ import com.github.se.pooltrack.ui.components.PoolButton
 import com.github.se.pooltrack.ui.components.PoolCard
 import com.github.se.pooltrack.ui.home.BannerButtonHeight
 import com.github.se.pooltrack.ui.home.state.PassSummary
-import com.github.se.pooltrack.ui.theme.poolColors
 import com.github.se.pooltrack.ui.theme.spacing
 
-private val BannerIconSize = 40.dp
+private val BannerIconSize = 36.dp
 private val BannerGlyphSize = 20.dp
+private val BannerStartPadding = 14.dp
 
 /** The two lines of the banner. */
 data class PassBannerText(val title: String, val subtitle: String)
@@ -60,27 +59,34 @@ fun passBannerText(pass: PassSummary): PassBannerText? {
 @Composable
 fun PassBanner(text: PassBannerText, onAddPass: () -> Unit, modifier: Modifier = Modifier) {
   val scheme = MaterialTheme.colorScheme
-  PoolCard(modifier, scheme.surfaceContainerHigh) {
+  PoolCard(modifier) {
     Row(
-        modifier = Modifier.padding(MaterialTheme.spacing.lg),
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
+        modifier =
+            Modifier.padding(
+                start = BannerStartPadding,
+                top = MaterialTheme.spacing.md,
+                end = MaterialTheme.spacing.md,
+                bottom = MaterialTheme.spacing.md,
+            ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
       Box(
           modifier =
-              Modifier.size(BannerIconSize)
-                  .clip(CircleShape)
-                  .background(MaterialTheme.poolColors.accentRed),
+              Modifier.size(BannerIconSize).clip(CircleShape).background(scheme.secondaryContainer),
           contentAlignment = Alignment.Center,
       ) {
         Icon(
             Icons.Filled.Warning,
             contentDescription = null,
-            tint = MaterialTheme.poolColors.onAccentRed,
+            tint = scheme.onSecondaryContainer,
             modifier = Modifier.size(BannerGlyphSize),
         )
       }
-      Column(modifier = Modifier.weight(1f)) {
+      Column(
+          modifier =
+              Modifier.weight(1f)
+                  .padding(start = MaterialTheme.spacing.s10, end = MaterialTheme.spacing.md)
+      ) {
         Text(
             text = text.title,
             style = MaterialTheme.typography.titleMedium,
