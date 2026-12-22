@@ -5,16 +5,14 @@ import com.github.se.pooltrack.model.entry.Entry
 import com.github.se.pooltrack.model.subscription.Subscription
 import com.github.se.pooltrack.ui.components.PoolPreviews
 import com.github.se.pooltrack.ui.theme.PoolTrackTheme
-import java.time.Duration
 import java.time.LocalDateTime
 import java.time.ZoneId
 
 // Sample data of the previews, after the frames of the Entry details set of the Figma file.
 private const val SWUM_METERS = 1250
 private const val INVALID_DISTANCE = "0"
-private const val OLD_SWIM_MINUTES = 55L
-private const val OLD_ENTRY_COST = 8.5
-private const val OLD_ENTRY_GAP_DAYS = 12L
+private const val LIMITED_ENTRY_COST = 8.5
+private const val LIMITED_ENTRY_GAP_DAYS = 12L
 private const val RECENT_ENTRY_GAP_DAYS = 4L
 private const val NOT_RECORDED_GAP_DAYS = 5L
 
@@ -43,7 +41,6 @@ private val swum =
                 subscriptionId = unlimited.id,
                 swimDistanceMeters = SWUM_METERS,
             ),
-        swimDuration = null,
         subscription = unlimited,
         costOfEntry = null,
         daysSincePreviousSwim = RECENT_ENTRY_GAP_DAYS,
@@ -55,13 +52,12 @@ private val notRecorded =
         daysSincePreviousSwim = NOT_RECORDED_GAP_DAYS,
     )
 
-private val oldEntry =
+private val limitedEntry =
     EntryDetails(
         entry = Entry(millisOf(2026, 3, 14, 10, 30), subscriptionId = poolTen.id),
-        swimDuration = Duration.ofMinutes(OLD_SWIM_MINUTES),
         subscription = poolTen,
-        costOfEntry = OLD_ENTRY_COST,
-        daysSincePreviousSwim = OLD_ENTRY_GAP_DAYS,
+        costOfEntry = LIMITED_ENTRY_COST,
+        daysSincePreviousSwim = LIMITED_ENTRY_GAP_DAYS,
     )
 
 private val noPass = swum.copy(subscription = null)
@@ -83,7 +79,7 @@ private fun Page(details: EntryDetails?) {
 
 @PoolPreviews @Composable internal fun EntryNotRecordedPreview() = Page(notRecorded)
 
-@PoolPreviews @Composable internal fun EntryOldEntryPreview() = Page(oldEntry)
+@PoolPreviews @Composable internal fun EntryLimitedPassPreview() = Page(limitedEntry)
 
 @PoolPreviews @Composable internal fun EntryNoPassPreview() = Page(noPass)
 

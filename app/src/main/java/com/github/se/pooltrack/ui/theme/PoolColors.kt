@@ -39,6 +39,10 @@ import androidx.compose.ui.graphics.Color
  * @property glowB The second glow, lower on the page (`color/glow-b`).
  * @property glowFab The soft halo under a main gold action (`color/glow/fab`).
  * @property fabGlow The wide radial glow behind a floating action button (`color/fab-glow`).
+ * @property bulbWhite The white Christmas bulb (`color/bulb-white`).
+ * @property buoyWhite The white of the lifebuoy (`color/buoy-white`).
+ * @property bulbGlows The halos of the red, gold, white and cool bulbs (`color/glow/bulb-*`).
+ * @property shimmer The band that sweeps over a loading card (`color/shimmer/peak`).
  * @property scrimTop The fade under the status bar (`color/scrim-top`).
  * @property stateSelected The tint of a picked row (`color/state/selected`).
  */
@@ -73,6 +77,10 @@ data class PoolColors(
     val fabGlow: Color,
     val stateSelected: Color,
     val scrimTop: Color,
+    val bulbWhite: Color,
+    val buoyWhite: Color,
+    val bulbGlows: List<Color>,
+    val shimmer: Color,
 ) {
   /** The fill for [level] (0 to 4), clamped to the scale. */
   fun heatmapLevel(level: Int): Color = heatmap[level.coerceIn(0, heatmap.lastIndex)]
@@ -133,6 +141,11 @@ val LightPoolColors =
         fabGlow = Color(0x33F2C94D),
         stateSelected = Color(0x1200668A),
         scrimTop = Color(0xFFF1F9FD),
+        bulbWhite = Color(0xFFFFFFFF),
+        buoyWhite = Color(0xFFF7FBFD),
+        bulbGlows =
+            listOf(Color(0xFFB3263A), Color(0xFFC99A00), Color(0xFFFFFFFF), Color(0xFF008BBB)),
+        shimmer = Color(0x1AFFFFFF),
     )
 
 val DarkPoolColors =
@@ -179,6 +192,11 @@ val DarkPoolColors =
         fabGlow = Color(0x33F2C94D),
         stateSelected = Color(0x248FCBE3),
         scrimTop = Color(0xFF050A14),
+        bulbWhite = Color(0xFFF7FBFD),
+        buoyWhite = Color(0xFFF7FBFD),
+        bulbGlows =
+            listOf(Color(0xFFD13347), Color(0xFFF2C94C), Color(0xFFF7FBFD), Color(0xFF7BD0FF)),
+        shimmer = Color(0x1A9BD6EE),
     )
 
 val LocalPoolColors = staticCompositionLocalOf { LightPoolColors }

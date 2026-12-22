@@ -145,14 +145,12 @@ class ScanJourneyTest : EndToEndTest() {
   }
 
   @Test
-  fun passWithoutAnActiveSubscription_explainsWhereToAddOne() {
+  fun withoutAnActiveSubscription_homeOffersToAddOne_andNoShowPassButton() {
     seedSubscription(active = false)
     launchApp()
 
-    click(HomeScreenTestTags.OPEN_SUBSCRIPTION_FAB)
-    composeRule.onNodeWithText("No active subscription").assertIsDisplayed()
-    click(NavigationTestTags.GO_BACK_BUTTON)
     tag(HomeScreenTestTags.NO_PASS_CARD).assertIsDisplayed()
+    tag(HomeScreenTestTags.OPEN_SUBSCRIPTION_FAB).assertDoesNotExist()
   }
 
   @Test

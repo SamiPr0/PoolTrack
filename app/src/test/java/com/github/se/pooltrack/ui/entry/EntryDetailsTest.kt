@@ -2,7 +2,6 @@ package com.github.se.pooltrack.ui.entry
 
 import com.github.se.pooltrack.model.entry.Entry
 import com.github.se.pooltrack.model.subscription.Subscription
-import java.time.Duration
 import java.time.LocalDateTime
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
@@ -35,7 +34,7 @@ class EntryDetailsTest {
           price = 400.0,
       )
 
-  private val first = Entry(at(1), subscriptionId = "sub-10x", swimDurationMillis = 3_000_000L)
+  private val first = Entry(at(1), subscriptionId = "sub-10x")
   private val second = Entry(at(4), subscriptionId = "sub-year")
   private val third = Entry(at(4, hour = 23), subscriptionId = "sub-10x")
 
@@ -49,7 +48,6 @@ class EntryDetailsTest {
     assertEquals(
         EntryDetails(
             entry = first,
-            swimDuration = Duration.ofMinutes(50),
             subscription = tenEntries,
             costOfEntry = 5.0,
             daysSincePreviousSwim = null,
@@ -66,7 +64,6 @@ class EntryDetailsTest {
     assertEquals(
         EntryDetails(
             entry = third,
-            swimDuration = null,
             subscription = tenEntries,
             costOfEntry = 5.0,
             daysSincePreviousSwim = 0L,
@@ -83,7 +80,6 @@ class EntryDetailsTest {
     assertEquals(
         EntryDetails(
             entry = second,
-            swimDuration = null,
             subscription = yearly,
             costOfEntry = null,
             daysSincePreviousSwim = 3L,
@@ -101,7 +97,6 @@ class EntryDetailsTest {
     assertEquals(
         EntryDetails(
             entry = orphan,
-            swimDuration = null,
             subscription = null,
             costOfEntry = null,
             daysSincePreviousSwim = null,

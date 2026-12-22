@@ -36,4 +36,8 @@ class HomePreviewTest {
   @Test fun scrolledDeep() = show(PreviewDefault, WaterDepth.Deep, SCROLLED_DEEP)
 
   @Test fun scrolledToTheEnd() = show(PreviewDefault, WaterDepth.Abyss, SCROLLED_FAR)
+
+  @Test
+  @Config(qualifiers = "w411dp-h914dp-night")
+  fun defaultInDark() = show(PreviewDefault, WaterDepth.Surface, 0)
 }

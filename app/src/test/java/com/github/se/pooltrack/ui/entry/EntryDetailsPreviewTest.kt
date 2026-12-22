@@ -31,9 +31,9 @@ class EntryDetailsPreviewTest {
   }
 
   @Test
-  fun oldEntryPreview_showsTheDuration() {
-    show { EntryOldEntryPreview() }
-    composeRule.onNodeWithText("in the water").assertIsDisplayed()
+  fun limitedPassPreview_showsTheCostOfTheEntry() {
+    show { EntryLimitedPassPreview() }
+    composeRule.onNodeWithText("Cost of this entry").assertIsDisplayed()
   }
 
   @Test

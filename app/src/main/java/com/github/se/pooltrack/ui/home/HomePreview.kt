@@ -153,13 +153,14 @@ internal fun HomePage(state: HomeUiState, depth: WaterDepth, scrolled: Int) {
         if (state.isLoading) HomeSkeleton()
         else HomeContent(state, onOpenPasses = {}, onSeeAll = {}, onSwimBackUp = {})
       }
-      PassFab(
-          expanded = scrolled == 0,
-          onClick = {},
-          modifier =
-              Modifier.align(Alignment.BottomEnd)
-                  .padding(end = MaterialTheme.spacing.lg, bottom = FabBottom),
-      )
+      if (!state.isLoading && state.pass?.isExpired == false) {
+        PassFab(
+            onClick = {},
+            modifier =
+                Modifier.align(Alignment.BottomEnd)
+                    .padding(end = MaterialTheme.spacing.lg, bottom = FabBottom),
+        )
+      }
       BottomNavigationMenu(
           selectedTab = Tab.Home,
           onTabSelected = {},

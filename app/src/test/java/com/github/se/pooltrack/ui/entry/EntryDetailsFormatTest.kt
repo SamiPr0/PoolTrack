@@ -2,7 +2,6 @@ package com.github.se.pooltrack.ui.entry
 
 import com.github.se.pooltrack.model.entry.Entry
 import com.github.se.pooltrack.model.subscription.Subscription
-import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneOffset
@@ -22,13 +21,11 @@ class EntryDetailsFormatTest {
 
   private fun details(
       entry: Entry = Entry(millisOf(LocalDateTime.of(2026, 11, 16, 19, 10))),
-      duration: Duration? = null,
       subscription: Subscription? = null,
       deleted: Boolean = false,
   ) =
       EntryDetails(
           entry = entry,
-          swimDuration = duration,
           subscription = subscription,
           costOfEntry = null,
           daysSincePreviousSwim = null,
@@ -42,13 +39,6 @@ class EntryDetailsFormatTest {
     val logged = details(Entry(0L, swimDistanceMeters = 1250))
 
     assertEquals(SwimAmount("1.25", "km", "swum"), swimAmount(logged, locale))
-  }
-
-  @Test
-  fun swimAmount_isTheDurationInMinutes_forAnOldEntry() {
-    val old = details(duration = Duration.ofMinutes(72))
-
-    assertEquals(SwimAmount("72", "min", "in the water"), swimAmount(old, locale))
   }
 
   @Test

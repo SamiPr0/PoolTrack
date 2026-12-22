@@ -219,7 +219,6 @@ abstract class EndToEndTest {
       at: LocalTime? = null,
       subscriptionId: String? = null,
       distance: Int? = null,
-      durationMillis: Long? = null,
   ): Entry {
     require(minutesEarlier <= MAX_MINUTES_EARLIER) { "Entries must stay on their day" }
     val moment =
@@ -230,7 +229,6 @@ abstract class EndToEndTest {
             timestampEpochMilli = moment.toEpochMilli(),
             subscriptionId = subscriptionId,
             swimDistanceMeters = distance,
-            swimDurationMillis = durationMillis,
         )
     runBlocking { EntryRepositoryFirestore(store).addEntry(entry) }
     return entry
