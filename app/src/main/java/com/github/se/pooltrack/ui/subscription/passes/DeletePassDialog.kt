@@ -12,6 +12,7 @@ import com.github.se.pooltrack.ui.components.PoolButton
 import com.github.se.pooltrack.ui.components.PoolButtonDialogHeight
 import com.github.se.pooltrack.ui.components.PoolButtonStyle
 import com.github.se.pooltrack.ui.components.PoolDialog
+import com.github.se.pooltrack.ui.components.PoolDialogActionWeight
 import com.github.se.pooltrack.ui.subscription.SubscriptionScreenTestTags
 import com.github.se.pooltrack.ui.subscription.card.DELETION_ENTRIES_NOTE
 import com.github.se.pooltrack.ui.theme.spacing
@@ -36,14 +37,18 @@ fun DeletePassDialog(
             onClick = onDismiss,
             style = PoolButtonStyle.Text,
             height = PoolButtonDialogHeight,
-            modifier = Modifier.testTag(SubscriptionScreenTestTags.CANCEL_DELETE_BUTTON),
+            modifier =
+                Modifier.weight(PoolDialogActionWeight)
+                    .testTag(SubscriptionScreenTestTags.CANCEL_DELETE_BUTTON),
         )
         PoolButton(
             text = "Delete",
             onClick = onConfirm,
             style = PoolButtonStyle.Danger,
             height = PoolButtonDialogHeight,
-            modifier = Modifier.testTag(SubscriptionScreenTestTags.CONFIRM_DELETE_BUTTON),
+            modifier =
+                Modifier.weight(PoolDialogActionWeight)
+                    .testTag(SubscriptionScreenTestTags.CONFIRM_DELETE_BUTTON),
         )
       },
   ) {
@@ -51,13 +56,13 @@ fun DeletePassDialog(
       Text(
           text = "\"${subscription.displayName}\" will be permanently removed.",
           style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurface,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
       if (entryCount > 0) {
         Text(
             text = DELETION_ENTRIES_NOTE,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag(SubscriptionScreenTestTags.DELETE_ENTRIES_NOTE),
         )
       }

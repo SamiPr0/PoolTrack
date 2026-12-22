@@ -5,6 +5,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -45,12 +45,13 @@ import com.github.se.pooltrack.SecureWindow
 import com.github.se.pooltrack.model.subscription.Subscription
 import com.github.se.pooltrack.ui.account.AccountButton
 import com.github.se.pooltrack.ui.components.PoolButton
+import com.github.se.pooltrack.ui.components.PoolFab
+import com.github.se.pooltrack.ui.components.PoolPageHeader
+import com.github.se.pooltrack.ui.components.PoolSnackbar
 import com.github.se.pooltrack.ui.components.SectionHeader
 import com.github.se.pooltrack.ui.navigation.BottomNavigationMenu
 import com.github.se.pooltrack.ui.navigation.NavigationActions
-import com.github.se.pooltrack.ui.navigation.Screen
 import com.github.se.pooltrack.ui.navigation.Tab
-import com.github.se.pooltrack.ui.navigation.TopNavigationMenu
 import com.github.se.pooltrack.ui.subscription.card.PASS_MIME_TYPES
 import com.github.se.pooltrack.ui.subscription.card.WalletCard
 import com.github.se.pooltrack.ui.subscription.passes.DeletePassDialog
@@ -58,9 +59,7 @@ import com.github.se.pooltrack.ui.subscription.passes.PassDetailPage
 import com.github.se.pooltrack.ui.subscription.passes.PassFormPage
 import com.github.se.pooltrack.ui.subscription.passes.expiresAtEpochMilli
 import com.github.se.pooltrack.ui.subscription.quickview.SubscriptionQuickViewScreen
-import com.github.se.pooltrack.ui.theme.PillShape
 import com.github.se.pooltrack.ui.theme.PoolDimens
-import com.github.se.pooltrack.ui.theme.poolColors
 import com.github.se.pooltrack.ui.theme.spacing
 import kotlinx.coroutines.launch
 
@@ -184,8 +183,15 @@ fun SubscriptionScreen(
               initial = null,
               pickedUri = openPage.uri,
               onClose = { page = null },
-              onConfirm = { _, expiresAtEpochMilli, maxEntries, price ->
-                viewModel.onSubscriptionPicked(openPage.uri, expiresAtEpochMilli, maxEntries, price)
+              onChangeFile = { pickPdfLauncher.launch(PASS_MIME_TYPES) },
+              onConfirm = { name, expiresAtEpochMilli, maxEntries, price ->
+                viewModel.onSubscriptionPicked(
+                    openPage.uri,
+                    expiresAtEpochMilli,
+                    maxEntries,
+                    price,
+                    name,
+                )
                 page = null
               },
               modifier = Modifier.padding(paddingValues),
@@ -261,49 +267,48 @@ private fun PassesList(
 ) {
   val spacing = MaterialTheme.spacing
   Scaffold(
-      topBar = {
-        TopNavigationMenu(
-            Screen.Subscription,
-            actions = { AccountButton(onError = onAccountError) },
-        )
-      },
       bottomBar = {
         BottomNavigationMenu(
             selectedTab = Tab.Subscription,
             onTabSelected = { tab -> navigationActions?.navigateTo(tab.destination) },
         )
       },
-      snackbarHost = { SnackbarHost(snackbarHostState) },
+      snackbarHost = {
+        SnackbarHost(
+            snackbarHostState,
+            modifier = Modifier.padding(start = spacing.lg, end = spacing.lg, bottom = spacing.md),
+        ) { data ->
+          PoolSnackbar(message = data.visuals.message)
+        }
+      },
       floatingActionButton = {
         if (subscriptions.isNotEmpty()) {
-          ExtendedFloatingActionButton(
+          PoolFab(
+              label = "Add pass",
+              icon = Icons.Filled.Add,
               onClick = onAdd,
-              icon = {
-                Icon(
-                    Icons.Filled.Add,
-                    contentDescription = null,
-                    Modifier.size(PoolDimens.IconInButton),
-                )
-              },
-              text = { Text("Add pass", style = MaterialTheme.typography.titleSmall) },
-              shape = PillShape,
-              containerColor = MaterialTheme.poolColors.highlight,
-              contentColor = MaterialTheme.poolColors.onHighlight,
-              modifier = Modifier.testTag(SubscriptionScreenTestTags.ADD_BUTTON),
+              modifier =
+                  Modifier.padding(bottom = PoolDimens.FabLift)
+                      .testTag(SubscriptionScreenTestTags.ADD_BUTTON),
           )
         }
       },
   ) { paddingValues ->
-    if (subscriptions.isEmpty()) {
-      EmptyAddCard(onAdd = onAdd, modifier = Modifier.padding(paddingValues).padding(spacing.lg))
-    } else {
-      val active = subscriptions.find { it.id == activeId }
-      val others = subscriptions.filter { it.id != activeId }
-      Column(
-          modifier = Modifier.fillMaxSize().padding(paddingValues).padding(horizontal = spacing.lg)
-      ) {
+    Column(
+        modifier =
+            Modifier.fillMaxSize()
+                .padding(paddingValues)
+                .padding(start = spacing.lg, top = PoolDimens.PageTop, end = spacing.lg),
+        verticalArrangement = Arrangement.spacedBy(spacing.lg),
+    ) {
+      PoolPageHeader(PASSES_TITLE) { AccountButton(onError = onAccountError) }
+      if (subscriptions.isEmpty()) {
+        EmptyAddCard(onAdd = onAdd)
+      } else {
+        val active = subscriptions.find { it.id == activeId }
+        val others = subscriptions.filter { it.id != activeId }
         if (active == null) {
-          NoActivePass(modifier = Modifier.padding(top = spacing.sm))
+          NoActivePass()
         } else {
           WalletCard(
               subscription = active,
@@ -315,7 +320,7 @@ private fun PassesList(
         }
         LazyColumn(
             modifier = Modifier.weight(1f).testTag(SubscriptionScreenTestTags.SUBSCRIPTION_LIST),
-            contentPadding = PaddingValues(vertical = spacing.lg),
+            contentPadding = PaddingValues(bottom = LIST_BOTTOM_PADDING),
             verticalArrangement = Arrangement.spacedBy(spacing.md),
         ) {
           if (others.isNotEmpty()) {
@@ -372,7 +377,7 @@ internal fun EmptyAddCard(onAdd: () -> Unit, modifier: Modifier = Modifier) {
   val stroke =
       remember(density) {
         Stroke(
-            width = with(density) { PoolDimens.BorderHairline.toPx() },
+            width = with(density) { PoolDimens.BorderStrong.toPx() },
             pathEffect = PathEffect.dashPathEffect(floatArrayOf(DASH_LENGTH, DASH_LENGTH)),
         )
       }
@@ -392,12 +397,14 @@ internal fun EmptyAddCard(onAdd: () -> Unit, modifier: Modifier = Modifier) {
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.spacedBy(spacing.md),
   ) {
-    Icon(
-        Icons.Filled.Add,
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.size(spacing.xxl),
-    )
+    Box(Modifier.size(EMPTY_MARK_SIZE), contentAlignment = Alignment.Center) {
+      Icon(
+          Icons.Filled.Add,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier.size(spacing.xxl),
+      )
+    }
     Text(
         text = "No passes yet",
         style = MaterialTheme.typography.titleLarge,
@@ -416,6 +423,12 @@ internal fun EmptyAddCard(onAdd: () -> Unit, modifier: Modifier = Modifier) {
     )
   }
 }
+
+/** The room of the mark of the empty state, without a fill. */
+private val EMPTY_MARK_SIZE = 64.dp
+
+/** Room under the list for the add button and its margins. */
+private val LIST_BOTTOM_PADDING = 88.dp
 
 /** The width of the "Add pass" button of the empty state. */
 private val EMPTY_BUTTON_WIDTH = 220.dp

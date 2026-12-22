@@ -7,11 +7,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.github.se.pooltrack.model.subscription.Subscription
+import com.github.se.pooltrack.ui.components.PoolPageHeader
 import com.github.se.pooltrack.ui.components.SectionHeader
 import com.github.se.pooltrack.ui.subscription.EmptyAddCard
 import com.github.se.pooltrack.ui.subscription.NoActivePass
@@ -94,7 +94,7 @@ private fun ListSheet(withActive: Boolean) {
       modifier = Modifier.padding(spacing.lg),
       verticalArrangement = Arrangement.spacedBy(spacing.lg),
   ) {
-    Text("Passes", style = MaterialTheme.typography.headlineMedium)
+    PoolPageHeader("Passes") {}
     if (withActive) {
       WalletCard(unlimited, isActive = true, usedCount = 0, onClick = {})
     } else {
