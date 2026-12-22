@@ -26,6 +26,9 @@ import androidx.compose.ui.graphics.Color
  * @property water The bottom bar's water, one color per [WaterDepth], darker the deeper (never
  *   red).
  * @property onWater The labels and icons on the [water].
+ * @property tileBg The pool tile of the bottom bar's depth sign (`color/tile-bg`).
+ * @property tileEdge The outline of that tile.
+ * @property tileText The depth written on that tile.
  * @property heroTop The top of the Home hero's gradient.
  * @property heroBottom The bottom of the Home hero's gradient.
  * @property heroDriftBack The back wave of the Home hero.
@@ -52,6 +55,9 @@ data class PoolColors(
     val onHeatmapBusiest: Color,
     val water: List<Color>,
     val onWater: Color,
+    val tileBg: Color,
+    val tileEdge: Color,
+    val tileText: Color,
     val heroTop: Color,
     val heroBottom: Color,
     val heroDriftBack: Color,
@@ -106,6 +112,9 @@ val LightPoolColors =
                 Color(0xFF8FBBD2),
             ),
         onWater = Color(0xFF0B2540),
+        tileBg = Color(0xFFF7FBFD),
+        tileEdge = Color(0xFFA9D6EA),
+        tileText = Color(0xFF0B2540),
         heroTop = Color(0xFFC3E7FF),
         heroBottom = Color(0xFFEAF4F9),
         heroDriftBack = Color(0xFF8FBBD2),
@@ -146,6 +155,9 @@ val DarkPoolColors =
                 Color(0xFF121D27),
             ),
         onWater = Color(0xFFF7FBFD),
+        tileBg = Color(0xFF0D1B30),
+        tileEdge = Color(0xFF4AA3C7),
+        tileText = Color(0xFFE8F3F7),
         heroTop = Color(0xFF1F4666),
         heroBottom = Color(0xFF08121F),
         heroDriftBack = Color(0xFF7790A0),
