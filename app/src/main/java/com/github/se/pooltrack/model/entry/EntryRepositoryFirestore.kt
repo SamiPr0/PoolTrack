@@ -25,14 +25,6 @@ class EntryRepositoryFirestore(private val store: DocumentStore) : EntryReposito
     store.delete(ENTRIES_COLLECTION, entry.documentId)
   }
 
-  override suspend fun recordSwimDuration(entry: Entry, durationMillis: Long) {
-    store.update(
-        ENTRIES_COLLECTION,
-        entry.documentId,
-        mapOf(SWIM_DURATION_FIELD to durationMillis),
-    )
-  }
-
   override suspend fun recordSwimDistance(entry: Entry, meters: Int) {
     store.update(
         ENTRIES_COLLECTION,

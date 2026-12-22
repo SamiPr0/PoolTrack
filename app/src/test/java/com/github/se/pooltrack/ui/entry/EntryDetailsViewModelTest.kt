@@ -5,7 +5,6 @@ import com.github.se.pooltrack.model.subscription.Subscription
 import com.github.se.pooltrack.utils.FakeEntryRepository
 import com.github.se.pooltrack.utils.FakeSubscriptionRepository
 import com.github.se.pooltrack.utils.MainDispatcherRule
-import java.time.Duration
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -66,15 +65,14 @@ class EntryDetailsViewModelTest {
   }
 
   @Test
-  fun details_updates_whenTheSwimDurationIsRecordedAfterLoading() = runTest {
+  fun details_updates_whenTheSwimDistanceIsRecordedAfterLoading() = runTest {
     val repository = FakeEntryRepository(listOf(older))
     val viewModel = viewModel(repository)
     viewModel.loadEntry(older.timestampEpochMilli)
 
-    repository.recordSwimDuration(older, durationMillis = 3_600_000L)
+    repository.recordSwimDistance(older, meters = 800)
 
-    assertEquals(Duration.ofHours(1), viewModel.details.value?.swimDuration)
-    assertEquals(older.copy(swimDurationMillis = 3_600_000L), viewModel.details.value?.entry)
+    assertEquals(older.copy(swimDistanceMeters = 800), viewModel.details.value?.entry)
   }
 
   @Test

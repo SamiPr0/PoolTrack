@@ -28,8 +28,8 @@ fun parseSwimDistance(input: String): Int? =
         ?.toIntOrNull()
         ?.takeIf { it in 1..MAX_SWIM_DISTANCE_METERS }
 
-/** Formats [meters] for display, e.g. `1200 m`. */
-fun formatSwimDistance(meters: Int): String = "$meters m"
+/** Metres in a kilometre, to show distances in km. */
+const val METERS_PER_KM = 1000.0
 
 /** Whether [entry] still has to get its distance logged (and was not cancelled). */
 fun isSwimPending(entry: Entry?): Boolean = entry != null && entry.awaitingDistance
