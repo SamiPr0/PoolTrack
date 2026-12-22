@@ -49,5 +49,42 @@ Environments → `release` and:
 | `RELEASE_KEY_ALIAS` | the key alias (`pooltrack` above) |
 | `RELEASE_KEY_PASSWORD` | the key password |
 
+A secret's value cannot be read back, so moving one means setting it again from your copy of the
+keystore and passwords. In PowerShell, from the folder holding `release.jks` (the password commands
+prompt for the value):
+
+```powershell
+gh secret set RELEASE_KEYSTORE --env release -R SamiPr0/PoolTrack --body ([Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\release.jks")))
+gh secret set RELEASE_KEYSTORE_PASSWORD --env release -R SamiPr0/PoolTrack
+gh secret set RELEASE_KEY_ALIAS --env release -R SamiPr0/PoolTrack
+gh secret set RELEASE_KEY_PASSWORD --env release -R SamiPr0/PoolTrack
+gh secret list --env release -R SamiPr0/PoolTrack
+```
+
+Once the last command lists all four, delete the repository copies:
+
+```powershell
+"RELEASE_KEYSTORE", "RELEASE_KEYSTORE_PASSWORD", "RELEASE_KEY_ALIAS", "RELEASE_KEY_PASSWORD" | ForEach-Object { gh secret delete $_ -R SamiPr0/PoolTrack }
+```
+
+## Firebase
+
+`google-services.json` holds a client API key. It ships inside every APK, so it is not a secret;
+what protects the data is the Firestore rules, and the restrictions limit what else the key can be
+used for. In Google Cloud console → APIs & Services → Credentials → the Android key, keep:
+
+- **Application restrictions**: *Android apps*, package `com.github.se.pooltrack`, with the SHA-1 of
+  the release certificate (and of a debug certificate only while it is needed);
+- **API restrictions**: only the APIs the app calls (Identity Toolkit, Token Service, Cloud
+  Firestore);
+- in Firebase → Authentication → Sign-in method, **Google** as the only enabled provider.
+
+Merging a change to `firestore.rules` does not deploy it. After one, deploy from an up-to-date
+`main`, then compare the console's Firestore → Rules tab with the file:
+
+```bash
+firebase deploy --only firestore:rules --project <project-id>
+```
+
 Also turn on two-factor authentication for the GitHub account that owns the repository: whoever
 controls it controls what the in-app updater installs.

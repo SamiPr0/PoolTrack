@@ -56,6 +56,8 @@ class UpdateOverTheNetworkFlowTest : EndToEndTest() {
                   requested += url
                   routes[url]?.invoke() ?: throw IOException("HTTP 404 for $url")
                 },
+            // The served bytes are not a real APK, so the package name is faked.
+            apkPackageName = { application.packageName },
         )
     return object : UpdateRepository by real {
       override fun install(apk: File): InstallResult {

@@ -128,6 +128,36 @@ describe('Firestore rules tests', async () => {
     });
   });
 
+  // Every path the rules open, against every caller who does not own it.
+  describe('Every path is closed to non-owners', () => {
+    const paths: [string, Record<string, unknown>][] = [
+      ['users/alice', { lastOpenedAtEpochMilli: now, appVersion: '1.13.0', openCount: 1 }],
+      [`users/alice/entries/${entryId}`, entry],
+      [`users/alice/subscriptions/${subscriptionId}`, subscription],
+      ['users/alice/settings/state', { activeSubscriptionId: null }],
+    ];
+
+    test.each(paths)('%s', async (path, data) => {
+      for (const stranger of [other, anonymous]) {
+        // Refused both while the document is missing (create) and once it exists.
+        await env.clearFirestore();
+        await assertFails(setDoc(doc(stranger, path), data));
+        await env.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), path), data));
+        await assertFails(getDoc(doc(stranger, path)));
+        await assertFails(setDoc(doc(stranger, path), data));
+        await assertFails(deleteDoc(doc(stranger, path)));
+      }
+    });
+
+    test('No document can hold the pass PDF', async () => {
+      const pdf = { pdf: 'JVBERi0xLjc=' };
+      await assertFails(setDoc(mySubscription(), { ...subscription, ...pdf }));
+      await assertFails(setDoc(myEntry(), { ...entry, ...pdf }));
+      await assertFails(setDoc(doc(me, 'users/alice/settings/state'), { activeSubscriptionId: null, ...pdf }));
+      await assertFails(setDoc(doc(me, 'users/alice'), { lastOpenedAtEpochMilli: now, appVersion: '1', openCount: 1, ...pdf }));
+    });
+  });
+
   describe('Entry validation', () => {
     test('Entries must keep their ID in sync with their fields', async () => {
       await assertFails(setDoc(myEntry('anything'), untaggedEntry));
