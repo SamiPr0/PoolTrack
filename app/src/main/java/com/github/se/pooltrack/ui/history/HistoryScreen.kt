@@ -1,6 +1,5 @@
 package com.github.se.pooltrack.ui.history
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,10 +8,8 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -59,6 +56,7 @@ import com.github.se.pooltrack.ui.history.list.weekLabel
 import com.github.se.pooltrack.ui.navigation.BottomNavigationMenu
 import com.github.se.pooltrack.ui.navigation.NavigationActions
 import com.github.se.pooltrack.ui.navigation.Tab
+import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.spacing
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -158,14 +156,17 @@ fun HistoryScreen(
         snackbarHost = {
           HistorySnackbarHost(
               snackbarHostState,
-              modifier = Modifier.padding(bottom = SNACKBAR_FAB_CLEARANCE),
+              modifier =
+                  Modifier.padding(start = spacing.lg, end = spacing.lg, bottom = spacing.md),
           )
         },
         floatingActionButton = {
           AddEntryFab(
               onClick = { showAddSheet = true },
               expanded = atTop,
-              modifier = Modifier.testTag(HistoryScreenTestTags.ADD_PAST_ENTRY_BUTTON),
+              modifier =
+                  Modifier.padding(bottom = PoolDimens.FabLift)
+                      .testTag(HistoryScreenTestTags.ADD_PAST_ENTRY_BUTTON),
           )
         },
         bottomBar = {
@@ -180,8 +181,7 @@ fun HistoryScreen(
             modifier =
                 Modifier.fillMaxSize()
                     .padding(paddingValues)
-                    .statusBarsPadding()
-                    .padding(horizontal = spacing.lg),
+                    .padding(start = spacing.lg, top = PoolDimens.PageTop, end = spacing.lg),
         ) {
           HistoryHeader { AccountButton(onError = onAccountError) }
           EmptyHistory(modifier = Modifier.weight(1f))
@@ -220,7 +220,6 @@ fun HistoryScreen(
 
         LazyColumn(
             state = listState,
-            verticalArrangement = Arrangement.spacedBy(spacing.lg),
             modifier =
                 Modifier.fillMaxSize()
                     .padding(paddingValues)
@@ -229,11 +228,15 @@ fun HistoryScreen(
                 PaddingValues(
                     start = spacing.lg,
                     end = spacing.lg,
-                    top = spacing.lg,
+                    top = PoolDimens.PageTop,
                     bottom = LIST_BOTTOM_PADDING,
                 ),
         ) {
-          item(key = "header") { HistoryHeader { AccountButton(onError = onAccountError) } }
+          item(key = "header") {
+            Box(Modifier.padding(bottom = spacing.lg)) {
+              HistoryHeader { AccountButton(onError = onAccountError) }
+            }
+          }
           item(key = "overview") {
             HistoryOverview(
                 countsByDay = countsByDay,
@@ -242,11 +245,13 @@ fun HistoryScreen(
                 firstDayOfWeek = firstDayOfWeek,
                 selectedDate = highlightedDate,
                 onDayClick = onDayPicked,
+                modifier = Modifier.padding(bottom = spacing.lg),
             )
           }
           if (linkSuggestions.isNotEmpty()) {
             item(key = "link-banner") {
               LinkBanner(
+                  modifier = Modifier.padding(bottom = spacing.lg),
                   onLink = {
                     val links = linkSuggestions
                     viewModel.onLinkEntries(links)
@@ -254,7 +259,7 @@ fun HistoryScreen(
                       snackbarHostState.currentSnackbarData?.dismiss()
                       val outcome =
                           snackbarHostState.showSnackbar(
-                              message = "Entries linked",
+                              message = linkedMessage(links.size),
                               actionLabel = HistoryScreenTestTags.UNDO_ADD_ACTION,
                               duration = SnackbarDuration.Long,
                           )
@@ -309,6 +314,10 @@ internal fun dayLabel(day: LocalDate, today: LocalDate): String =
       }
     }
 
+/** What the snackbar says after [count] entries were linked to their pass. */
+internal fun linkedMessage(count: Int): String =
+    if (count == 1) "1 entry linked" else "$count entries linked"
+
 /** How long a day picked in the calendar keeps its row tinted. */
 private const val HIGHLIGHT_MILLIS = 2_500L
 
@@ -331,12 +340,7 @@ internal fun EmptyHistory(modifier: Modifier) {
         verticalArrangement = Arrangement.spacedBy(spacing.md),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-      Box(
-          contentAlignment = Alignment.Center,
-          modifier =
-              Modifier.size(EMPTY_MARK_SIZE)
-                  .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
-      ) {
+      Box(contentAlignment = Alignment.Center, modifier = Modifier.size(EMPTY_MARK_SIZE)) {
         Icon(
             imageVector = CalendarTodayIcon,
             contentDescription = null,
@@ -360,7 +364,9 @@ internal fun EmptyHistory(modifier: Modifier) {
         imageVector = ArrowDownwardIcon,
         contentDescription = null,
         modifier =
-            Modifier.align(Alignment.BottomEnd).padding(end = spacing.xxxl).size(EMPTY_ARROW_SIZE),
+            Modifier.align(Alignment.BottomEnd)
+                .padding(end = EMPTY_ARROW_END, bottom = EMPTY_ARROW_BOTTOM)
+                .size(EMPTY_ARROW_SIZE),
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
     )
   }
@@ -374,8 +380,9 @@ private val EMPTY_ICON_SIZE = 44.dp
 /** The arrow pointing at the add button in the empty state. */
 private val EMPTY_ARROW_SIZE = 24.dp
 
+/** Places the arrow centred over the add button, 8 above it. */
+private val EMPTY_ARROW_END = 63.dp
+private val EMPTY_ARROW_BOTTOM = 84.dp
+
 /** Room under the list for the add button (56) and the bottom bar's overlap. */
 private val LIST_BOTTOM_PADDING = 88.dp
-
-/** The snackbar sits 12 above the 56-high add button. */
-private val SNACKBAR_FAB_CLEARANCE = 68.dp
