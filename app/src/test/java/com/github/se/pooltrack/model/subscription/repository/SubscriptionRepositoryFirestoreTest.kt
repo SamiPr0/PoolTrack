@@ -191,4 +191,31 @@ class SubscriptionRepositoryFirestoreTest {
 
     assertEquals("Summer pass", added.displayName)
   }
+
+  @Test
+  fun purchaseDate_isStoredOnAdd_changedOnEdit_andKeptWhenAnEditHasNone() = runTest {
+    val added =
+        repository.addSubscription("content://docs/a.pdf", purchasedAtEpochMilli = T0 + 1_000L)
+    fun stored() = store.document("subscriptions", added.id)!!["purchasedAtEpochMilli"]
+    assertEquals(T0 + 1_000L, stored())
+
+    repository.updateSubscription(added.id, "Renamed", null, null, null, T0 + 2_000L)
+    assertEquals(T0 + 2_000L, stored())
+
+    repository.updateSubscription(added.id, "Renamed again", null, null, null)
+    assertEquals(T0 + 2_000L, stored())
+    assertEquals(
+        T0 + 2_000L,
+        repository.getSubscriptions().first().single().purchasedAtEpochMilli,
+    )
+  }
+
+  @Test
+  fun updateSubscription_addsNoPurchaseDateField_toAPassThatHasNone() = runTest {
+    backedUp("a", addedAt = T0 + 1_000L)
+
+    repository.updateSubscription("a", "Renamed", null, null, null)
+
+    assertFalse("purchasedAtEpochMilli" in store.document("subscriptions", "a")!!)
+  }
 }
