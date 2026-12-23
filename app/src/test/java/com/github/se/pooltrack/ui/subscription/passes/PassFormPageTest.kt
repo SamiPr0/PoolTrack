@@ -46,6 +46,7 @@ class PassFormPageTest {
       val expires: Long?,
       val entries: Int?,
       val price: Double?,
+      val purchased: Long? = null,
   )
 
   private lateinit var previousLocale: Locale
@@ -75,8 +76,8 @@ class PassFormPageTest {
             initial = initial,
             pickedUri = pickedUri,
             onClose = { closed++ },
-            onConfirm = { name, expires, entries, price ->
-              saved += Saved(name, expires, entries, price)
+            onConfirm = { name, expires, entries, price, purchased ->
+              saved += Saved(name, expires, entries, price, purchased)
             },
         )
       }
@@ -126,6 +127,7 @@ class PassFormPageTest {
     save()
 
     assertEquals(midnight(LocalDate.now().plusMonths(6)), saved.single().expires)
+    assertEquals(midnight(LocalDate.now()), saved.single().purchased)
   }
 
   @Test
@@ -252,5 +254,68 @@ class PassFormPageTest {
     save()
 
     assertEquals("Winter pass", saved.single().name)
+  }
+
+  private val boughtOn = LocalDate.of(2025, 3, 10)
+
+  private fun boughtButtonShows(value: String) =
+      tag(SubscriptionScreenTestTags.EXPIRATION_PURCHASE_DATE_BUTTON)
+          .assertTextContains(value, substring = true)
+
+  @Test
+  fun editPage_showsTheSavedPurchaseDate_andCountsAPresetFromIt() {
+    show(
+        existing.copy(
+            expiresAtEpochMilli = midnight(boughtOn.plusMonths(1)),
+            purchasedAtEpochMilli = midnight(boughtOn),
+        ),
+        pickedUri = null,
+    )
+
+    boughtButtonShows("10 Mar 2025")
+    composeRule.onNodeWithText("1 year").performClick()
+    save()
+
+    assertEquals(midnight(boughtOn.plusYears(1)), saved.single().expires)
+    assertEquals(midnight(boughtOn), saved.single().purchased)
+  }
+
+  @Test
+  fun editPage_ofAPassWithoutAPurchaseDate_showsNone_andSavesNone() {
+    show(existing.copy(expiresAtEpochMilli = 1_900_000_000_000L), pickedUri = null)
+
+    boughtButtonShows("Not recorded")
+    save()
+
+    assertEquals(Saved("Summer pass", 1_900_000_000_000L, null, null, null), saved.single())
+  }
+
+  @Test
+  fun editPage_withoutAPurchaseDate_needsOneBeforeAPresetCanBeSaved() {
+    show(existing.copy(expiresAtEpochMilli = 1_900_000_000_000L), pickedUri = null)
+
+    composeRule.onNodeWithText("1 month").performClick()
+
+    tag(SubscriptionScreenTestTags.EXPIRES_LINE)
+        .assertTextContains("Pick the day", substring = true)
+    tag(SubscriptionScreenTestTags.EXPIRATION_CONFIRM_BUTTON).assertIsNotEnabled()
+
+    // The picker opens on today; confirming it records that day.
+    tag(SubscriptionScreenTestTags.EXPIRATION_PURCHASE_DATE_BUTTON).performClick()
+    composeRule.onNodeWithText("OK").performClick()
+    save()
+
+    assertEquals(midnight(LocalDate.now().plusMonths(1)), saved.single().expires)
+    assertEquals(midnight(LocalDate.now()), saved.single().purchased)
+  }
+
+  @Test
+  fun addByEntries_savesNoPurchaseDate() {
+    show()
+    tag(SubscriptionScreenTestTags.EXPIRATION_ENTRIES_BUTTON).performClick()
+    tag(SubscriptionScreenTestTags.ENTRIES_PLUS).performClick()
+    save()
+
+    assertNull(saved.single().purchased)
   }
 }

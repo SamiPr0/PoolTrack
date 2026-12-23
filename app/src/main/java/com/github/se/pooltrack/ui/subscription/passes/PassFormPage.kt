@@ -66,7 +66,17 @@ internal enum class DatePreset(val label: String, val period: Period) {
 internal fun DatePreset.expiresAtEpochMilli(
     purchasedOn: LocalDate,
     zone: ZoneId = ZoneId.systemDefault(),
-): Long = purchasedOn.plus(period).atStartOfDay(zone).toInstant().toEpochMilli()
+): Long = purchasedOn.plus(period).startOfDayEpochMilli(zone)
+
+/** The first instant of this day, as epoch milliseconds. */
+private fun LocalDate.startOfDayEpochMilli(zone: ZoneId = ZoneId.systemDefault()): Long =
+    atStartOfDay(zone).toInstant().toEpochMilli()
+
+/** The day this pass was bought, or `null` if not recorded. */
+private val Subscription.purchaseDate: LocalDate?
+  get() = purchasedAtEpochMilli?.let {
+    Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate()
+  }
 
 /** Which kind of validity a pass has. */
 internal enum class ExpirationMode(val label: String) {
@@ -80,15 +90,23 @@ internal enum class ExpirationMode(val label: String) {
  * [onChangeFile] replaces) or to edit [initial]. The name starts as the file's. The validity is one
  * of three kinds: no limit, a date (a preset counted from the day it was bought) or a number of
  * entries; the price is optional. [onConfirm] receives the name (blank to keep the file's), the
- * expiration date, the entry limit and the price. The pinned button is disabled until the form is
- * valid.
+ * expiration date, the entry limit, the price and the day it was bought (`null` unless it is a
+ * date-based pass with a known one; a pass saved without it shows none, never today). The pinned
+ * button is disabled until the form is valid.
  */
 @Composable
 fun PassFormPage(
     initial: Subscription?,
     pickedUri: String?,
     onClose: () -> Unit,
-    onConfirm: (name: String, expiresAtEpochMilli: Long?, maxEntries: Int?, price: Double?) -> Unit,
+    onConfirm:
+        (
+            name: String,
+            expiresAtEpochMilli: Long?,
+            maxEntries: Int?,
+            price: Double?,
+            purchasedAtEpochMilli: Long?,
+        ) -> Unit,
     modifier: Modifier = Modifier,
     onChangeFile: () -> Unit = {},
 ) {
@@ -111,7 +129,10 @@ fun PassFormPage(
   // While editing, no preset picked means "keep the date it already has".
   val keptExpiry = initial?.expiresAtEpochMilli
   var selectedPreset by remember { mutableStateOf<DatePreset?>(null) }
-  var purchaseDate by remember { mutableStateOf(LocalDate.now()) }
+  // A new pass is assumed bought today; a saved one only has the day it was recorded with.
+  var purchaseDate by remember {
+    mutableStateOf(if (initial == null) LocalDate.now() else initial.purchaseDate)
+  }
   var showPurchaseDatePicker by remember { mutableStateOf(false) }
   var entriesText by remember { mutableStateOf(initial?.maxEntries?.toString() ?: "") }
   var priceText by remember {
@@ -123,7 +144,9 @@ fun PassFormPage(
   val canConfirm =
       when (mode) {
         ExpirationMode.NONE -> true
-        ExpirationMode.DATE -> selectedPreset != null || keptExpiry != null
+        // A preset counts from the day it was bought, so it needs one.
+        ExpirationMode.DATE ->
+            if (selectedPreset != null) purchaseDate != null else keptExpiry != null
         ExpirationMode.ENTRIES -> (entriesText.toIntOrNull() ?: 0) > 0
       } && (!isEditing || nameText.isNotBlank())
 
@@ -189,16 +212,25 @@ fun PassFormPage(
     PoolButton(
         text = if (isEditing) "Save" else "Add pass",
         onClick = {
+          val boughtOn = purchaseDate.takeIf { mode == ExpirationMode.DATE }
           val expiresAtEpochMilli =
               if (mode == ExpirationMode.DATE) {
-                selectedPreset?.expiresAtEpochMilli(purchasedOn = purchaseDate) ?: keptExpiry
+                selectedPreset?.let { preset ->
+                  boughtOn?.let { preset.expiresAtEpochMilli(purchasedOn = it) }
+                } ?: keptExpiry
               } else {
                 null
               }
           val maxEntries = if (mode == ExpirationMode.ENTRIES) entriesText.toIntOrNull() else null
           // A new pass keeps the file's name unless the user typed one.
           val name = if (isEditing) nameText else typedName.orEmpty()
-          onConfirm(name, expiresAtEpochMilli, maxEntries, priceText.toDoubleOrNull())
+          onConfirm(
+              name,
+              expiresAtEpochMilli,
+              maxEntries,
+              priceText.toDoubleOrNull(),
+              boughtOn?.startOfDayEpochMilli(),
+          )
         },
         enabled = canConfirm,
         modifier =
@@ -210,9 +242,11 @@ fun PassFormPage(
 
   if (showPurchaseDatePicker) {
     PoolDatePickerDialog(
-        selected = purchaseDate,
+        selected = purchaseDate ?: LocalDate.now(),
         onPicked = { purchaseDate = it },
         onDismiss = { showPurchaseDatePicker = false },
+        earliest = EARLIEST_PURCHASE_DATE,
+        latest = LocalDate.now(),
     )
   }
 }
@@ -257,16 +291,18 @@ private fun DateFields(
     keptExpiry: Long?,
     selectedPreset: DatePreset?,
     onSelectPreset: (DatePreset?) -> Unit,
-    purchaseDate: LocalDate,
+    purchaseDate: LocalDate?,
     onPurchaseDateClick: () -> Unit,
 ) {
   val spacing = MaterialTheme.spacing
   val scheme = MaterialTheme.colorScheme
   Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-    val bought = purchaseDate.atStartOfDay(ZoneId.systemDefault()).toInstant()
     PoolFormButton(
         label = "Bought on",
-        value = addedDateFormatter().format(bought),
+        value =
+            purchaseDate?.let {
+              addedDateFormatter().format(Instant.ofEpochMilli(it.startOfDayEpochMilli()))
+            } ?: "Not recorded",
         onClick = onPurchaseDateClick,
         modifier = Modifier.testTag(SubscriptionScreenTestTags.EXPIRATION_PURCHASE_DATE_BUTTON),
     ) {
@@ -282,12 +318,18 @@ private fun DateFields(
         )
       }
     }
-    val expires =
-        selectedPreset?.let { Instant.ofEpochMilli(it.expiresAtEpochMilli(purchaseDate)) }
-            ?: keptExpiry?.let { Instant.ofEpochMilli(it) }
-    expires?.let {
+    val expiryLine =
+        if (selectedPreset != null && purchaseDate == null) {
+          "Pick the day it was bought to set the expiry"
+        } else {
+          val expires =
+              selectedPreset?.let { preset -> purchaseDate?.let { preset.expiresAtEpochMilli(it) } }
+                  ?: keptExpiry
+          expires?.let { "Expires ${addedDateFormatter().format(Instant.ofEpochMilli(it))}" }
+        }
+    expiryLine?.let {
       Text(
-          text = "Expires ${addedDateFormatter().format(it)}",
+          text = it,
           style = MaterialTheme.typography.labelMedium,
           color = scheme.onSurfaceVariant,
           modifier = Modifier.testTag(SubscriptionScreenTestTags.EXPIRES_LINE),
@@ -349,6 +391,9 @@ private fun StepButton(
     Box(contentAlignment = Alignment.Center) { content() }
   }
 }
+
+/** The first day the purchase date may be: documents hold no time before the year 2000. */
+private val EARLIEST_PURCHASE_DATE = LocalDate.of(2000, 1, 2)
 
 /** The fewest entries a pass can be good for. */
 private const val MIN_ENTRIES = 1
