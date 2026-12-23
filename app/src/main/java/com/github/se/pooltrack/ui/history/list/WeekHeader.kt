@@ -9,9 +9,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -25,8 +24,8 @@ import com.github.se.pooltrack.ui.theme.spacing
  * header` component of the v2 Figma file.
  *
  * @param meters The distance logged during the week, in metres; nothing is shown when it is 0.
- * @param pinned Whether the header is stuck at the top of the list, see [rememberIsPinned]. Only
- *   then does it get a surface, so that the rows scrolling under it don't run into its text.
+ * @param pinned Whether the header is stuck at the top of the list, see [pinnedState]. Only then
+ *   does it get a surface, so that the rows scrolling under it don't run into its text.
  */
 @Composable
 internal fun WeekHeader(
@@ -69,14 +68,7 @@ internal fun WeekHeader(
 }
 
 /** Whether the sticky header with this [key] is stuck at (or pushed past) the top of the list. */
-@Composable
-internal fun LazyListState.rememberIsPinned(key: Any): Boolean {
-  val pinned by
-      remember(this, key) {
-        derivedStateOf {
-          val layout = layoutInfo
-          layout.visibleItemsInfo.any { it.key == key && it.offset <= layout.viewportStartOffset }
-        }
-      }
-  return pinned
+internal fun LazyListState.pinnedState(key: Any): State<Boolean> = derivedStateOf {
+  val layout = layoutInfo
+  layout.visibleItemsInfo.any { it.key == key && it.offset <= layout.viewportStartOffset }
 }

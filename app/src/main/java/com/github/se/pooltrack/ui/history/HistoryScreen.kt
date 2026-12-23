@@ -52,7 +52,7 @@ import com.github.se.pooltrack.ui.history.list.WeekHeader
 import com.github.se.pooltrack.ui.history.list.buildHistoryRows
 import com.github.se.pooltrack.ui.history.list.entryRowTexts
 import com.github.se.pooltrack.ui.history.list.indexOfDay
-import com.github.se.pooltrack.ui.history.list.rememberIsPinned
+import com.github.se.pooltrack.ui.history.list.pinnedState
 import com.github.se.pooltrack.ui.history.list.weekLabel
 import com.github.se.pooltrack.ui.navigation.BottomNavigationMenu
 import com.github.se.pooltrack.ui.navigation.NavigationActions
@@ -278,7 +278,7 @@ fun HistoryScreen(
                     WeekHeader(
                         label = weekLabel(row.start, today, firstDayOfWeek),
                         meters = row.meters,
-                        pinned = listState.rememberIsPinned(row.key),
+                        pinned = remember { listState.pinnedState(row.key) }.value,
                     )
                   }
               is HistoryRow.Item ->

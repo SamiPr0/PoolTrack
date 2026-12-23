@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -18,12 +17,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.theme.PoolTrackTheme
 import com.github.se.pooltrack.ui.theme.poolColors
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -107,24 +107,30 @@ class HistoryListSurfaceTest {
   }
 
   @Test
-  fun isPinned_onlyWhileTheHeaderIsAtTheTopOfTheList() {
+  fun pinnedState_isTrueOnlyWhileTheHeaderIsAtTheTopOfTheList() {
     val state = LazyListState()
-    show(dark = false) {
+    val header = state.pinnedState(KEY)
+    val missing = state.pinnedState("no such header")
+    assertFalse(header.value)
+    composeTestRule.setContent {
       LazyColumn(
           state = state,
           modifier = Modifier.height(200.dp),
           contentPadding = PaddingValues(top = 16.dp),
       ) {
         item { Box(Modifier.height(50.dp)) }
-        stickyHeader(key = KEY) { Text("pinned: ${state.rememberIsPinned(KEY)}") }
+        stickyHeader(key = KEY) { Box(Modifier.height(50.dp)) }
         items(20) { Box(Modifier.height(50.dp)) }
       }
     }
-    composeTestRule.onNodeWithText("pinned: false").assertExists()
+    composeTestRule.runOnIdle { assertFalse(header.value) }
 
     composeTestRule.runOnIdle { state.requestScrollToItem(SCROLLED_PAST_HEADER) }
 
-    composeTestRule.onNodeWithText("pinned: true").assertExists()
+    composeTestRule.runOnIdle {
+      assertTrue(header.value)
+      assertFalse(missing.value)
+    }
   }
 }
 
