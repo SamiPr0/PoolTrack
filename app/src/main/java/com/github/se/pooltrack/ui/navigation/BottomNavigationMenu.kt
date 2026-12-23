@@ -173,7 +173,7 @@ private fun TabItem(
     tab: Tab,
     selected: Boolean,
     onTabSelected: (Tab) -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier,
 ) {
   val labelStyle = MaterialTheme.typography.labelMedium
   Column(
