@@ -184,13 +184,14 @@ fun SubscriptionScreen(
               pickedUri = openPage.uri,
               onClose = { page = null },
               onChangeFile = { pickPdfLauncher.launch(PASS_MIME_TYPES) },
-              onConfirm = { name, expiresAtEpochMilli, maxEntries, price ->
+              onConfirm = { name, expiresAtEpochMilli, maxEntries, price, purchasedAtEpochMilli ->
                 viewModel.onSubscriptionPicked(
                     openPage.uri,
                     expiresAtEpochMilli,
                     maxEntries,
                     price,
                     name,
+                    purchasedAtEpochMilli,
                 )
                 page = null
               },
@@ -203,13 +204,14 @@ fun SubscriptionScreen(
               initial = pageSubscription,
               pickedUri = null,
               onClose = { page = PassPage.Detail(openPage.id) },
-              onConfirm = { name, expiresAtEpochMilli, maxEntries, price ->
+              onConfirm = { name, expiresAtEpochMilli, maxEntries, price, purchasedAtEpochMilli ->
                 viewModel.onEditSubscription(
                     openPage.id,
                     name,
                     expiresAtEpochMilli,
                     maxEntries,
                     price,
+                    purchasedAtEpochMilli,
                 )
                 page = PassPage.Detail(openPage.id)
               },

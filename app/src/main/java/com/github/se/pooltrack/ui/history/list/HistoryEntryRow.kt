@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
@@ -55,9 +56,9 @@ private fun DateBlock(day: LocalDate, isToday: Boolean) {
 
 /**
  * A flat, compact row for one entry: the day it happened on, then its distance, time and swim
- * duration. Tap it to open the entry. Deleting is done from the entry's own screen, never from the
- * list, so scrolling can't delete a visit by accident. Mirrors the `History row` component of the
- * v2 Figma file.
+ * duration. It has no background of its own, so the page's glows show through. Tap it to open the
+ * entry. Deleting is done from the entry's own screen, never from the list, so scrolling can't
+ * delete a visit by accident. Mirrors the `History row` component of the v2 Figma file.
  *
  * @param day The day of the entry, shown in the date block.
  * @param isToday Whether [day] is today.
@@ -75,12 +76,13 @@ internal fun HistoryEntryRow(
     modifier: Modifier = Modifier,
 ) {
   val scheme = MaterialTheme.colorScheme
-  Surface(
-      onClick = onClick,
-      modifier = modifier.testTag(HistoryScreenTestTags.ENTRY_ITEM),
-      color = if (highlighted) MaterialTheme.poolColors.stateSelected else scheme.background,
-  ) {
-    Column {
+  Column(modifier) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.testTag(HistoryScreenTestTags.ENTRY_ITEM),
+        shape = MaterialTheme.shapes.medium,
+        color = if (highlighted) MaterialTheme.poolColors.stateSelected else Color.Transparent,
+    ) {
       Row(
           modifier =
               Modifier.fillMaxWidth()
@@ -109,8 +111,9 @@ internal fun HistoryEntryRow(
           }
         }
       }
-      HorizontalDivider(color = scheme.outlineVariant)
     }
+    // Outside the clickable surface, so its rounded corners don't clip the line.
+    HorizontalDivider(color = scheme.outlineVariant)
   }
 }
 

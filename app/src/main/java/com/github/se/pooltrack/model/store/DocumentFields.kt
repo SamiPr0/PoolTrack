@@ -56,6 +56,10 @@ class DocumentFields(private val data: Map<String, Any?>, private val nowEpochMi
   fun pastEpochMilli(key: String): Long =
       long(key, MIN_EPOCH_MILLI..(nowEpochMilli + CLOCK_SLACK_MILLIS))
 
+  /** A timestamp as [pastEpochMilli] reads it, or `null`. */
+  fun nullablePastEpochMilli(key: String): Long? =
+      if (data[key] == null) null else pastEpochMilli(key)
+
   /** A whole number in [range], or `null`. */
   fun nullableLong(key: String, range: LongRange): Long? =
       if (data[key] == null) null else long(key, range)

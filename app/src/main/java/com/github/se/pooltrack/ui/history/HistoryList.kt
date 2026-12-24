@@ -32,6 +32,7 @@ import com.github.se.pooltrack.ui.history.list.WeekHeader
 import com.github.se.pooltrack.ui.history.list.buildHistoryRows
 import com.github.se.pooltrack.ui.history.list.entryRowTexts
 import com.github.se.pooltrack.ui.history.list.indexOfDay
+import com.github.se.pooltrack.ui.history.list.pinnedState
 import com.github.se.pooltrack.ui.history.list.weekLabel
 import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.spacing
@@ -143,6 +144,7 @@ internal fun HistoryList(
               WeekHeader(
                   label = weekLabel(row.start, today, firstDayOfWeek),
                   meters = row.meters,
+                  pinned = remember { listState.pinnedState(row.key) }.value,
               )
             }
         is HistoryRow.Item ->

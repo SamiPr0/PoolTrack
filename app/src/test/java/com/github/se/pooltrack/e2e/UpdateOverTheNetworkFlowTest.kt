@@ -20,6 +20,7 @@ import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.security.MessageDigest
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import org.junit.After
@@ -41,7 +42,7 @@ class UpdateOverTheNetworkFlowTest : EndToEndTest() {
   private val apkBytes = ByteArray(300_000) { (it % 251).toByte() }
 
   private val routes = mutableMapOf<String, () -> HttpResponse>()
-  private val requested = mutableListOf<String>()
+  private val requested = CopyOnWriteArrayList<String>()
   private val application: Application = ApplicationProvider.getApplicationContext()
 
   /** The APKs the app handed to the system installer, in order. */

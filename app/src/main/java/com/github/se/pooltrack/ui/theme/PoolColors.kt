@@ -101,7 +101,7 @@ val LightPoolColors =
     PoolColors(
         highlight = Color(0xFFF2C94C),
         onHighlight = Color(0xFF5A4200),
-        highlightStrong = Color(0xFF805E00),
+        highlightStrong = Color(0xFF7B5A00),
         accentRed = Color(0xFFB3263A),
         onAccentRed = Color(0xFFFFFFFF),
         laneWhite = Color(0xFFE3EFF6),
@@ -125,7 +125,7 @@ val LightPoolColors =
                 Color(0xFFA9CFE2),
                 Color(0xFF8FBBD2),
             ),
-        onWater = Color(0xFF0B2540),
+        onWater = Color(0xFF091E34),
         tileBg = Color(0xFFF7FBFD),
         tileEdge = Color(0xFFA9D6EA),
         tileText = Color(0xFF0B2540),

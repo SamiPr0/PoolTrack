@@ -66,6 +66,7 @@ class SubscriptionViewModel(
    *   expiration.
    * @param maxEntries The number of entries it's good for, or `null` for no entry-count limit.
    * @param price How much it cost, or `null` if not recorded.
+   * @param purchasedAtEpochMilli The day it was bought, or `null` if not recorded.
    */
   fun onSubscriptionPicked(
       uri: String,
@@ -73,9 +74,17 @@ class SubscriptionViewModel(
       maxEntries: Int? = null,
       price: Double? = null,
       name: String? = null,
+      purchasedAtEpochMilli: Long? = null,
   ) {
     viewModelScope.launch {
-      subscriptionRepository.addSubscription(uri, expiresAtEpochMilli, maxEntries, price, name)
+      subscriptionRepository.addSubscription(
+          uri,
+          expiresAtEpochMilli,
+          maxEntries,
+          price,
+          name,
+          purchasedAtEpochMilli,
+      )
     }
   }
 
@@ -91,6 +100,7 @@ class SubscriptionViewModel(
    *   expiration.
    * @param maxEntries The number of entries it's good for, or `null` for no entry-count limit.
    * @param price How much it cost, or `null` if not recorded.
+   * @param purchasedAtEpochMilli The day it was bought, or `null` to keep what is stored.
    */
   fun onEditSubscription(
       id: String,
@@ -98,13 +108,21 @@ class SubscriptionViewModel(
       expiresAtEpochMilli: Long?,
       maxEntries: Int?,
       price: Double?,
+      purchasedAtEpochMilli: Long? = null,
   ) {
     val name = displayName.trim()
     if (name.isEmpty()) return
     if (maxEntries != null && maxEntries <= 0) return
     if (expiresAtEpochMilli != null && maxEntries != null) return
     viewModelScope.launch {
-      subscriptionRepository.updateSubscription(id, name, expiresAtEpochMilli, maxEntries, price)
+      subscriptionRepository.updateSubscription(
+          id,
+          name,
+          expiresAtEpochMilli,
+          maxEntries,
+          price,
+          purchasedAtEpochMilli,
+      )
     }
   }
 
