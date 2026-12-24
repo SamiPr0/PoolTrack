@@ -17,6 +17,8 @@ const val SETTINGS_DOCUMENT_ID = "state"
 
 private const val ACTIVE_ID_FIELD = "activeSubscriptionId"
 
+private const val PURCHASED_AT_FIELD = "purchasedAtEpochMilli"
+
 /** The longest display name, in characters. */
 const val MAX_DISPLAY_NAME_LENGTH = 500
 
@@ -40,6 +42,15 @@ private val SUBSCRIPTION_KEYS =
         "price",
     )
 
+private val OPTIONAL_SUBSCRIPTION_KEYS = setOf(PURCHASED_AT_FIELD)
+
+/**
+ * The purchase date field, left out entirely when unknown: versions up to 2.0.0 reject a document
+ * holding any field they don't know, so passes without one stay readable by them.
+ */
+internal fun purchaseDateField(purchasedAtEpochMilli: Long?): Map<String, Any?> =
+    purchasedAtEpochMilli?.let { mapOf(PURCHASED_AT_FIELD to it) }.orEmpty()
+
 /** The fields a subscription is stored with, which never include its PDF (see [PdfFiles]). */
 fun Subscription.toDocument(): Map<String, Any?> =
     mapOf(
@@ -49,7 +60,7 @@ fun Subscription.toDocument(): Map<String, Any?> =
         "expiresAtEpochMilli" to expiresAtEpochMilli,
         "maxEntries" to maxEntries,
         "price" to price,
-    )
+    ) + purchaseDateField(purchasedAtEpochMilli)
 
 /** The settings document that names the active subscription, or none for `null`. */
 fun activeSubscriptionDocument(id: String?): Map<String, Any?> = mapOf(ACTIVE_ID_FIELD to id)
@@ -65,7 +76,7 @@ fun subscriptionFromDocument(
     nowEpochMilli: Long = System.currentTimeMillis(),
 ): Subscription? =
     decodeDocument(SUBSCRIPTIONS_COLLECTION, data, nowEpochMilli) {
-      keys(SUBSCRIPTION_KEYS)
+      keys(SUBSCRIPTION_KEYS, OPTIONAL_SUBSCRIPTION_KEYS)
       val subscription =
           Subscription(
               id = string("id", MAX_ID_LENGTH),
@@ -76,6 +87,7 @@ fun subscriptionFromDocument(
                   nullableLong("expiresAtEpochMilli", MIN_EPOCH_MILLI..MAX_EXPIRATION_EPOCH_MILLI),
               maxEntries = nullableInt("maxEntries", 1..MAX_SUBSCRIPTION_ENTRIES),
               price = nullableNumber("price", 0.0..MAX_SUBSCRIPTION_PRICE),
+              purchasedAtEpochMilli = nullablePastEpochMilli(PURCHASED_AT_FIELD),
           )
       fail(subscription.id != id) { "the id field does not match the document id" }
       subscription

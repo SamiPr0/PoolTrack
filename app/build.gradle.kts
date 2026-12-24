@@ -12,7 +12,7 @@ plugins {
 // The single place to bump the version. Android only installs an update whose versionCode is higher
 // than the installed one, and the in-app updater compares versionName with the GitHub release tag
 // (v<versionName>), so versionCode is derived from it: 1.2.3 -> 10203.
-val appVersionName = "1.13.0"
+val appVersionName = "2.0.1"
 
 /** Each of minor and patch takes two digits of the versionCode. */
 val PARTS_PER_VERSION_LEVEL = 100

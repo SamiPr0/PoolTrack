@@ -16,6 +16,7 @@ import com.github.se.pooltrack.utils.awaitContentDescription
 import io.mockk.every
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
+import java.util.concurrent.CopyOnWriteArrayList
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -29,7 +30,7 @@ class PassPreviewTest {
   @get:Rule val mainDispatcherRule = MainDispatcherRule()
   @get:Rule val composeRule = createComposeRule()
 
-  private val rendered = mutableListOf<String>()
+  private val rendered = CopyOnWriteArrayList<String>()
   private var bitmap: Bitmap? = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888)
 
   @Before
