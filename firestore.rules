@@ -35,6 +35,8 @@ rules_version = '2';
 //     may be in the past for an expired subscription)
 //   - maxEntries: int | null (required key, 1..100000 when set)
 //   - price: number | null (required key, 0..100000 when set)
+//   - purchasedAtEpochMilli: int | null (optional key, year 2000 to now when set) -
+//     the day the pass was bought. Versions up to 2.0.0 never write it
 //
 // Collection: users/{userId}/settings
 // Document ID: always "state"
@@ -143,9 +145,14 @@ service cloud.firestore {
     }
 
     function isValidSubscription(subscriptionId, data) {
-      return hasExactFields(data, [
+      return data.keys().hasAll([
           'id', 'displayName', 'addedAtEpochMilli', 'expiresAtEpochMilli',
           'maxEntries', 'price']) &&
+        data.keys().hasOnly([
+          'id', 'displayName', 'addedAtEpochMilli', 'expiresAtEpochMilli',
+          'maxEntries', 'price', 'purchasedAtEpochMilli']) &&
+        (!('purchasedAtEpochMilli' in data) || data.purchasedAtEpochMilli == null ||
+          isPastEpochMilli(data.purchasedAtEpochMilli)) &&
         data.id == subscriptionId &&
         subscriptionId.size() <= 64 &&
         isBoundedString(data.displayName, 500) &&

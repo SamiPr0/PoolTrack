@@ -90,6 +90,7 @@ class SubscriptionRepositoryLocal(
       maxEntries: Int?,
       price: Double?,
       name: String?,
+      purchasedAtEpochMilli: Long?,
   ): Subscription {
     val uid = requireUid()
     val contentUri = uri.toUri()
@@ -103,6 +104,7 @@ class SubscriptionRepositoryLocal(
             expiresAtEpochMilli = expiresAtEpochMilli,
             maxEntries = maxEntries,
             price = price,
+            purchasedAtEpochMilli = purchasedAtEpochMilli,
         )
     context.subscriptionDataStore.edit { prefs ->
       claimLegacySubscriptions(prefs, uid)
@@ -120,6 +122,7 @@ class SubscriptionRepositoryLocal(
       expiresAtEpochMilli: Long?,
       maxEntries: Int?,
       price: Double?,
+      purchasedAtEpochMilli: Long?,
   ) {
     val uid = requireUid()
     var updated: Subscription? = null
@@ -137,6 +140,8 @@ class SubscriptionRepositoryLocal(
                           expiresAtEpochMilli = expiresAtEpochMilli,
                           maxEntries = maxEntries,
                           price = price,
+                          purchasedAtEpochMilli =
+                              purchasedAtEpochMilli ?: existing.purchasedAtEpochMilli,
                       )
                       .also { updated = it }
                 }
