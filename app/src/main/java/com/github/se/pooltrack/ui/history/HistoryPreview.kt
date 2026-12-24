@@ -35,6 +35,8 @@ import java.time.YearMonth
 private const val PHONE = "spec:width=411dp,height=914dp"
 private val Today: LocalDate = LocalDate.of(2026, 11, 12)
 private val Monday = DayOfWeek.MONDAY
+/** The sample row shown tinted, as after picking its day in the calendar. */
+private val HighlightedDay: LocalDate = LocalDate.of(2026, 11, 10)
 
 private val Counts =
     mapOf(
@@ -85,7 +87,7 @@ private fun PreviewList(banner: @Composable () -> Unit) {
           day = day,
           isToday = false,
           texts = EntryRowTexts(primary, secondary),
-          highlighted = false,
+          highlighted = day == HighlightedDay,
           onClick = {},
       )
     }
@@ -152,7 +154,7 @@ internal fun YearView() =
 internal fun ScrolledView() =
     PreviewPage(false, {}) {
       Column {
-        WeekHeader(label = "Last week", meters = 4_000)
+        WeekHeader(label = "Last week", meters = 4_000, pinned = true)
         Rows.forEach { (day, primary, secondary) ->
           HistoryEntryRow(
               day = day.minusDays(7),
