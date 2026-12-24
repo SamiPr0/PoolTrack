@@ -44,6 +44,7 @@ class SubscriptionRepositoryFirestore(
       maxEntries: Int?,
       price: Double?,
       name: String?,
+      purchasedAtEpochMilli: Long?,
   ): Subscription {
     pdfFiles.keepReadable(uri)
     val subscription =
@@ -55,6 +56,7 @@ class SubscriptionRepositoryFirestore(
             expiresAtEpochMilli = expiresAtEpochMilli,
             maxEntries = maxEntries,
             price = price,
+            purchasedAtEpochMilli = purchasedAtEpochMilli,
         )
     pdfFiles.save(subscription.id, uri)
     store.set(SUBSCRIPTIONS_COLLECTION, subscription.id, subscription.toDocument())
@@ -68,6 +70,7 @@ class SubscriptionRepositoryFirestore(
       expiresAtEpochMilli: Long?,
       maxEntries: Int?,
       price: Double?,
+      purchasedAtEpochMilli: Long?,
   ) {
     store.update(
         SUBSCRIPTIONS_COLLECTION,
@@ -77,7 +80,7 @@ class SubscriptionRepositoryFirestore(
             "expiresAtEpochMilli" to expiresAtEpochMilli,
             "maxEntries" to maxEntries,
             "price" to price,
-        ),
+        ) + purchaseDateField(purchasedAtEpochMilli),
     )
   }
 

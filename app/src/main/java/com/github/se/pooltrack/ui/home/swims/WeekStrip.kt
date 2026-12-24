@@ -27,7 +27,7 @@ import com.github.se.pooltrack.ui.theme.spacing
 
 private val ChipVerticalPadding = 5.dp
 private val StarSize = 12.dp
-private const val CHIP_ALPHA = 0.2f
+internal const val CHIP_ALPHA = 0.2f
 private val DAY_LABELS = listOf("M", "T", "W", "T", "F", "S", "S")
 
 /** "4-week streak". */

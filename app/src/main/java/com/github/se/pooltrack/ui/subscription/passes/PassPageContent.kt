@@ -33,13 +33,14 @@ internal fun PassPageContent(
               pickedUri = page.uri,
               onClose = { onShow(null) },
               onChangeFile = onPickFile,
-              onConfirm = { name, expiresAtEpochMilli, maxEntries, price ->
+              onConfirm = { name, expiresAtEpochMilli, maxEntries, price, purchasedAtEpochMilli ->
                 viewModel.onSubscriptionPicked(
                     page.uri,
                     expiresAtEpochMilli,
                     maxEntries,
                     price,
                     name,
+                    purchasedAtEpochMilli,
                 )
                 onShow(null)
               },
@@ -50,13 +51,14 @@ internal fun PassPageContent(
               initial = subscriptions.find { it.id == page.id },
               pickedUri = null,
               onClose = { onShow(PassPage.Detail(page.id)) },
-              onConfirm = { name, expiresAtEpochMilli, maxEntries, price ->
+              onConfirm = { name, expiresAtEpochMilli, maxEntries, price, purchasedAtEpochMilli ->
                 viewModel.onEditSubscription(
                     page.id,
                     name,
                     expiresAtEpochMilli,
                     maxEntries,
                     price,
+                    purchasedAtEpochMilli,
                 )
                 onShow(PassPage.Detail(page.id))
               },

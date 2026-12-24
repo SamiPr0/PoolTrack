@@ -20,6 +20,8 @@ import kotlinx.serialization.Serializable
  * @property maxEntries The number of entries this subscription is good for, or `null` if it has no
  *   entry-count limit.
  * @property price How much this subscription cost, or `null` if not recorded.
+ * @property purchasedAtEpochMilli The day it was bought, as epoch milliseconds, or `null` if not
+ *   recorded (passes saved before it was, and passes not limited by date).
  */
 @Serializable
 data class Subscription(
@@ -30,6 +32,7 @@ data class Subscription(
     val expiresAtEpochMilli: Long? = null,
     val maxEntries: Int? = null,
     val price: Double? = null,
+    val purchasedAtEpochMilli: Long? = null,
 )
 
 /** The instant this subscription was added. */

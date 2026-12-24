@@ -35,8 +35,8 @@ internal fun pickedDate(utcMillis: Long?, fallback: LocalDate): LocalDate =
 
 /**
  * The date picker of the v2 Figma file: "SELECT DATE" over the picked day, a calendar without the
- * text input mode and `Cancel` / `OK` of the same width. Days after [latest], when set, are faded
- * and cannot be chosen. [onPicked] is followed by [onDismiss].
+ * text input mode and `Cancel` / `OK` of the same width. Days before [earliest] or after [latest],
+ * when set, are faded and cannot be chosen. [onPicked] is followed by [onDismiss].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,6 +47,7 @@ fun PoolDatePickerDialog(
     latest: LocalDate? = null,
     okModifier: Modifier = Modifier,
     cancelModifier: Modifier = Modifier,
+    earliest: LocalDate? = null,
 ) {
   val state =
       rememberDatePickerState(
@@ -54,7 +55,8 @@ fun PoolDatePickerDialog(
           selectableDates =
               object : SelectableDates {
                 override fun isSelectableDate(utcTimeMillis: Long) =
-                    latest == null || utcTimeMillis <= latest.utcMillis()
+                    (earliest == null || utcTimeMillis >= earliest.utcMillis()) &&
+                        (latest == null || utcTimeMillis <= latest.utcMillis())
               },
       )
   val container = MaterialTheme.colorScheme.surfaceContainerHigh

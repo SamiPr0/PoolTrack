@@ -205,11 +205,17 @@ class SubscriptionManagementFlowTest : EndToEndTest() {
     click(SubscriptionScreenTestTags.EDIT_BUTTON)
     click(SubscriptionScreenTestTags.EXPIRATION_DATE_BUTTON)
     clickText("1 year")
+    // The pass has no purchase date yet, so the preset has nothing to count from until one is
+    // picked.
+    tag(SubscriptionScreenTestTags.EXPIRATION_CONFIRM_BUTTON).assertIsNotEnabled()
+    click(SubscriptionScreenTestTags.EXPIRATION_PURCHASE_DATE_BUTTON)
+    clickText("OK")
     click(SubscriptionScreenTestTags.EXPIRATION_CONFIRM_BUTTON)
 
     val stored = subscriptionDocument("sub-1")!!
     assertNull(stored["maxEntries"])
     assertNotNull(stored["expiresAtEpochMilli"])
+    assertNotNull(stored["purchasedAtEpochMilli"])
   }
 
   @Test
