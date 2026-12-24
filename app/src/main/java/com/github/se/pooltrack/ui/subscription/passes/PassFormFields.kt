@@ -33,7 +33,6 @@ import com.github.se.pooltrack.ui.subscription.card.addedDateFormatter
 import com.github.se.pooltrack.ui.theme.PillShape
 import com.github.se.pooltrack.ui.theme.spacing
 import java.time.Instant
-import java.time.ZoneId
 
 /** A heading with its [hint] ("Optional"), then the controls, straight on the page. */
 @Composable
@@ -68,10 +67,12 @@ internal fun DateFields(form: PassFormState, onPurchaseDateClick: () -> Unit) {
   val spacing = MaterialTheme.spacing
   val scheme = MaterialTheme.colorScheme
   Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-    val bought = form.purchaseDate.atStartOfDay(ZoneId.systemDefault()).toInstant()
     PoolFormButton(
         label = "Bought on",
-        value = addedDateFormatter().format(bought),
+        value =
+            form.purchaseDate?.let {
+              addedDateFormatter().format(Instant.ofEpochMilli(it.startOfDayEpochMilli()))
+            } ?: "Not recorded",
         onClick = onPurchaseDateClick,
         modifier = Modifier.testTag(SubscriptionScreenTestTags.EXPIRATION_PURCHASE_DATE_BUTTON),
     ) {
@@ -87,12 +88,19 @@ internal fun DateFields(form: PassFormState, onPurchaseDateClick: () -> Unit) {
         )
       }
     }
-    val expires =
-        form.selectedPreset?.let { Instant.ofEpochMilli(it.expiresAtEpochMilli(form.purchaseDate)) }
-            ?: form.keptExpiry?.let { Instant.ofEpochMilli(it) }
-    expires?.let {
+    val preset = form.selectedPreset
+    val boughtOn = form.purchaseDate
+    val expiryLine =
+        if (preset != null && boughtOn == null) {
+          "Pick the day it was bought to set the expiry"
+        } else {
+          form.expiresAtEpochMilli?.let {
+            "Expires ${addedDateFormatter().format(Instant.ofEpochMilli(it))}"
+          }
+        }
+    expiryLine?.let {
       Text(
-          text = "Expires ${addedDateFormatter().format(it)}",
+          text = it,
           style = MaterialTheme.typography.labelMedium,
           color = scheme.onSurfaceVariant,
           modifier = Modifier.testTag(SubscriptionScreenTestTags.EXPIRES_LINE),

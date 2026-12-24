@@ -1,6 +1,7 @@
 package com.github.se.pooltrack.ui.subscription.passes
 
 import com.github.se.pooltrack.model.subscription.Subscription
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -37,7 +38,7 @@ class PassFormStateTest {
     form.selectedPreset = DatePreset.ONE_MONTH
     assertTrue(form.isValidityComplete)
     assertEquals(
-        DatePreset.ONE_MONTH.expiresAtEpochMilli(form.purchaseDate),
+        DatePreset.ONE_MONTH.expiresAtEpochMilli(form.purchaseDate!!),
         form.expiresAtEpochMilli,
     )
 
@@ -45,6 +46,22 @@ class PassFormStateTest {
     assertEquals(ExpirationMode.DATE, kept.mode)
     assertTrue(kept.isValidityComplete)
     assertEquals(5L, kept.expiresAtEpochMilli)
+  }
+
+  @Test
+  fun aSavedPassWithoutAPurchaseDayNeedsOneBeforeAPreset() {
+    val form = PassFormState(pass(expiresAt = 5L))
+    assertNull(form.purchaseDate)
+    assertNull(form.purchasedAtEpochMilli)
+    form.selectedPreset = DatePreset.ONE_MONTH
+    assertFalse(form.isValidityComplete)
+    assertEquals(5L, form.expiresAtEpochMilli)
+    val today = LocalDate.now()
+    form.purchaseDate = today
+    assertTrue(form.isValidityComplete)
+    assertEquals(today.startOfDayEpochMilli(), form.purchasedAtEpochMilli)
+    form.mode = ExpirationMode.NONE
+    assertNull(form.purchasedAtEpochMilli)
   }
 
   @Test

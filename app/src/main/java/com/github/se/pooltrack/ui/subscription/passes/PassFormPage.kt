@@ -29,21 +29,30 @@ import com.github.se.pooltrack.ui.subscription.card.PickedFileRow
 import com.github.se.pooltrack.ui.subscription.card.rememberPickedFile
 import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.spacing
+import java.time.LocalDate
 
 /**
  * The page to add a pass (when [initial] is `null`, with the file picked at [pickedUri], which
  * [onChangeFile] replaces) or to edit [initial]. The name starts as the file's. The validity is one
  * of three kinds: no limit, a date (a preset counted from the day it was bought) or a number of
  * entries; the price is optional. [onConfirm] receives the name (blank to keep the file's), the
- * expiration date, the entry limit and the price. The pinned button is disabled until the form is
- * valid.
+ * expiration date, the entry limit, the price and the day it was bought (`null` unless it is a
+ * date-based pass with a known one; a pass saved without it shows none, never today). The pinned
+ * button is disabled until the form is valid.
  */
 @Composable
 fun PassFormPage(
     initial: Subscription?,
     pickedUri: String?,
     onClose: () -> Unit,
-    onConfirm: (name: String, expiresAtEpochMilli: Long?, maxEntries: Int?, price: Double?) -> Unit,
+    onConfirm:
+        (
+            name: String,
+            expiresAtEpochMilli: Long?,
+            maxEntries: Int?,
+            price: Double?,
+            purchasedAtEpochMilli: Long?,
+        ) -> Unit,
     modifier: Modifier = Modifier,
     onChangeFile: () -> Unit = {},
 ) {
@@ -115,7 +124,13 @@ fun PassFormPage(
         onClick = {
           // A new pass keeps the file's name unless the user typed one.
           val name = if (isEditing) nameText else typedName.orEmpty()
-          onConfirm(name, form.expiresAtEpochMilli, form.maxEntries, form.price)
+          onConfirm(
+              name,
+              form.expiresAtEpochMilli,
+              form.maxEntries,
+              form.price,
+              form.purchasedAtEpochMilli,
+          )
         },
         enabled = canConfirm,
         modifier =
@@ -127,12 +142,17 @@ fun PassFormPage(
 
   if (showPurchaseDatePicker) {
     PoolDatePickerDialog(
-        selected = form.purchaseDate,
+        selected = form.purchaseDate ?: LocalDate.now(),
         onPicked = { form.purchaseDate = it },
         onDismiss = { showPurchaseDatePicker = false },
+        earliest = EARLIEST_PURCHASE_DATE,
+        latest = LocalDate.now(),
     )
   }
 }
+
+/** The first day the purchase date may be: documents hold no time before the year 2000. */
+private val EARLIEST_PURCHASE_DATE = LocalDate.of(2000, 1, 2)
 
 private fun modeTag(mode: ExpirationMode): String =
     when (mode) {

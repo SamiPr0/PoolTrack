@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.github.se.pooltrack.model.subscription.Subscription
 import java.math.BigDecimal
+import java.time.Instant
 import java.time.LocalDate
 import java.time.Period
 import java.time.ZoneId
@@ -21,7 +22,17 @@ internal enum class DatePreset(val label: String, val period: Period) {
 internal fun DatePreset.expiresAtEpochMilli(
     purchasedOn: LocalDate,
     zone: ZoneId = ZoneId.systemDefault(),
-): Long = purchasedOn.plus(period).atStartOfDay(zone).toInstant().toEpochMilli()
+): Long = purchasedOn.plus(period).startOfDayEpochMilli(zone)
+
+/** The first instant of this day, as epoch milliseconds. */
+internal fun LocalDate.startOfDayEpochMilli(zone: ZoneId = ZoneId.systemDefault()): Long =
+    atStartOfDay(zone).toInstant().toEpochMilli()
+
+/** The day this pass was bought, or `null` if not recorded. */
+private val Subscription.purchaseDate: LocalDate?
+  get() = purchasedAtEpochMilli?.let {
+    Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate()
+  }
 
 /** Which kind of validity a pass has. */
 internal enum class ExpirationMode(val label: String) {
@@ -47,7 +58,8 @@ internal class PassFormState(initial: Subscription?) {
           }
       )
   var selectedPreset by mutableStateOf<DatePreset?>(null)
-  var purchaseDate by mutableStateOf(LocalDate.now())
+  /** A new pass is assumed bought today; a saved one only has the day it was recorded with. */
+  var purchaseDate by mutableStateOf(if (initial == null) LocalDate.now() else initial.purchaseDate)
   var entriesText by mutableStateOf(initial?.maxEntries?.toString() ?: "")
     private set
 
@@ -62,7 +74,9 @@ internal class PassFormState(initial: Subscription?) {
     get() =
         when (mode) {
           ExpirationMode.NONE -> true
-          ExpirationMode.DATE -> selectedPreset != null || keptExpiry != null
+          // A preset counts from the day it was bought, so it needs one.
+          ExpirationMode.DATE ->
+              if (selectedPreset != null) purchaseDate != null else keptExpiry != null
           ExpirationMode.ENTRIES -> entryCount > 0
         }
 
@@ -72,10 +86,16 @@ internal class PassFormState(initial: Subscription?) {
   val expiresAtEpochMilli: Long?
     get() =
         if (mode == ExpirationMode.DATE) {
-          selectedPreset?.expiresAtEpochMilli(purchasedOn = purchaseDate) ?: keptExpiry
+          selectedPreset?.let { preset ->
+            purchaseDate?.let { preset.expiresAtEpochMilli(purchasedOn = it) }
+          } ?: keptExpiry
         } else {
           null
         }
+
+  /** The day it was bought, `null` unless it is a date-based pass with a known one. */
+  val purchasedAtEpochMilli: Long?
+    get() = purchaseDate.takeIf { mode == ExpirationMode.DATE }?.startOfDayEpochMilli()
 
   val maxEntries: Int?
     get() = if (mode == ExpirationMode.ENTRIES) entriesText.toIntOrNull() else null

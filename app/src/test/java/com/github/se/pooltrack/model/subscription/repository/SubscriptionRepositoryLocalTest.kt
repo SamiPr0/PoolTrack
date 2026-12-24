@@ -537,4 +537,17 @@ class SubscriptionRepositoryLocalTest {
 
     assertEquals("Summer pass", added.displayName)
   }
+
+  @Test
+  fun purchaseDate_isStoredOnAdd_changedOnEdit_andKeptWhenAnEditHasNone() = runTest {
+    val added = repository.addSubscription(uri = pdfUri, purchasedAtEpochMilli = 1_000L)
+    suspend fun stored() = repository.getSubscriptions().first().single().purchasedAtEpochMilli
+    assertEquals(1_000L, stored())
+
+    repository.updateSubscription(added.id, "Renamed", null, null, null, 2_000L)
+    assertEquals(2_000L, stored())
+
+    repository.updateSubscription(added.id, "Renamed again", null, null, null)
+    assertEquals(2_000L, stored())
+  }
 }

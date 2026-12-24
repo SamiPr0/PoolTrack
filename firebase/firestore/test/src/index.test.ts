@@ -472,6 +472,25 @@ describe('Firestore rules tests', async () => {
       await assertFails(updateDoc(mySubscription(), { isAdmin: true }));
     });
   });
+  // Passes saved up to 2.0.0 have no purchase date, and those versions never write one.
+  describe('Purchase date', () => {
+    test('A pass saved without one can gain it on edit', async () => {
+      await assertSucceeds(updateDoc(mySubscription(), { purchasedAtEpochMilli: now }));
+    });
+
+    test('A 2.0.0 edit of a pass that has one is still accepted', async () => {
+      await assertSucceeds(updateDoc(mySubscription(), { purchasedAtEpochMilli: now }));
+      await assertSucceeds(updateDoc(mySubscription(), {
+        displayName: 'Renamed.pdf', expiresAtEpochMilli: null, maxEntries: null, price: 70,
+      }));
+    });
+
+    test('It cannot be changed to an invalid value', async () => {
+      await assertFails(updateDoc(mySubscription(), { purchasedAtEpochMilli: 'today' }));
+      await assertFails(updateDoc(mySubscription(), { purchasedAtEpochMilli: now + 2 * 24 * 3600 * 1000 }));
+    });
+  });
+
   // The same documents are decoded by the app (DocumentRulesParityTest), so the rules and the
   // decoders cannot drift apart: change one, and this fixture fails on the other.
   describe('Rules and app decoders agree', () => {

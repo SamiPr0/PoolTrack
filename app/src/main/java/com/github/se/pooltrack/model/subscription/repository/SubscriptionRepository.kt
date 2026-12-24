@@ -21,6 +21,7 @@ interface SubscriptionRepository {
    *   expiration.
    * @param maxEntries The number of entries it's good for, or `null` for no entry-count limit.
    * @param price How much it cost, or `null` if not recorded.
+   * @param purchasedAtEpochMilli The day it was bought, or `null` if not recorded.
    * @return The newly created [Subscription].
    */
   suspend fun addSubscription(
@@ -29,6 +30,7 @@ interface SubscriptionRepository {
       maxEntries: Int? = null,
       price: Double? = null,
       name: String? = null,
+      purchasedAtEpochMilli: Long? = null,
   ): Subscription
 
   /**
@@ -42,6 +44,7 @@ interface SubscriptionRepository {
    *   expiration.
    * @param maxEntries The number of entries it's good for, or `null` for no entry-count limit.
    * @param price How much it cost, or `null` if not recorded.
+   * @param purchasedAtEpochMilli The day it was bought, or `null` to keep what is stored.
    */
   suspend fun updateSubscription(
       id: String,
@@ -49,6 +52,7 @@ interface SubscriptionRepository {
       expiresAtEpochMilli: Long?,
       maxEntries: Int?,
       price: Double?,
+      purchasedAtEpochMilli: Long? = null,
   )
 
   /**

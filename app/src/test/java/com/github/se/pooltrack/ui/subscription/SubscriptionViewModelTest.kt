@@ -256,4 +256,20 @@ class SubscriptionViewModelTest {
 
     assertNull(entries.storedEntries.single().subscriptionId)
   }
+
+  @Test
+  fun addAndEdit_passThePurchaseDateOn() {
+    val subscriptions = FakeSubscriptionRepository()
+    val viewModel = SubscriptionViewModel(subscriptions, FakeEntryRepository())
+
+    viewModel.onSubscriptionPicked(uri = "content://picked", purchasedAtEpochMilli = 42L)
+    val id = subscriptions.storedSubscriptions.single().id
+    assertEquals(42L, subscriptions.storedSubscriptions.single().purchasedAtEpochMilli)
+
+    viewModel.onEditSubscription(id, "Pass", null, null, null)
+    assertEquals(42L, subscriptions.storedSubscriptions.single().purchasedAtEpochMilli)
+
+    viewModel.onEditSubscription(id, "Pass", null, null, null, 43L)
+    assertEquals(43L, subscriptions.storedSubscriptions.single().purchasedAtEpochMilli)
+  }
 }
