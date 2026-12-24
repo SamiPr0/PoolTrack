@@ -50,6 +50,7 @@ import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import java.util.Locale
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -72,7 +73,7 @@ class SubscriptionScreenTest {
   @get:Rule val rules: RuleChain = RuleChain.outerRule(mainDispatcherRule).around(composeRule)
 
   private lateinit var previousLocale: Locale
-  private val renderedUris = mutableListOf<String>()
+  private val renderedUris = CopyOnWriteArrayList<String>()
   private lateinit var pdfUri: Uri
   private lateinit var older: Subscription
   private lateinit var newer: Subscription

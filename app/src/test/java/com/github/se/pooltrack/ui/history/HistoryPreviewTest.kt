@@ -62,6 +62,12 @@ class HistoryPreviewTest {
   }
 
   @Test
+  fun scrolledView_rendersInDark() {
+    show(true) { ScrolledView() }
+    composeTestRule.onNodeWithText("Last week").assertExists()
+  }
+
+  @Test
   fun emptyView_showsTheEmptyMessage() {
     show(false) { EmptyView() }
     composeTestRule.onNodeWithText("No entries yet").assertExists()

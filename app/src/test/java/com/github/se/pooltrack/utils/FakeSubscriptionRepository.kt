@@ -43,6 +43,7 @@ class FakeSubscriptionRepository(
       maxEntries: Int?,
       price: Double?,
       name: String?,
+      purchasedAtEpochMilli: Long?,
   ): Subscription {
     addedCount++
     val subscription =
@@ -54,6 +55,7 @@ class FakeSubscriptionRepository(
             expiresAtEpochMilli = expiresAtEpochMilli,
             maxEntries = maxEntries,
             price = price,
+            purchasedAtEpochMilli = purchasedAtEpochMilli,
         )
     subscriptions.value = subscriptions.value + subscription
     activeId.value = subscription.id
@@ -66,6 +68,7 @@ class FakeSubscriptionRepository(
       expiresAtEpochMilli: Long?,
       maxEntries: Int?,
       price: Double?,
+      purchasedAtEpochMilli: Long?,
   ) {
     subscriptions.value =
         subscriptions.value.map {
@@ -75,6 +78,7 @@ class FakeSubscriptionRepository(
                 expiresAtEpochMilli = expiresAtEpochMilli,
                 maxEntries = maxEntries,
                 price = price,
+                purchasedAtEpochMilli = purchasedAtEpochMilli ?: it.purchasedAtEpochMilli,
             )
           } else {
             it

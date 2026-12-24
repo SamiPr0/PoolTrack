@@ -1,6 +1,7 @@
 package com.github.se.pooltrack.model.subscription.repository
 
 import android.util.Log
+import com.github.se.pooltrack.model.store.CLOCK_SLACK_MILLIS
 import com.github.se.pooltrack.model.store.StoredDocument
 import com.github.se.pooltrack.model.subscription.Subscription
 import com.github.se.pooltrack.model.subscription.hasPdf
@@ -157,5 +158,16 @@ class SubscriptionDocumentTest {
     assertNull(
         activeSubscriptionFromDocument(SETTINGS_DOCUMENT_ID, mapOf("activeSubscriptionId" to 5))
     )
+  }
+
+  @Test
+  fun purchaseDate_isOptional_andLeftOutWhenUnknown() {
+    val bought = subscription.copy(purchasedAtEpochMilli = T0)
+
+    assertEquals(bought.copy(uri = ""), decode(bought.toDocument()))
+    assertFalse("purchasedAtEpochMilli" in subscription.toDocument())
+    assertNull(with("purchasedAtEpochMilli", null)?.purchasedAtEpochMilli)
+    assertNull(with("purchasedAtEpochMilli", "today"))
+    assertNull(with("purchasedAtEpochMilli", now + 2 * CLOCK_SLACK_MILLIS))
   }
 }

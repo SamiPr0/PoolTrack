@@ -37,6 +37,8 @@ private const val THIS_WEEK_METERS = 3_100
 private const val LAST_WEEK_METERS = 4_000
 private val Today: LocalDate = LocalDate.of(2026, 11, 12)
 private val Monday = DayOfWeek.MONDAY
+/** The sample row shown tinted, as after picking its day in the calendar. */
+private val HighlightedDay: LocalDate = LocalDate.of(2026, 11, 10)
 
 private val Counts =
     mapOf(
@@ -87,7 +89,7 @@ private fun PreviewList(banner: @Composable () -> Unit) {
           day = day,
           isToday = false,
           texts = EntryRowTexts(primary, secondary),
-          highlighted = false,
+          highlighted = day == HighlightedDay,
           onClick = {},
       )
     }
@@ -154,7 +156,7 @@ internal fun YearView() =
 internal fun ScrolledView() =
     PreviewPage(false, {}) {
       Column {
-        WeekHeader(label = "Last week", meters = LAST_WEEK_METERS)
+        WeekHeader(label = "Last week", meters = LAST_WEEK_METERS, pinned = true)
         Rows.forEach { (day, primary, secondary) ->
           HistoryEntryRow(
               day = day.minusWeeks(1),

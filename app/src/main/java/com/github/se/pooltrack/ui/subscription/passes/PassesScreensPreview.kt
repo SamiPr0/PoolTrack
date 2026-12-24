@@ -60,6 +60,7 @@ private val unlimited =
         addedAtEpochMilli = now.minus(Duration.ofDays(UNLIMITED_ADDED_DAYS_AGO)).toEpochMilli(),
         expiresAtEpochMilli = now.plus(Duration.ofDays(UNLIMITED_DAYS_LEFT)).toEpochMilli(),
         price = UNLIMITED_PRICE,
+        purchasedAtEpochMilli = now.minus(Duration.ofDays(UNLIMITED_ADDED_DAYS_AGO)).toEpochMilli(),
     )
 
 private val entries =
@@ -166,13 +167,19 @@ private fun Form(initial: Subscription?, pickedUri: String?) {
       initial = initial,
       pickedUri = pickedUri,
       onClose = {},
-      onConfirm = { _, _, _, _ -> },
+      onConfirm = { _, _, _, _, _ -> },
   )
 }
 
 @PassesPreviews
 @Composable
 internal fun EditPassPreview() = Page { Form(initial = unlimited, pickedUri = null) }
+
+@PassesPreviews
+@Composable
+internal fun EditPassNoPurchaseDatePreview() = Page {
+  Form(initial = unlimited.copy(purchasedAtEpochMilli = null), pickedUri = null)
+}
 
 @PassesPreviews
 @Composable
