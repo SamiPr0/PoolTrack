@@ -21,14 +21,17 @@ export const REQUIRED_CHECKS = ["Always-on checks", "Tests", "Firestore rules te
 export const MAX_CHANGED_LINES = 1000
 export const ACTIONS = { READY: "ready", DRAFT: "draft", NONE: "none" }
 
+/** The most items GitHub returns in one page. */
+const PAGE_SIZE = 100
+
 const PULL_REQUEST_QUERY = `
 query($owner: String!, $name: String!, $number: Int!) {
   repository(owner: $owner, name: $name) {
     pullRequest(number: $number) {
       id isDraft baseRefName additions deletions
-      labels(first: 100) { nodes { name } }
+      labels(first: ${PAGE_SIZE}) { nodes { name } }
       closingIssuesReferences(first: 1) { totalCount }
-      commits(last: 1) { nodes { commit { statusCheckRollup { contexts(first: 100) { nodes {
+      commits(last: 1) { nodes { commit { statusCheckRollup { contexts(first: ${PAGE_SIZE}) { nodes {
         __typename
         ... on CheckRun { name status conclusion summary }
       } } } } } }

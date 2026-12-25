@@ -16,16 +16,27 @@ import { fileURLToPath } from "node:url"
 export const DEFAULT_REPORT = "app/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml"
 export const DEFAULT_THRESHOLD = 90
 const SOURCE_ROOT = "app/src/main/java/"
+// The prefixes of a diff's "+++ b/<path>" line.
+const NEW_FILE_MARKER = "+++ "
+const NEW_FILE_PREFIX = "b/"
+const FULL_COVERAGE_PERCENT = 100
+const PERCENT_DECIMALS = 2
+const PERCENT_SCALE = 10 ** PERCENT_DECIMALS
+/** Absorbs floating-point error before rounding down. */
+const ROUNDING_TOLERANCE = 1e-9
+const BYTES_PER_MIB = 1024 * 1024
+/** Room for the output of `git diff` on a large pull request. */
+const DIFF_BUFFER_BYTES = 256 * BYTES_PER_MIB
 
 /** Lines added or changed per file, from the output of `git diff -U0`: path -> sorted line numbers. */
 export function parseChangedLines(diff) {
   const changed = new Map()
   let current = null
   for (const line of diff.split("\n")) {
-    if (line.startsWith("+++ ")) {
-      const target = line.slice(4).trim()
+    if (line.startsWith(NEW_FILE_MARKER)) {
+      const target = line.slice(NEW_FILE_MARKER.length).trim()
       // "/dev/null" is a deleted file: it has no added lines.
-      current = target.startsWith("b/") ? target.slice(2) : null
+      current = target.startsWith(NEW_FILE_PREFIX) ? target.slice(NEW_FILE_PREFIX.length) : null
       continue
     }
     const hunk = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/.exec(line)
@@ -94,7 +105,7 @@ export function computeDiffCoverage(changed, report) {
     }
     if (missing.length > 0) misses.push({ path, lines: missing })
   }
-  const percent = total === 0 ? 100 : (100 * covered) / total
+  const percent = total === 0 ? FULL_COVERAGE_PERCENT : (FULL_COVERAGE_PERCENT * covered) / total
   return { covered, total, percent, misses, unreported }
 }
 
@@ -111,7 +122,9 @@ export function formatResult(result, threshold) {
     return { ok: unreported.length === 0, text: out.join("\n") }
   }
   // Rounded down, so a failing 89.996% is not shown as 90.00%.
-  const percent = (Math.floor(result.percent * 100 + 1e-9) / 100).toFixed(2)
+  const percent = (Math.floor(result.percent * PERCENT_SCALE + ROUNDING_TOLERANCE) / PERCENT_SCALE).toFixed(
+    PERCENT_DECIMALS,
+  )
   const ok = result.percent >= threshold && unreported.length === 0
   out.push(`Branch coverage of new code: ${percent}% (${result.covered}/${result.total} branches).`)
   if (result.misses.length > 0) {
@@ -148,7 +161,7 @@ export function readDiff(base, cwd = process.cwd()) {
   return execFileSync(
     "git",
     ["-c", "core.quotepath=false", "diff", "-U0", "--no-color", `${base}...HEAD`, "--", "*.kt"],
-    { cwd, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 },
+    { cwd, encoding: "utf8", maxBuffer: DIFF_BUFFER_BYTES },
   )
 }
 

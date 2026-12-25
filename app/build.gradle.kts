@@ -14,9 +14,12 @@ plugins {
 // (v<versionName>), so versionCode is derived from it: 1.2.3 -> 10203.
 val appVersionName = "2.0.1"
 
+/** Each of minor and patch takes two digits of the versionCode. */
+val PARTS_PER_VERSION_LEVEL = 100
+
 fun versionCodeOf(versionName: String): Int {
   val (major, minor, patch) = versionName.split('.').map(String::toInt)
-  return major * 10_000 + minor * 100 + patch
+  return (major * PARTS_PER_VERSION_LEVEL + minor) * PARTS_PER_VERSION_LEVEL + patch
 }
 
 android {
@@ -141,6 +144,9 @@ dependencies {
   androidTestImplementation(libs.androidx.ui.test.junit4)
 }
 
+val minimumLineCoverage = "0.80".toBigDecimal()
+val minimumBranchCoverage = "0.90".toBigDecimal()
+
 // Fails when line coverage of the unit tests is below 80% or branch coverage is below 90%. Part of
 // `check`.
 // Compose singletons, R and BuildConfig are generated, so they are excluded.
@@ -172,13 +178,13 @@ tasks.register<JacocoCoverageVerification>("coverageVerification") {
     rule {
       limit {
         counter = "LINE"
-        minimum = "0.80".toBigDecimal()
+        minimum = minimumLineCoverage
       }
     }
     rule {
       limit {
         counter = "BRANCH"
-        minimum = "0.90".toBigDecimal()
+        minimum = minimumBranchCoverage
       }
     }
   }

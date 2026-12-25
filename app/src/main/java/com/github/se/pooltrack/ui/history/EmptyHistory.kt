@@ -17,8 +17,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.components.PoolPageHeader
-import com.github.se.pooltrack.ui.history.list.ArrowDownwardIcon
-import com.github.se.pooltrack.ui.history.list.CalendarTodayIcon
+import com.github.se.pooltrack.ui.icons.ArrowDownwardIcon
+import com.github.se.pooltrack.ui.icons.CalendarTodayIcon
 import com.github.se.pooltrack.ui.theme.spacing
 
 /** The page header of the Figma `History` frames: the title and the account avatar. */
