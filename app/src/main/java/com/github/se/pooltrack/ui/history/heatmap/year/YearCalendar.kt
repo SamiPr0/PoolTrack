@@ -93,42 +93,14 @@ fun YearCalendar(
   LaunchedEffect(year) { onYearChanged(year) }
 
   Column(modifier = modifier.fillMaxWidth().testTag(YearCalendarTestTags.CALENDAR)) {
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-      Column(modifier = Modifier.weight(1f)) {
-        Text(
-            text = year.toString(),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.testTag(YearCalendarTestTags.TITLE),
-        )
-        Text(
-            text = distanceOrNone(monthMeters.filterKeys { it.year == year }.values.sum()),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-      }
-      IconButton(
-          onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) } },
-          enabled = pagerState.currentPage > 0,
-          modifier = Modifier.testTag(YearCalendarTestTags.PREVIOUS),
-      ) {
-        Icon(
-            Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-            contentDescription = "Previous year",
-            modifier = Modifier.size(NAV_ICON_SIZE),
-        )
-      }
-      IconButton(
-          onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) } },
-          enabled = pagerState.currentPage < years.lastIndex,
-          modifier = Modifier.testTag(YearCalendarTestTags.NEXT),
-      ) {
-        Icon(
-            Icons.AutoMirrored.Filled.KeyboardArrowRight,
-            contentDescription = "Next year",
-            modifier = Modifier.size(NAV_ICON_SIZE),
-        )
-      }
-    }
+    YearHeader(
+        year = year,
+        meters = monthMeters.filterKeys { it.year == year }.values.sum(),
+        canGoBack = pagerState.currentPage > 0,
+        canGoForward = pagerState.currentPage < years.lastIndex,
+        onBack = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) } },
+        onForward = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) } },
+    )
 
     HorizontalPager(
         state = pagerState,
@@ -138,20 +110,80 @@ fun YearCalendar(
           remember(years[page], monthCounts, today, maxCount) {
             buildYearTiles(years[page], monthCounts, today, maxCount)
           }
-      Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)) {
-        tiles.chunked(COLUMNS).forEach { rowTiles ->
-          Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)) {
-            rowTiles.forEach { tile ->
-              MonthTileCell(
-                  tile = tile,
-                  meters = monthMeters[tile.month] ?: 0,
-                  today = today,
-                  locale = locale,
-                  onClick = { onMonthClick(tile.month) },
-                  modifier = Modifier.weight(1f),
-              )
-            }
-          }
+      MonthTileGrid(tiles, monthMeters, today, locale, onMonthClick)
+    }
+  }
+}
+
+/** The year and its distance, with the previous and next buttons. */
+@Composable
+private fun YearHeader(
+    year: Int,
+    meters: Int,
+    canGoBack: Boolean,
+    canGoForward: Boolean,
+    onBack: () -> Unit,
+    onForward: () -> Unit,
+) {
+  Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Column(modifier = Modifier.weight(1f)) {
+      Text(
+          text = year.toString(),
+          style = MaterialTheme.typography.titleLarge,
+          modifier = Modifier.testTag(YearCalendarTestTags.TITLE),
+      )
+      Text(
+          text = distanceOrNone(meters),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+    IconButton(
+        onClick = onBack,
+        enabled = canGoBack,
+        modifier = Modifier.testTag(YearCalendarTestTags.PREVIOUS),
+    ) {
+      Icon(
+          Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+          contentDescription = "Previous year",
+          modifier = Modifier.size(NAV_ICON_SIZE),
+      )
+    }
+    IconButton(
+        onClick = onForward,
+        enabled = canGoForward,
+        modifier = Modifier.testTag(YearCalendarTestTags.NEXT),
+    ) {
+      Icon(
+          Icons.AutoMirrored.Filled.KeyboardArrowRight,
+          contentDescription = "Next year",
+          modifier = Modifier.size(NAV_ICON_SIZE),
+      )
+    }
+  }
+}
+
+/** The twelve months of a year, [COLUMNS] to a row. */
+@Composable
+private fun MonthTileGrid(
+    tiles: List<MonthTile>,
+    monthMeters: Map<YearMonth, Int>,
+    today: LocalDate,
+    locale: Locale,
+    onMonthClick: (YearMonth) -> Unit,
+) {
+  Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)) {
+    tiles.chunked(COLUMNS).forEach { rowTiles ->
+      Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)) {
+        rowTiles.forEach { tile ->
+          MonthTileCell(
+              tile = tile,
+              meters = monthMeters[tile.month] ?: 0,
+              today = today,
+              locale = locale,
+              onClick = { onMonthClick(tile.month) },
+              modifier = Modifier.weight(1f),
+          )
         }
       }
     }
