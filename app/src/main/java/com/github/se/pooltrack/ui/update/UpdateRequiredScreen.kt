@@ -34,6 +34,8 @@ import com.github.se.pooltrack.model.update.AppUpdate
 import com.github.se.pooltrack.ui.components.PoolButton
 import com.github.se.pooltrack.ui.components.PoolButtonStyle
 import com.github.se.pooltrack.ui.components.poolGlows
+import com.github.se.pooltrack.ui.icons.ErrorIcon
+import com.github.se.pooltrack.ui.icons.GiftIcon
 import com.github.se.pooltrack.ui.theme.spacing
 import java.util.Locale
 

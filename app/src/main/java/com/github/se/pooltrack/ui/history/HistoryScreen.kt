@@ -44,8 +44,6 @@ import com.github.se.pooltrack.ui.history.entry.LinkBanner
 import com.github.se.pooltrack.ui.history.heatmap.HistoryOverview
 import com.github.se.pooltrack.ui.history.heatmap.entryCountsByDay
 import com.github.se.pooltrack.ui.history.heatmap.entryMetersByDay
-import com.github.se.pooltrack.ui.history.list.ArrowDownwardIcon
-import com.github.se.pooltrack.ui.history.list.CalendarTodayIcon
 import com.github.se.pooltrack.ui.history.list.HistoryEntryRow
 import com.github.se.pooltrack.ui.history.list.HistoryRow
 import com.github.se.pooltrack.ui.history.list.WeekHeader
@@ -54,6 +52,8 @@ import com.github.se.pooltrack.ui.history.list.entryRowTexts
 import com.github.se.pooltrack.ui.history.list.indexOfDay
 import com.github.se.pooltrack.ui.history.list.pinnedState
 import com.github.se.pooltrack.ui.history.list.weekLabel
+import com.github.se.pooltrack.ui.icons.ArrowDownwardIcon
+import com.github.se.pooltrack.ui.icons.CalendarTodayIcon
 import com.github.se.pooltrack.ui.navigation.BottomNavigationMenu
 import com.github.se.pooltrack.ui.navigation.NavigationActions
 import com.github.se.pooltrack.ui.navigation.Tab
