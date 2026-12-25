@@ -32,6 +32,24 @@ sonar {
 allprojects {
     dependencyLocking { lockAllConfigurations() }
 
+    // Fetches every dependency file ahead of the checks, so that CI can retry this step alone.
+    tasks.register("downloadDependencies") {
+        group = "build setup"
+        description = "Downloads the files of every dependency."
+        notCompatibleWithConfigurationCache("Resolves configurations at execution time")
+        doLast {
+            configurations
+                .filter { it.isCanBeResolved }
+                .forEach { configuration ->
+                    // Project dependencies are built, not downloaded.
+                    configuration.incoming
+                        .artifactView { componentFilter { it is ModuleComponentIdentifier } }
+                        .files
+                        .files
+                }
+        }
+    }
+
     tasks.register("resolveAndLockAll") {
         group = "verification"
         description = "Resolves every configuration to regenerate the dependency lockfiles."
