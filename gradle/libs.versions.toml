@@ -26,6 +26,8 @@ workRuntime = "2.12.0"
 # Testing Unit
 junit = "4.13.2"
 robolectric = "4.16.1"
+# The framework jar for the targetSdk (36). Each Robolectric version expects one exact build.
+robolectricAndroidAll = "16-robolectric-13921718-i7"
 mockk = "1.14.11"
 kotlinxCoroutines = "1.11.0"
 
@@ -63,6 +65,7 @@ androidx-work-testing = { module = "androidx.work:work-testing", version.ref = "
 googleid = { module = "com.google.android.libraries.identity.googleid:googleid", version.ref = "googleid" }
 junit = { module = "junit:junit", version.ref = "junit" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+robolectric-android-all = { module = "org.robolectric:android-all-instrumented", version.ref = "robolectricAndroidAll" }
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
 
