@@ -5,6 +5,7 @@ import com.github.se.pooltrack.model.auth.AuthRepositoryProvider
 import com.github.se.pooltrack.utils.FakeAuthRepository
 import com.github.se.pooltrack.utils.FakeSubscriptionRepository
 import com.github.se.pooltrack.utils.FirebaseTestApp
+import com.github.se.pooltrack.utils.repositoryOrNull
 import org.junit.After
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -28,32 +29,18 @@ class SubscriptionRepositoryProviderTest {
     FirebaseTestApp.ensureInitialized(RuntimeEnvironment.getApplication())
     previousAuth = AuthRepositoryProvider.repository
     AuthRepositoryProvider.repository = auth
-    previous = currentRepository()
+    previous = SubscriptionRepositoryProvider.repositoryOrNull as? SubscriptionRepository
   }
 
   @After
   fun tearDown() {
-    setRepository(previous)
+    SubscriptionRepositoryProvider.repositoryOrNull = previous
     AuthRepositoryProvider.repository = previousAuth
-  }
-
-  // `repository` is a lateinit, so the only way to put the singleton back into its "never
-  // initialised" state is through its backing field.
-  private fun field() =
-      SubscriptionRepositoryProvider::class.java.getDeclaredField("repository").apply {
-        isAccessible = true
-      }
-
-  private fun currentRepository() =
-      field().get(SubscriptionRepositoryProvider) as? SubscriptionRepository
-
-  private fun setRepository(repository: SubscriptionRepository?) {
-    field().set(SubscriptionRepositoryProvider, repository)
   }
 
   @Test
   fun init_createsFirestoreRepository_whenNoneWasSet() {
-    setRepository(null)
+    SubscriptionRepositoryProvider.repositoryOrNull = null
 
     SubscriptionRepositoryProvider.init(RuntimeEnvironment.getApplication())
 

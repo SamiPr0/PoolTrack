@@ -1,14 +1,9 @@
 package com.github.se.pooltrack.ui.home.stats
 
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.PixelMap
-import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.toPixelMap
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
+import com.github.se.pooltrack.utils.drawToBitmap
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,24 +27,16 @@ private const val MIDDLE_ROW = 22
 class LaneDrawingTest {
 
   private fun draw(progress: Float): PixelMap =
-      ImageBitmap(WIDTH, HEIGHT)
-          .also { bitmap ->
-            CanvasDrawScope().draw(
-                Density(1f),
-                LayoutDirection.Ltr,
-                Canvas(bitmap),
-                Size(WIDTH.toFloat(), HEIGHT.toFloat()),
-            ) {
-              drawLane(
-                  progress = progress,
-                  water = Color.Blue,
-                  background = Color.Black,
-                  ink = Color.White,
-                  red = Color.Red,
-                  white = Color.Green,
-                  outline = Color.Yellow,
-              )
-            }
+      drawToBitmap(WIDTH, HEIGHT) {
+            drawLane(
+                progress = progress,
+                water = Color.Blue,
+                background = Color.Black,
+                ink = Color.White,
+                red = Color.Red,
+                white = Color.Green,
+                outline = Color.Yellow,
+            )
           }
           .toPixelMap()
 
