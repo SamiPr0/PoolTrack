@@ -39,6 +39,8 @@ import com.github.se.pooltrack.ui.account.AccountViewModel
 import com.github.se.pooltrack.ui.navigation.NavigationActions
 import com.github.se.pooltrack.ui.navigation.NavigationTestTags
 import com.github.se.pooltrack.ui.navigation.Screen
+import com.github.se.pooltrack.ui.subscription.passes.EmptyAddCard
+import com.github.se.pooltrack.ui.subscription.passes.NoActivePass
 import com.github.se.pooltrack.ui.theme.PoolTrackTheme
 import com.github.se.pooltrack.utils.FakeAuthRepository
 import com.github.se.pooltrack.utils.FakeEntryRepository
