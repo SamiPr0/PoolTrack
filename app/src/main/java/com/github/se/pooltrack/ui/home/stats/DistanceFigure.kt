@@ -14,15 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import com.github.se.pooltrack.ui.theme.PillShape
 import com.github.se.pooltrack.ui.theme.spacing
-import java.util.Locale
-
-/** "7.4": [km] with one decimal. */
-fun formatKm(km: Double, locale: Locale = Locale.getDefault()): String =
-    String.format(locale, "%.1f", km)
-
-/** "1.25": [meters] in km with two decimals. */
-fun formatSwimKm(meters: Int, locale: Locale = Locale.getDefault()): String =
-    String.format(locale, "%.2f", meters / 1000.0)
 
 /**
  * The big distance of a card: a gold [label], the [value] with its [unit] and, when there is one, a

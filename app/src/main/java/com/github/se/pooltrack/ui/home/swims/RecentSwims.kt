@@ -17,9 +17,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import com.github.se.pooltrack.ui.components.PoolCard
+import com.github.se.pooltrack.ui.format.formatSwimKm
 import com.github.se.pooltrack.ui.home.SwimTileSize
 import com.github.se.pooltrack.ui.home.state.RecentSwim
-import com.github.se.pooltrack.ui.home.stats.formatSwimKm
 import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.spacing
 import java.time.ZoneId

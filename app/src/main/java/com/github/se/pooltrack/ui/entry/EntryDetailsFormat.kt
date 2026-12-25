@@ -2,7 +2,7 @@ package com.github.se.pooltrack.ui.entry
 
 import android.text.format.DateFormat
 import com.github.se.pooltrack.model.entry.timestamp
-import com.github.se.pooltrack.model.swim.METERS_PER_KM
+import com.github.se.pooltrack.ui.format.formatSwimKm
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -26,7 +26,7 @@ internal fun swimAmount(details: EntryDetails, locale: Locale): SwimAmount =
     when {
       details.entry.swimDistanceMeters != null ->
           SwimAmount(
-              String.format(locale, "%.2f", details.entry.swimDistanceMeters / METERS_PER_KM),
+              formatSwimKm(details.entry.swimDistanceMeters, locale),
               KM_UNIT,
               "swum",
           )

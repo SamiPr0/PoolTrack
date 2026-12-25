@@ -6,6 +6,7 @@ import com.github.se.pooltrack.model.entry.Entry
 import com.github.se.pooltrack.model.entry.EntryRepository
 import com.github.se.pooltrack.model.entry.EntryRepositoryProvider
 import com.github.se.pooltrack.model.entry.timestamp
+import com.github.se.pooltrack.model.swim.digitsOnly
 import com.github.se.pooltrack.model.swim.parseSwimDistance
 import com.github.se.pooltrack.model.swim.remainingCancelWindow
 import java.time.Duration
@@ -96,7 +97,7 @@ class PoolStayViewModel(
 
   /** Updates the typed distance, dropping anything but digits. */
   fun onDistanceChanged(text: String) {
-    _distanceInput.value = text.filter { it in '0'..'9' }.take(MAX_INPUT_LENGTH)
+    _distanceInput.value = digitsOnly(text, MAX_INPUT_LENGTH)
   }
 
   /**

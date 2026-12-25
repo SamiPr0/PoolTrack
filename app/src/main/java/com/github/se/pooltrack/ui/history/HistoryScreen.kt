@@ -103,7 +103,7 @@ fun HistoryScreen(
   var highlightedDate by remember { mutableStateOf<LocalDate?>(null) }
   // Remembered across openings, so adding several entries from the same day takes one tap each.
   var lastAddedDate by remember { mutableStateOf(LocalDate.now(ZONE)) }
-  var lastAddedTime by remember { mutableStateOf(LocalTime.of(12, 0)) }
+  var lastAddedTime by remember { mutableStateOf(LocalTime.NOON) }
   val addResult by viewModel.addPastEntryResult.collectAsState()
   val snackbarHostState = remember { SnackbarHostState() }
   val scope = rememberCoroutineScope()
@@ -196,7 +196,7 @@ fun HistoryScreen(
             remember(entries, firstDayOfWeek) { buildHistoryRows(entries, firstDayOfWeek, ZONE) }
         val headerClearance = with(LocalDensity.current) { STICKY_HEADER_CLEARANCE.roundToPx() }
         // The header and the overview, then the link banner when it shows, come before the rows.
-        val leadingItems = 2 + (if (linkSuggestions.isEmpty()) 0 else 1)
+        val leadingItems = HEADER_AND_OVERVIEW_ITEMS + (if (linkSuggestions.isEmpty()) 0 else 1)
 
         // A picked day stays highlighted for a moment, so the eye can find its row.
         LaunchedEffect(highlightedDate) {
@@ -320,6 +320,8 @@ internal fun dayLabel(day: LocalDate, today: LocalDate): String =
 internal fun linkedMessage(count: Int): String =
     if (count == 1) "1 entry linked" else "$count entries linked"
 
+/** The list items above the rows that are always there. */
+private const val HEADER_AND_OVERVIEW_ITEMS = 2
 /** How long a day picked in the calendar keeps its row tinted. */
 private const val HIGHLIGHT_MILLIS = 2_500L
 

@@ -24,9 +24,14 @@ const val SWIM_DISTANCE_ERROR = "Enter a distance between 1 and $MAX_SWIM_DISTAN
 fun parseSwimDistance(input: String): Int? =
     input
         .trim()
-        .takeIf { it.isNotEmpty() && it.all { c -> c in '0'..'9' } }
+        .takeIf { it.isNotEmpty() && it.all(::isAsciiDigit) }
         ?.toIntOrNull()
         ?.takeIf { it in 1..MAX_SWIM_DISTANCE_METERS }
+
+private fun isAsciiDigit(char: Char) = char in '0'..'9'
+
+/** What the distance fields keep of [text]: its digits, at most [maxLength] of them. */
+fun digitsOnly(text: String, maxLength: Int): String = text.filter(::isAsciiDigit).take(maxLength)
 
 /** Metres in a kilometre, to show distances in km. */
 const val METERS_PER_KM = 1000.0

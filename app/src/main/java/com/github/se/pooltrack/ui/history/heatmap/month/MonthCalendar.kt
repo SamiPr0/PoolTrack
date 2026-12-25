@@ -34,13 +34,14 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.format.formatTotalDistance
+import com.github.se.pooltrack.ui.history.heatmap.DAYS_PER_WEEK
 import com.github.se.pooltrack.ui.history.heatmap.DayTileShape
 import com.github.se.pooltrack.ui.history.heatmap.FUTURE_ALPHA
 import com.github.se.pooltrack.ui.history.heatmap.MAX_LEVEL
 import com.github.se.pooltrack.ui.history.heatmap.NAV_ICON_SIZE
 import com.github.se.pooltrack.ui.history.heatmap.entryCountsByDay
 import com.github.se.pooltrack.ui.history.heatmap.entryMetersByDay
-import com.github.se.pooltrack.ui.history.list.formatTotalDistance
 import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.poolColors
 import com.github.se.pooltrack.ui.theme.spacing
@@ -171,7 +172,7 @@ fun MonthCalendar(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(GRID_GAP),
     ) {
-      (0 until 7).forEach { offset ->
+      (0 until DAYS_PER_WEEK).forEach { offset ->
         Text(
             text = firstDayOfWeek.plus(offset.toLong()).getDisplayName(TextStyle.NARROW, locale),
             style = MaterialTheme.typography.labelMedium,
@@ -200,7 +201,7 @@ fun MonthCalendar(
               modifier = Modifier.fillMaxWidth(),
               horizontalArrangement = Arrangement.spacedBy(GRID_GAP),
           ) {
-            (0 until 7).forEach { column ->
+            (0 until DAYS_PER_WEEK).forEach { column ->
               val day = week[column]
               Box(modifier = Modifier.weight(1f).height(DAY_TILE_HEIGHT)) {
                 if (day != null) {

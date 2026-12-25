@@ -5,6 +5,9 @@ import com.github.se.pooltrack.model.entry.timestamp
 import java.time.LocalDate
 import java.time.ZoneId
 
+/** The columns of a week in the calendars. */
+internal const val DAYS_PER_WEEK = 7
+
 /** Number of intensity steps above "no visit"; levels run from 0 (none) to [MAX_LEVEL]. */
 const val MAX_LEVEL = 4
 

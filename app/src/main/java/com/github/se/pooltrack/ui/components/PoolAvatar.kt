@@ -13,6 +13,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.theme.PillShape
 
+private val AvatarSize = 40.dp
+
 /**
  * The round profile avatar showing the user's [initial]. Mirrors the `Avatar / Profile` component
  * of the v2 Figma file. Pass [onClick] to make it open the account.
@@ -25,7 +27,7 @@ fun PoolAvatar(
     description: String = "Profile",
 ) {
   val scheme = MaterialTheme.colorScheme
-  val look = Modifier.size(40.dp).semantics { contentDescription = description }
+  val look = Modifier.size(AvatarSize).semantics { contentDescription = description }
   val content: @Composable () -> Unit = {
     Box(contentAlignment = Alignment.Center) {
       Text(

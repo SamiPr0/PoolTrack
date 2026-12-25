@@ -14,17 +14,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.theme.PoolTrackTheme
 import com.github.se.pooltrack.ui.theme.spacing
 
 /** Every base component in one column, to compare Light and Dark side by side in Android Studio. */
+private const val GLOW_PAGE_HEIGHT_DP = 640
+
 @Composable
 private fun ComponentsSheet() {
   Surface {
     Column(
-        modifier = Modifier.padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.padding(MaterialTheme.spacing.lg),
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
     ) {
       PoolTopBar(title = "Your pass", onLeadingClick = {}) { PoolAvatar(initial = "S") }
       SectionHeader(title = "Recent swims", trailing = "This week")
@@ -60,8 +61,8 @@ private fun ComponentsDarkPreview() {
 private fun GlowPageSheet() {
   PoolGlowBackground {
     Column(
-        modifier = Modifier.padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.padding(MaterialTheme.spacing.lg),
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
     ) {
       PoolTopBar(title = "Your pass", onLeadingClick = {}, centered = true)
       PoolTopBar(title = "Passes", onLeadingClick = {}, centered = true) {
@@ -77,13 +78,13 @@ private fun GlowPageSheet() {
   }
 }
 
-@Preview(name = "Glow page Light", showBackground = true, heightDp = 640)
+@Preview(name = "Glow page Light", showBackground = true, heightDp = GLOW_PAGE_HEIGHT_DP)
 @Composable
 internal fun GlowPageLightPreview() {
   PoolTrackTheme(darkTheme = false) { GlowPageSheet() }
 }
 
-@Preview(name = "Glow page Dark", showBackground = true, heightDp = 640)
+@Preview(name = "Glow page Dark", showBackground = true, heightDp = GLOW_PAGE_HEIGHT_DP)
 @Composable
 internal fun GlowPageDarkPreview() {
   PoolTrackTheme(darkTheme = true) { GlowPageSheet() }

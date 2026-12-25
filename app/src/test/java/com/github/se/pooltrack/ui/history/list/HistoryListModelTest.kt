@@ -1,6 +1,8 @@
 package com.github.se.pooltrack.ui.history.list
 
 import com.github.se.pooltrack.model.entry.Entry
+import com.github.se.pooltrack.ui.format.formatEntryDistance
+import com.github.se.pooltrack.ui.format.formatTotalDistance
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneId

@@ -81,12 +81,8 @@ private val DEPTH_STEPS = listOf(0.25f, 0.5f, 0.75f)
 fun waterDepthFor(scrolled: Int, max: Int): WaterDepth {
   if (max <= 0 || scrolled <= 0) return WaterDepth.Surface
   val fraction = scrolled.toFloat() / max
-  return when (DEPTH_STEPS.count { fraction >= it }) {
-    0 -> WaterDepth.Surface
-    1 -> WaterDepth.Shallow
-    2 -> WaterDepth.Deep
-    else -> WaterDepth.Abyss
-  }
+  // One step deeper for every threshold passed; the depths are declared from the surface down.
+  return WaterDepth.entries[DEPTH_STEPS.count { fraction >= it }]
 }
 
 private val BottomClearance = 92.dp

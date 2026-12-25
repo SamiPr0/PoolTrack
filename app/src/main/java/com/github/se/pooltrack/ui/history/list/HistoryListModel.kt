@@ -2,10 +2,10 @@ package com.github.se.pooltrack.ui.history.list
 
 import com.github.se.pooltrack.model.entry.Entry
 import com.github.se.pooltrack.model.entry.timestamp
+import com.github.se.pooltrack.ui.format.formatEntryDistance
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneId
-import java.util.Locale
 
 /** One line of the history list below the overview card. */
 sealed interface HistoryRow {
@@ -82,11 +82,3 @@ fun entryRowTexts(entry: Entry, time: String): EntryRowTexts {
   val distance = entry.swimDistanceMeters?.let { formatEntryDistance(it) }
   return if (distance != null) EntryRowTexts(distance, time) else EntryRowTexts(time, null)
 }
-
-/** "850 m" under a kilometre, otherwise kilometres with one decimal ("4.2 km"). */
-fun formatTotalDistance(meters: Int, locale: Locale = Locale.getDefault()): String =
-    if (meters < 1000) "$meters m" else String.format(locale, "%.1f km", meters / 1000.0)
-
-/** A swim's distance as the History row shows it: kilometres with two decimals ("1.25 km"). */
-fun formatEntryDistance(meters: Int, locale: Locale = Locale.getDefault()): String =
-    String.format(locale, "%.2f km", meters / 1000.0)

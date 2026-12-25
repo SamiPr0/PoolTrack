@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.components.MEDIUM_PHONE
 import com.github.se.pooltrack.ui.components.PoolAvatar
 import com.github.se.pooltrack.ui.components.PoolGlowBackground
 import com.github.se.pooltrack.ui.components.PoolSnackbar
@@ -32,7 +33,8 @@ import java.time.YearMonth
 // Previews of the History views of the v2 Figma file, to review in Android Studio. They use fixed
 // sample data and need no ViewModel: open this file and use the Preview panel (Light and Dark).
 
-private const val PHONE = "spec:width=411dp,height=914dp"
+private const val THIS_WEEK_METERS = 3_100
+private const val LAST_WEEK_METERS = 4_000
 private val Today: LocalDate = LocalDate.of(2026, 11, 12)
 private val Monday = DayOfWeek.MONDAY
 /** The sample row shown tinted, as after picking its day in the calendar. */
@@ -81,7 +83,7 @@ private fun PreviewList(banner: @Composable () -> Unit) {
         onDayClick = {},
     )
     banner()
-    WeekHeader(label = "This week", meters = 3_100)
+    WeekHeader(label = "This week", meters = THIS_WEEK_METERS)
     Rows.forEach { (day, primary, secondary) ->
       HistoryEntryRow(
           day = day,
@@ -124,7 +126,7 @@ internal fun MonthView() =
       Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.lg)) {
         PreviewHeader()
         MonthCalendar(
-            months = listOf(YearMonth.of(2026, 10), YearMonth.of(2026, 11)),
+            months = listOf(YearMonth.from(Today).minusMonths(1), YearMonth.from(Today)),
             countsByDay = Counts,
             metersByDay = Meters,
             today = Today,
@@ -141,7 +143,7 @@ internal fun YearView() =
       Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.lg)) {
         PreviewHeader()
         YearCalendar(
-            years = listOf(2026),
+            years = listOf(Today.year),
             countsByDay = Counts,
             metersByDay = Meters,
             today = Today,
@@ -154,10 +156,10 @@ internal fun YearView() =
 internal fun ScrolledView() =
     PreviewPage(false, {}) {
       Column {
-        WeekHeader(label = "Last week", meters = 4_000, pinned = true)
+        WeekHeader(label = "Last week", meters = LAST_WEEK_METERS, pinned = true)
         Rows.forEach { (day, primary, secondary) ->
           HistoryEntryRow(
-              day = day.minusDays(7),
+              day = day.minusWeeks(1),
               isToday = false,
               texts = EntryRowTexts(primary, secondary),
               highlighted = false,
@@ -191,59 +193,59 @@ internal fun EntryAddedView() =
       PreviewList {}
     }
 
-@Preview(name = "Default - Light", device = PHONE)
+@Preview(name = "Default - Light", device = MEDIUM_PHONE)
 @Composable
 private fun DefaultLight() = PoolTrackTheme(darkTheme = false) { DefaultView() }
 
-@Preview(name = "Default - Dark", device = PHONE)
+@Preview(name = "Default - Dark", device = MEDIUM_PHONE)
 @Composable
 private fun DefaultDark() = PoolTrackTheme(darkTheme = true) { DefaultView() }
 
-@Preview(name = "Link banner - Light", device = PHONE)
+@Preview(name = "Link banner - Light", device = MEDIUM_PHONE)
 @Composable
 private fun LinkBannerLight() = PoolTrackTheme(darkTheme = false) { LinkBannerView() }
 
-@Preview(name = "Link banner - Dark", device = PHONE)
+@Preview(name = "Link banner - Dark", device = MEDIUM_PHONE)
 @Composable
 private fun LinkBannerDark() = PoolTrackTheme(darkTheme = true) { LinkBannerView() }
 
-@Preview(name = "Calendar month - Light", device = PHONE)
+@Preview(name = "Calendar month - Light", device = MEDIUM_PHONE)
 @Composable
 private fun MonthLight() = PoolTrackTheme(darkTheme = false) { MonthView() }
 
-@Preview(name = "Calendar month - Dark", device = PHONE)
+@Preview(name = "Calendar month - Dark", device = MEDIUM_PHONE)
 @Composable
 private fun MonthDark() = PoolTrackTheme(darkTheme = true) { MonthView() }
 
-@Preview(name = "Calendar year - Light", device = PHONE)
+@Preview(name = "Calendar year - Light", device = MEDIUM_PHONE)
 @Composable
 private fun YearLight() = PoolTrackTheme(darkTheme = false) { YearView() }
 
-@Preview(name = "Calendar year - Dark", device = PHONE)
+@Preview(name = "Calendar year - Dark", device = MEDIUM_PHONE)
 @Composable
 private fun YearDark() = PoolTrackTheme(darkTheme = true) { YearView() }
 
-@Preview(name = "Scrolled - Light", device = PHONE)
+@Preview(name = "Scrolled - Light", device = MEDIUM_PHONE)
 @Composable
 private fun ScrolledLight() = PoolTrackTheme(darkTheme = false) { ScrolledView() }
 
-@Preview(name = "Scrolled - Dark", device = PHONE)
+@Preview(name = "Scrolled - Dark", device = MEDIUM_PHONE)
 @Composable
 private fun ScrolledDark() = PoolTrackTheme(darkTheme = true) { ScrolledView() }
 
-@Preview(name = "Empty - Light", device = PHONE)
+@Preview(name = "Empty - Light", device = MEDIUM_PHONE)
 @Composable
 private fun EmptyLight() = PoolTrackTheme(darkTheme = false) { EmptyView() }
 
-@Preview(name = "Empty - Dark", device = PHONE)
+@Preview(name = "Empty - Dark", device = MEDIUM_PHONE)
 @Composable
 private fun EmptyDark() = PoolTrackTheme(darkTheme = true) { EmptyView() }
 
-@Preview(name = "Entry added - Light", device = PHONE)
+@Preview(name = "Entry added - Light", device = MEDIUM_PHONE)
 @Composable
 private fun EntryAddedLight() = PoolTrackTheme(darkTheme = false) { EntryAddedView() }
 
-@Preview(name = "Entry added - Dark", device = PHONE)
+@Preview(name = "Entry added - Dark", device = MEDIUM_PHONE)
 @Composable
 private fun EntryAddedDark() = PoolTrackTheme(darkTheme = true) { EntryAddedView() }
 

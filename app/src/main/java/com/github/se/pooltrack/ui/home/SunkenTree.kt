@@ -24,6 +24,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -70,6 +71,35 @@ private const val SHADOW_ALPHA = 0.55f
 
 /** The tiers are stroked with their own color, which rounds their corners. */
 private const val TIER_STROKE = 7f
+
+/** The parts of the tree, as in its Figma frame. */
+private val TreeShadow = Rect(Offset(4f, 108f), Size(96f, 14f))
+private val Trunk = Rect(Offset(39f, 96f), Size(14f, 16f))
+private val TrunkCorner = CornerRadius(3f)
+
+private data class Tier(val color: Color, val apexY: Float, val baseY: Float, val halfWidth: Float)
+
+/** Bottom one first. */
+private val Tiers =
+    listOf(
+        Tier(Pine700, apexY = 56f, baseY = 98f, halfWidth = 36f),
+        Tier(Pine600, apexY = 34f, baseY = 76f, halfWidth = 29f),
+        Tier(Pine500, apexY = 14f, baseY = 53f, halfWidth = 21f),
+    )
+
+/** An ornament by its top left corner and diameter. */
+private data class Ornament(val gold: Boolean, val x: Float, val y: Float, val diameter: Float)
+
+private val Ornaments =
+    listOf(
+        Ornament(gold = false, x = 34f, y = 44f, diameter = 7f),
+        Ornament(gold = true, x = 55f, y = 30f, diameter = 6f),
+        Ornament(gold = true, x = 26f, y = 82f, diameter = 8f),
+        Ornament(gold = false, x = 58f, y = 68f, diameter = 8f),
+        Ornament(gold = true, x = 70f, y = 88f, diameter = 7f),
+        Ornament(gold = true, x = 40f, y = 62f, diameter = 6f),
+        Ornament(gold = false, x = 44f, y = 88f, diameter = 6f),
+    )
 
 /** The five-pointed star on top: its centre and outer radius. */
 private val StarCenter = Offset(46f, 8f)
@@ -182,36 +212,28 @@ private fun rememberPulse(): State<Float> =
 
 /** The shadow on the pool floor, the trunk and the three tiers, bottom one first. */
 private fun DrawScope.drawTreeAndTrunk(background: Color) {
-  drawOval(background.copy(alpha = SHADOW_ALPHA), Offset(4f, 108f), Size(96f, 14f))
-  drawRoundRect(Gold800, Offset(39f, 96f), Size(14f, 16f), CornerRadius(3f))
-  drawTier(Pine700, apexY = 56f, baseY = 98f, halfWidth = 36f)
-  drawTier(Pine600, apexY = 34f, baseY = 76f, halfWidth = 29f)
-  drawTier(Pine500, apexY = 14f, baseY = 53f, halfWidth = 21f)
+  drawOval(background.copy(alpha = SHADOW_ALPHA), TreeShadow.topLeft, TreeShadow.size)
+  drawRoundRect(Gold800, Trunk.topLeft, Trunk.size, TrunkCorner)
+  Tiers.forEach { drawTier(it) }
 }
 
 /** One tier: a triangle on the tree's axis, with rounded corners. */
-private fun DrawScope.drawTier(color: Color, apexY: Float, baseY: Float, halfWidth: Float) {
+private fun DrawScope.drawTier(tier: Tier) {
   val path =
       Path().apply {
-        moveTo(StarCenter.x, apexY)
-        lineTo(StarCenter.x + halfWidth, baseY)
-        lineTo(StarCenter.x - halfWidth, baseY)
+        moveTo(StarCenter.x, tier.apexY)
+        lineTo(StarCenter.x + tier.halfWidth, tier.baseY)
+        lineTo(StarCenter.x - tier.halfWidth, tier.baseY)
         close()
       }
-  drawPath(path, color)
-  drawPath(path, color, style = Stroke(width = TIER_STROKE, join = StrokeJoin.Round))
+  drawPath(path, tier.color)
+  drawPath(path, tier.color, style = Stroke(width = TIER_STROKE, join = StrokeJoin.Round))
 }
 
 private fun DrawScope.drawOrnaments(gold: Color, red: Color) {
-  fun ornament(color: Color, x: Float, y: Float, diameter: Float) =
-      drawOval(color, Offset(x, y), Size(diameter, diameter))
-  ornament(red, 34f, 44f, 7f)
-  ornament(gold, 55f, 30f, 6f)
-  ornament(gold, 26f, 82f, 8f)
-  ornament(red, 58f, 68f, 8f)
-  ornament(gold, 70f, 88f, 7f)
-  ornament(gold, 40f, 62f, 6f)
-  ornament(red, 44f, 88f, 6f)
+  Ornaments.forEach {
+    drawOval(if (it.gold) gold else red, Offset(it.x, it.y), Size(it.diameter, it.diameter))
+  }
 }
 
 /** The bubbles [progress] (0 to 1) of the way up, fading as they rise. */
