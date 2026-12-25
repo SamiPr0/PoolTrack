@@ -36,6 +36,13 @@ commit them with the change:
 On a Dependabot PR, run the same command on its branch and push the result.
 Review the lockfile diff like any other code. Never edit a lockfile by hand.
 
+Robolectric runs offline, against the `android-all-instrumented` jar that Gradle downloads. When
+Robolectric or `targetSdk` changes, set `robolectricAndroidAll` in `gradle/libs.versions.toml` to
+the version the failing test names as missing.
+
+CI downloads everything before the checks (`./gradlew downloadDependencies`) and retries only the
+downloads (`scripts/retry.sh`), never a test run.
+
 Artifact checksums are pinned in `gradle/verification-metadata.xml`; a build fails on an artifact with
 no matching checksum. Read the failure before acting:
 

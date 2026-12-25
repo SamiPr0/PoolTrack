@@ -34,42 +34,15 @@ jobs:
       # key, so every action in every workflow must stay pinned.
       - name: Check actions are pinned to commit SHAs
         run: |
-          if grep -rnE '^\s*(-\s*)?uses:' .github/workflows | grep -vE '@[0-9a-f]{40}( |$)'; then
+          if grep -rnE '^\s*(-\s*)?uses:' .github/workflows .github/actions | grep -vE '@[0-9a-f]{40}( |$)|uses: \./'; then
             echo "::error::Pin the actions above to a full commit SHA, with the tag as a comment."
             exit 1
           fi
 
-      - name: Setup JDK
-        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+      - name: Set up the Android build
+        uses: ./.github/actions/setup-build
         with:
-          distribution: "temurin"
-          # The last version listed becomes JAVA_HOME. Robolectric needs 21 for SDK 36.
-          java-version: |
-            17
-            21
-
-      - name: Retrieve gradle cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
-
-      - name: Decode secrets
-        env:
-          GOOGLE_SERVICES: ${{ secrets.GOOGLE_SERVICES }}
-        run: |
-          # The google-services plugin needs this file to build, and it is kept out of the repo.
-          if [ -z "$GOOGLE_SERVICES" ]; then
-            echo "::error::GOOGLE_SERVICES secret is not set. Add app/google-services.json, base64-encoded, as a repository secret."
-            exit 1
-          fi
-          echo "$GOOGLE_SERVICES" | base64 --decode > ./app/google-services.json
-
-      - name: Grant execute permission for gradlew
-        run: |
-          chmod +x ./gradlew
+          google-services: ${{ secrets.GOOGLE_SERVICES }}
 
       - name: KTFmt Check
         run: |
@@ -117,12 +90,17 @@ jobs:
       # tests, so a compromised dependency cannot run code while installing.
       - name: Install dependencies
         run: |
-          npm ci --ignore-scripts
+          bash "$GITHUB_WORKSPACE/scripts/retry.sh" npm ci --ignore-scripts
 
       # The installed compiler, never a package downloaded on demand.
       - name: Type-check
         run: |
           ./node_modules/.bin/tsc --noEmit
+
+      # Otherwise the test run below would download it, where a failure can't be retried.
+      - name: Download the Firestore emulator
+        run: |
+          bash "$GITHUB_WORKSPACE/scripts/retry.sh" ./node_modules/.bin/firebase setup:emulators:firestore
 
       # Starts the Firestore emulator from firebase.json, runs the suite against
       # firestore.rules, and fails the job if any test fails.
@@ -134,6 +112,11 @@ jobs:
     name: Tests
     runs-on: ubuntu-latest
 
+    env:
+      EMULATOR_API_LEVEL: 34
+      EMULATOR_TARGET: google_apis
+      EMULATOR_ARCH: x86_64
+
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -141,58 +124,14 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      - name: Setup JDK
-        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+      - name: Set up the Android build
+        uses: ./.github/actions/setup-build
         with:
-          distribution: "temurin"
-          # The last version listed becomes JAVA_HOME. Robolectric needs 21 for SDK 36.
-          java-version: |
-            17
-            21
+          google-services: ${{ secrets.GOOGLE_SERVICES }}
 
-      - name: Retrieve gradle cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
-          # A version bump changes the key; fall back to the latest cache so only the changed
-          # artifacts are downloaded from Maven Central, which rate-limits (429) CI runners.
-          restore-keys: |
-            gradle-${{ runner.os }}-
-
-      - name: Decode secrets
-        env:
-          GOOGLE_SERVICES: ${{ secrets.GOOGLE_SERVICES }}
-        run: |
-          if [ -z "$GOOGLE_SERVICES" ]; then
-            echo "::error::GOOGLE_SERVICES secret is not set. Add app/google-services.json, base64-encoded, as a repository secret."
-            exit 1
-          fi
-          echo "$GOOGLE_SERVICES" | base64 --decode > ./app/google-services.json
-
-      - name: Grant execute permission for gradlew
-        run: |
-          chmod +x ./gradlew
-
-      # Maven Central sometimes answers 429 Too Many Requests to the shared runner IPs. Retry, at most
-      # twice, only when the log shows a failed download; a real test failure fails at once.
       - name: Run unit tests
-        env:
-          MAX_ATTEMPTS: 3
-          RETRY_DELAY_SECONDS: 30
         run: |
-          set -o pipefail
-          for attempt in $(seq "$MAX_ATTEMPTS"); do
-            ./gradlew testDebugUnitTest --parallel --build-cache 2>&1 | tee gradle-unit-tests.log && exit 0
-            if [ "$attempt" -lt "$MAX_ATTEMPTS" ] && grep -qE "Received status code 429|Could not GET 'https://" gradle-unit-tests.log; then
-              echo "::warning::A dependency download failed (attempt $attempt of $MAX_ATTEMPTS); retrying in ${RETRY_DELAY_SECONDS}s."
-              sleep "$RETRY_DELAY_SECONDS"
-            else
-              exit 1
-            fi
-          done
+          ./gradlew testDebugUnitTest --parallel --build-cache
 
       - name: Check coverage gate
         run: |
@@ -239,13 +178,22 @@ jobs:
           sudo rm -rf /usr/local/lib/android/sdk/ndk /usr/share/dotnet /opt/ghc /usr/local/.ghcup
           df -h /
 
+      # The emulator action downloads these itself, without retrying. Installed here first, it
+      # finds them already present.
+      - name: Download the emulator and its system image
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null
+          bash scripts/retry.sh "$SDKMANAGER" --install emulator \
+            "system-images;android-$EMULATOR_API_LEVEL;$EMULATOR_TARGET;$EMULATOR_ARCH"
+
       - name: Run instrumentation tests
         timeout-minutes: 40
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
+          api-level: ${{ env.EMULATOR_API_LEVEL }}
+          target: ${{ env.EMULATOR_TARGET }}
+          arch: ${{ env.EMULATOR_ARCH }}
           avd-name: github
           force-avd-creation: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -skin 1080x2400
