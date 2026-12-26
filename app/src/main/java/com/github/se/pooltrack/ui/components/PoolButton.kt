@@ -75,7 +75,13 @@ fun PoolButton(
   val pool = MaterialTheme.poolColors
   val haloed = if (halo && enabled) modifier.poolButtonHalo() else modifier
   val sized = haloed.height(height)
-  val label: @Composable RowScope.() -> Unit = { ButtonLabel(text, icon) }
+  val label: @Composable RowScope.() -> Unit = {
+    if (icon != null) {
+      Icon(icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+      Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+    }
+    Text(text, style = MaterialTheme.typography.titleSmall)
+  }
 
   when (style) {
     PoolButtonStyle.Primary ->
@@ -87,15 +93,6 @@ fun PoolButton(
     PoolButtonStyle.Secondary -> SecondaryButton(onClick, sized, enabled, label)
     PoolButtonStyle.Text -> QuietButton(onClick, sized, enabled, label)
   }
-}
-
-@Composable
-private fun ButtonLabel(text: String, icon: ImageVector?) {
-  if (icon != null) {
-    Icon(icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-  }
-  Text(text, style = MaterialTheme.typography.titleSmall)
 }
 
 /** A button filled with [container], for the primary, confirm and danger styles. */
