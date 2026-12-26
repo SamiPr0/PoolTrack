@@ -1,3 +1,5 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
+
 package com.github.se.pooltrack.ui.subscription
 
 import androidx.compose.foundation.layout.Column
@@ -29,6 +31,7 @@ class SubscriptionScreenChangeTest : SubscriptionScreenTestBase() {
 
   // ---------- edit ----------
 
+  /** Breaks if a saved edit keeps the old pass name or leaves the form open. */
   @Test
   fun edit_savesTheNewName_andReturnsToThePass() {
     val repo = repoWith(older, activeId = "old")
@@ -45,6 +48,7 @@ class SubscriptionScreenChangeTest : SubscriptionScreenTestBase() {
     tag(SubscriptionScreenTestTags.DETAIL_PAGE).assertIsDisplayed()
   }
 
+  /** Breaks if closing the edit form saves it or leaves the pass page. */
   @Test
   fun edit_close_changesNothing_andReturnsToThePass() {
     val repo = repoWith(older, activeId = "old")
@@ -60,6 +64,7 @@ class SubscriptionScreenChangeTest : SubscriptionScreenTestBase() {
 
   // ---------- add ----------
 
+  /** Breaks if a new pass loses its file or entry limit, or the form stays open. */
   @Test
   fun add_storesThePickedFile_andReturnsToTheList() {
     val repo = FakeSubscriptionRepository()
@@ -79,6 +84,7 @@ class SubscriptionScreenChangeTest : SubscriptionScreenTestBase() {
     tag(SubscriptionScreenTestTags.SUBSCRIPTION_LIST).assertExists()
   }
 
+  /** Breaks if closing the add form stores a pass. */
   @Test
   fun add_close_storesNothing() {
     val repo = FakeSubscriptionRepository()
@@ -91,6 +97,7 @@ class SubscriptionScreenChangeTest : SubscriptionScreenTestBase() {
     tag(SubscriptionScreenTestTags.EMPTY_ADD_BUTTON).assertIsDisplayed()
   }
 
+  /** Breaks if the add form stops previewing the picked file. */
   @Test
   fun add_previewsThePickedFile() {
     setScreen()
@@ -104,6 +111,7 @@ class SubscriptionScreenChangeTest : SubscriptionScreenTestBase() {
 
   // ---------- delete ----------
 
+  /** Breaks if deleting skips the confirmation or stops saying that entries stay. */
   @Test
   fun delete_asksForConfirmation_andSaysEntriesStay() {
     val entries =
@@ -117,6 +125,7 @@ class SubscriptionScreenChangeTest : SubscriptionScreenTestBase() {
     tag(SubscriptionScreenTestTags.DELETE_ENTRIES_NOTE).assertIsDisplayed()
   }
 
+  /** Breaks if cancelling a deletion removes the pass or leaves its page. */
   @Test
   fun delete_cancel_keepsThePass_onItsPage() {
     val repo = repoWith(older, activeId = "old")
@@ -131,6 +140,7 @@ class SubscriptionScreenChangeTest : SubscriptionScreenTestBase() {
     tag(SubscriptionScreenTestTags.CONFIRM_DELETE_BUTTON).assertDoesNotExist()
   }
 
+  /** Breaks if confirming a deletion removes another pass or does not return to the list. */
   @Test
   fun delete_confirm_removesOnlyThatPass_andShowsTheList() {
     val repo = repoWith(older, newer, activeId = "old")
@@ -145,6 +155,7 @@ class SubscriptionScreenChangeTest : SubscriptionScreenTestBase() {
     tag(SubscriptionScreenTestTags.SUBSCRIPTION_LIST).assertExists()
   }
 
+  /** Breaks if deleting the last pass does not show the empty state. */
   @Test
   fun delete_ofTheLastPass_showsTheEmptyState() {
     val repo = repoWith(older, activeId = "old")
@@ -160,6 +171,7 @@ class SubscriptionScreenChangeTest : SubscriptionScreenTestBase() {
 
   // ---------- header and navigation ----------
 
+  /** Breaks if the header loses the account avatar or its title. */
   @Test
   fun header_showsTheProfileAvatar() {
     setScreen()
@@ -168,6 +180,7 @@ class SubscriptionScreenChangeTest : SubscriptionScreenTestBase() {
     tag(NavigationTestTags.TOP_BAR_TITLE).assertTextEquals("Passes")
   }
 
+  /** Breaks if a failed sign-in from the header is not reported. */
   @Test
   fun header_signedOutAvatar_showsTheSignInErrorInASnackbar() {
     val auth =
@@ -180,6 +193,7 @@ class SubscriptionScreenChangeTest : SubscriptionScreenTestBase() {
     composeRule.onNodeWithText("No network").assertIsDisplayed()
   }
 
+  /** Breaks if a bottom tab opens the wrong destination. */
   @Test
   fun bottomBarTabs_navigateToTheirDestinations() {
     val navigation = RecordingNavigation()
@@ -191,6 +205,7 @@ class SubscriptionScreenChangeTest : SubscriptionScreenTestBase() {
     assertEquals(listOf(Screen.Home, Screen.History), navigation.destinations)
   }
 
+  /** Breaks if tapping a tab without navigation actions crashes or changes the screen. */
   @Test
   fun bottomBarTab_doesNothing_withoutNavigationActions() {
     setScreen(navigation = null)
@@ -202,6 +217,7 @@ class SubscriptionScreenChangeTest : SubscriptionScreenTestBase() {
 
   // ---------- states without their optional parameters ----------
 
+  /** Breaks if the empty states need a modifier to show their text. */
   @Test
   fun emptyAndNoActiveStates_composeWithoutAModifier() {
     composeRule.setContent {
