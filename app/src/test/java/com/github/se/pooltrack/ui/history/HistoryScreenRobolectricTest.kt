@@ -1,12 +1,10 @@
 package com.github.se.pooltrack.ui.history
 
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -15,94 +13,36 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
-import androidx.lifecycle.HasDefaultViewModelProviderFactory
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.ViewModelStore
-import androidx.lifecycle.ViewModelStoreOwner
-import androidx.lifecycle.viewmodel.CreationExtras
-import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import com.github.se.pooltrack.model.entry.Entry
 import com.github.se.pooltrack.model.entry.EntryRepositoryProvider
 import com.github.se.pooltrack.model.subscription.Subscription
 import com.github.se.pooltrack.model.subscription.repository.SubscriptionRepositoryProvider
-import com.github.se.pooltrack.ui.account.AccountButtonTestTags
-import com.github.se.pooltrack.ui.account.AccountViewModel
-import com.github.se.pooltrack.ui.history.entry.AddPastEntrySheetTestTags
-import com.github.se.pooltrack.ui.history.heatmap.HistoryOverviewTestTags
-import com.github.se.pooltrack.ui.history.heatmap.HistoryWeekStripTestTags
-import com.github.se.pooltrack.ui.history.heatmap.month.MonthCalendarTestTags
-import com.github.se.pooltrack.ui.history.heatmap.year.YearCalendarTestTags
 import com.github.se.pooltrack.ui.navigation.NavigationActions
 import com.github.se.pooltrack.ui.navigation.NavigationTestTags
 import com.github.se.pooltrack.ui.navigation.Screen
-import com.github.se.pooltrack.utils.FakeAuthRepository
 import com.github.se.pooltrack.utils.FakeEntryRepository
 import com.github.se.pooltrack.utils.FakeSubscriptionRepository
-import com.github.se.pooltrack.utils.MainDispatcherRule
 import com.github.se.pooltrack.utils.repositoryOrNull
 import io.mockk.mockk
 import io.mockk.verify
 import java.time.DayOfWeek
-import java.time.Instant
-import java.time.LocalDate
-import java.time.YearMonth
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.time.temporal.TemporalAdjusters
-import java.util.Locale
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Rule
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
+private const val MORNING_HOUR = 8
+private const val LATE_MORNING_HOUR = 9
+private const val EVENING_HOUR = 18
+private const val WEEKS_BACK = 3L
+private const val MONTHS_BACK = 2L
+private const val SHOWN_WEEKS = 2
+private const val SHOWN_ENTRIES = 3
+private const val LONG_SWIM_METERS = 1200
+private const val SHORT_SWIM_METERS = 800
+
 // A tall screen: the heatmap card sits above the list and would push the rows out of view.
-@Config(qualifiers = "w360dp-h1200dp")
-@RunWith(RobolectricTestRunner::class)
-class HistoryScreenRobolectricTest {
-
-  @get:Rule val mainDispatcherRule = MainDispatcherRule()
-  @get:Rule val composeTestRule = createComposeRule()
-
-  private val zone = ZoneId.systemDefault()
-  private val today = LocalDate.now(zone)
-
-  private fun entryAt(day: LocalDate, hour: Int = 12, minute: Int = 0) =
-      Entry(
-          timestampEpochMilli = day.atTime(hour, minute).atZone(zone).toInstant().toEpochMilli(),
-          subscriptionId = "sub-1",
-      )
-
-  private fun show(repository: FakeEntryRepository, navigationActions: NavigationActions? = null) {
-    val viewModel = HistoryViewModel(repository, FakeSubscriptionRepository())
-    composeTestRule.setContent {
-      CompositionLocalProvider(LocalViewModelStoreOwner provides TestViewModelOwner()) {
-        HistoryScreen(viewModel, navigationActions)
-      }
-    }
-  }
-
-  /** Gives the header's AccountButton an AccountViewModel on a fake, not on Firebase. */
-  private class TestViewModelOwner : ViewModelStoreOwner, HasDefaultViewModelProviderFactory {
-    override val viewModelStore = ViewModelStore()
-    override val defaultViewModelProviderFactory: ViewModelProvider.Factory = viewModelFactory {
-      initializer {
-        AccountViewModel(FakeAuthRepository(initialUser = FakeAuthRepository.GOOGLE_USER))
-      }
-    }
-    override val defaultViewModelCreationExtras: CreationExtras = CreationExtras.Empty
-  }
-
-  private fun timeLabel(entry: Entry): String =
-      DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-          .withLocale(Locale.getDefault())
-          .withZone(zone)
-          .format(Instant.ofEpochMilli(entry.timestampEpochMilli))
+class HistoryScreenRobolectricTest : HistoryScreenRobolectricTestBase() {
 
   @Test
   fun historyScreen_showsEmptyState_whenNoEntriesRecorded() {
@@ -116,15 +56,19 @@ class HistoryScreenRobolectricTest {
 
   @Test
   fun historyScreen_listsEntriesUnderWeekHeaders() {
-    val thisWeekMorning = entryAt(today, hour = 8)
-    val thisWeekEvening = entryAt(today, hour = 18)
-    val older = entryAt(today.minusWeeks(3), hour = 9)
+    val thisWeekMorning = entryAt(today, hour = MORNING_HOUR)
+    val thisWeekEvening = entryAt(today, hour = EVENING_HOUR)
+    val older = entryAt(today.minusWeeks(WEEKS_BACK), hour = LATE_MORNING_HOUR)
     show(FakeEntryRepository(listOf(older, thisWeekMorning, thisWeekEvening)))
 
     composeTestRule.onNodeWithTag(HistoryScreenTestTags.ENTRY_LIST).assertIsDisplayed()
     composeTestRule.onAllNodesWithTag(HistoryScreenTestTags.EMPTY_MESSAGE).assertCountEquals(0)
-    composeTestRule.onAllNodesWithTag(HistoryScreenTestTags.WEEK_HEADER).assertCountEquals(2)
-    composeTestRule.onAllNodesWithTag(HistoryScreenTestTags.ENTRY_ITEM).assertCountEquals(3)
+    composeTestRule
+        .onAllNodesWithTag(HistoryScreenTestTags.WEEK_HEADER)
+        .assertCountEquals(SHOWN_WEEKS)
+    composeTestRule
+        .onAllNodesWithTag(HistoryScreenTestTags.ENTRY_ITEM)
+        .assertCountEquals(SHOWN_ENTRIES)
     composeTestRule.onNodeWithText("This week").assertIsDisplayed()
     composeTestRule.onNodeWithText("2 visits").assertDoesNotExist()
     composeTestRule.onNodeWithText(timeLabel(thisWeekMorning)).assertIsDisplayed()
@@ -139,7 +83,9 @@ class HistoryScreenRobolectricTest {
     val sunday = today.with(TemporalAdjusters.previous(DayOfWeek.SUNDAY)).minusWeeks(1)
     show(FakeEntryRepository(listOf(entryAt(sunday), entryAt(sunday.plusDays(1)))))
 
-    composeTestRule.onAllNodesWithTag(HistoryScreenTestTags.WEEK_HEADER).assertCountEquals(2)
+    composeTestRule
+        .onAllNodesWithTag(HistoryScreenTestTags.WEEK_HEADER)
+        .assertCountEquals(SHOWN_WEEKS)
   }
 
   @Test
@@ -191,7 +137,7 @@ class HistoryScreenRobolectricTest {
 
   @Test
   fun historyScreen_showsTheTime_whenNoDistanceWasLogged() {
-    val unlogged = entryAt(today, hour = 8)
+    val unlogged = entryAt(today, hour = MORNING_HOUR)
     show(FakeEntryRepository(listOf(unlogged)))
 
     composeTestRule.onNodeWithText(timeLabel(unlogged)).assertIsDisplayed()
@@ -199,8 +145,10 @@ class HistoryScreenRobolectricTest {
 
   @Test
   fun historyScreen_leadsWithTheLoggedDistance_overTheTime() {
-    val logged = entryAt(today, hour = 8).copy(swimDistanceMeters = 1200)
-    val older = entryAt(today.minusDays(1), hour = 9).copy(swimDistanceMeters = 800)
+    val logged = entryAt(today, hour = MORNING_HOUR).copy(swimDistanceMeters = LONG_SWIM_METERS)
+    val older =
+        entryAt(today.minusDays(1), hour = LATE_MORNING_HOUR)
+            .copy(swimDistanceMeters = SHORT_SWIM_METERS)
     show(FakeEntryRepository(listOf(logged, older)))
 
     composeTestRule.onNodeWithText("1.20 km").assertIsDisplayed()
@@ -211,8 +159,10 @@ class HistoryScreenRobolectricTest {
 
   @Test
   fun historyScreen_totalsTheWeeksDistance_inItsHeader() {
-    val first = entryAt(today, hour = 8).copy(swimDistanceMeters = 1200)
-    val second = entryAt(today.minusMonths(2), hour = 9).copy(swimDistanceMeters = 800)
+    val first = entryAt(today, hour = MORNING_HOUR).copy(swimDistanceMeters = LONG_SWIM_METERS)
+    val second =
+        entryAt(today.minusMonths(MONTHS_BACK), hour = LATE_MORNING_HOUR)
+            .copy(swimDistanceMeters = SHORT_SWIM_METERS)
     show(FakeEntryRepository(listOf(first, second)))
 
     composeTestRule
@@ -283,198 +233,5 @@ class HistoryScreenRobolectricTest {
       EntryRepositoryProvider.repositoryOrNull = null
       SubscriptionRepositoryProvider.repositoryOrNull = null
     }
-  }
-
-  private fun addYesterdayAtNoon() {
-    composeTestRule.onNodeWithTag(HistoryScreenTestTags.ADD_PAST_ENTRY_BUTTON).performClick()
-    composeTestRule.onNodeWithTag(AddPastEntrySheetTestTags.YESTERDAY_CHIP).performClick()
-    composeTestRule.onNodeWithTag(AddPastEntrySheetTestTags.ADD_BUTTON).performClick()
-    composeTestRule.waitForIdle()
-  }
-
-  @Test
-  fun historyScreen_opensTheAddSheet_whenTheAddButtonIsTapped() {
-    show(FakeEntryRepository())
-
-    composeTestRule.onNodeWithTag(HistoryScreenTestTags.ADD_PAST_ENTRY_BUTTON).performClick()
-
-    composeTestRule.onNodeWithTag(AddPastEntrySheetTestTags.SHEET).assertIsDisplayed()
-  }
-
-  @Test
-  fun historyScreen_addsAPastEntryAndClosesTheSheet_withAnUndoSnackbar() {
-    val repository = FakeEntryRepository()
-    show(repository)
-
-    addYesterdayAtNoon()
-
-    val expected = today.minusDays(1).atTime(12, 0).atZone(zone).toInstant().toEpochMilli()
-    assertEquals(listOf(expected), repository.storedEntries.map { it.timestampEpochMilli })
-    composeTestRule.onAllNodesWithTag(AddPastEntrySheetTestTags.SHEET).assertCountEquals(0)
-    composeTestRule.onNodeWithText("Entry added").assertIsDisplayed()
-  }
-
-  @Test
-  fun historyScreen_removesTheEntry_whenUndoIsTapped() {
-    val repository = FakeEntryRepository()
-    show(repository)
-    addYesterdayAtNoon()
-
-    composeTestRule.onNodeWithText(HistoryScreenTestTags.UNDO_ADD_ACTION).performClick()
-    composeTestRule.waitForIdle()
-
-    assertEquals(emptyList<Entry>(), repository.storedEntries)
-  }
-
-  @Test
-  fun historyScreen_showsAnInlineError_whenTheEntryAlreadyExists() {
-    val repository = FakeEntryRepository()
-    show(repository)
-    addYesterdayAtNoon()
-
-    // The sheet remembers the day and time just added, so adding again hits the same instant.
-    composeTestRule.onNodeWithTag(HistoryScreenTestTags.ADD_PAST_ENTRY_BUTTON).performClick()
-    composeTestRule.onNodeWithTag(AddPastEntrySheetTestTags.ADD_BUTTON).performClick()
-    composeTestRule.waitForIdle()
-
-    composeTestRule.onNodeWithTag(AddPastEntrySheetTestTags.SHEET).assertIsDisplayed()
-    composeTestRule.onNodeWithTag(AddPastEntrySheetTestTags.ERROR).assertIsDisplayed()
-    assertEquals(1, repository.storedEntries.size)
-  }
-
-  private val expiredPass =
-      Subscription(
-          id = "pass",
-          uri = "content://pass",
-          displayName = "pass",
-          addedAtEpochMilli = System.currentTimeMillis(),
-          expiresAtEpochMilli = Instant.now().minusSeconds(86_400).toEpochMilli(),
-      )
-
-  @Test
-  fun historyScreen_offersToLinkUnlinkedEntries_andLinksThemWithUndo() {
-    val unlinked = Entry(entryAt(today.minusDays(30)).timestampEpochMilli, subscriptionId = null)
-    val repository = FakeEntryRepository(listOf(unlinked))
-    val viewModel =
-        HistoryViewModel(
-            repository,
-            FakeSubscriptionRepository(listOf(expiredPass)),
-        )
-    composeTestRule.setContent {
-      CompositionLocalProvider(LocalViewModelStoreOwner provides TestViewModelOwner()) {
-        HistoryScreen(viewModel)
-      }
-    }
-
-    composeTestRule.onNodeWithTag(HistoryScreenTestTags.LINK_BANNER).assertIsDisplayed()
-    composeTestRule.onNodeWithTag(HistoryScreenTestTags.LINK_BUTTON).performClick()
-    composeTestRule.waitForIdle()
-
-    assertEquals("pass", repository.storedEntries.single().subscriptionId)
-    composeTestRule.onAllNodesWithTag(HistoryScreenTestTags.LINK_BANNER).assertCountEquals(0)
-    composeTestRule.onNodeWithText("1 entry linked").assertIsDisplayed()
-
-    composeTestRule.onNodeWithText(HistoryScreenTestTags.UNDO_ADD_ACTION).performClick()
-    composeTestRule.waitForIdle()
-    assertEquals(null, repository.storedEntries.single().subscriptionId)
-  }
-
-  @Test
-  fun historyScreen_hidesTheLinkBanner_whenNothingCanBeLinked() {
-    show(FakeEntryRepository(listOf(Entry(entryAt(today).timestampEpochMilli))))
-
-    composeTestRule.onAllNodesWithTag(HistoryScreenTestTags.LINK_BANNER).assertCountEquals(0)
-  }
-
-  private fun expandCalendar() {
-    composeTestRule.onNodeWithTag(HistoryOverviewTestTags.TOGGLE).performClick()
-    composeTestRule.waitForIdle()
-  }
-
-  @Test
-  fun historyScreen_showsACompactOverview_withJustTheWeek() {
-    show(FakeEntryRepository(listOf(entryAt(today))))
-
-    composeTestRule.onNodeWithTag(HistoryOverviewTestTags.CARD).assertIsDisplayed()
-    composeTestRule.onNodeWithTag(HistoryWeekStripTestTags.day(today)).assertExists()
-    composeTestRule.onAllNodesWithTag(MonthCalendarTestTags.CALENDAR).assertCountEquals(0)
-  }
-
-  @Test
-  fun historyScreen_hidesTheOverview_whenThereAreNoEntries() {
-    show(FakeEntryRepository())
-
-    composeTestRule.onAllNodesWithTag(HistoryOverviewTestTags.CARD).assertCountEquals(0)
-  }
-
-  @Test
-  fun historyScreen_expandsTheOverviewToTheMonthCalendar_andCollapsesIt() {
-    show(FakeEntryRepository(listOf(entryAt(today))))
-
-    expandCalendar()
-
-    composeTestRule.onNodeWithTag(MonthCalendarTestTags.CALENDAR).assertIsDisplayed()
-    composeTestRule.onAllNodesWithTag(HistoryWeekStripTestTags.STRIP).assertCountEquals(0)
-
-    expandCalendar()
-
-    composeTestRule.onNodeWithTag(HistoryWeekStripTestTags.STRIP).assertIsDisplayed()
-    composeTestRule.onAllNodesWithTag(MonthCalendarTestTags.CALENDAR).assertCountEquals(0)
-  }
-
-  @Test
-  fun historyScreen_keepsEveryEntryListed_whenADayIsTapped() {
-    show(FakeEntryRepository(listOf(entryAt(today), entryAt(today.minusDays(40)))))
-
-    composeTestRule.onNodeWithTag(HistoryWeekStripTestTags.day(today)).performClick()
-    composeTestRule.waitForIdle()
-
-    composeTestRule.onAllNodesWithTag(HistoryScreenTestTags.ENTRY_ITEM).assertCountEquals(2)
-    composeTestRule.onAllNodesWithText("No visit on Today").assertCountEquals(0)
-  }
-
-  @Test
-  fun historyScreen_saysSoWhenTheTappedDayHasNoVisit() {
-    show(FakeEntryRepository(listOf(entryAt(today.minusDays(40)))))
-
-    composeTestRule.onNodeWithTag(HistoryWeekStripTestTags.day(today)).performClick()
-    composeTestRule.waitForIdle()
-
-    composeTestRule.onNodeWithText("No visit on Today").assertIsDisplayed()
-  }
-
-  @Test
-  fun historyScreen_zoomsOutToTheYear_withAShadedTilePerMonth() {
-    show(FakeEntryRepository(listOf(entryAt(today), entryAt(today.minusDays(40)))))
-    expandCalendar()
-
-    composeTestRule.onNodeWithTag(MonthCalendarTestTags.ZOOM_OUT).performClick()
-    composeTestRule.waitForIdle()
-
-    composeTestRule.onNodeWithTag(YearCalendarTestTags.CALENDAR).assertIsDisplayed()
-    composeTestRule.onAllNodesWithTag(MonthCalendarTestTags.CALENDAR).assertCountEquals(0)
-    composeTestRule.onNodeWithTag(YearCalendarTestTags.month(YearMonth.from(today))).assertExists()
-  }
-
-  @Test
-  fun historyScreen_zoomsBackIntoATappedMonth() {
-    val older = today.minusMonths(1).withDayOfMonth(15)
-    show(FakeEntryRepository(listOf(entryAt(today), entryAt(older))))
-    expandCalendar()
-    composeTestRule.onNodeWithTag(MonthCalendarTestTags.ZOOM_OUT).performClick()
-    composeTestRule.waitForIdle()
-
-    composeTestRule.onNodeWithTag(YearCalendarTestTags.month(YearMonth.from(older))).performClick()
-    composeTestRule.waitForIdle()
-
-    composeTestRule.onNodeWithTag(MonthCalendarTestTags.day(older)).assertExists()
-    composeTestRule.onAllNodesWithTag(YearCalendarTestTags.CALENDAR).assertCountEquals(0)
-  }
-
-  @Test
-  fun historyScreen_showsAccountAvatarInTheHeader() {
-    show(FakeEntryRepository())
-
-    composeTestRule.onNodeWithTag(AccountButtonTestTags.BUTTON).assertIsDisplayed()
   }
 }
