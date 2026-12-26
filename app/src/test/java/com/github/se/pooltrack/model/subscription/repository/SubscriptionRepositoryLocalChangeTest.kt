@@ -1,3 +1,5 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
+
 package com.github.se.pooltrack.model.subscription.repository
 
 import android.net.Uri
@@ -27,6 +29,7 @@ private const val REBOUGHT_AT = 2_000L
 /** Updating and deleting, accounts, legacy data and attached PDFs. */
 class SubscriptionRepositoryLocalChangeTest : SubscriptionRepositoryLocalTestBase() {
 
+  /** Breaks if an edit changes another field or pass, or changes which pass is active. */
   @Test
   fun updateSubscription_changesOnlyEditableFields_andKeepsActiveness() = runTest {
     val first = repository.addSubscription(uri = pdfUri, expiresAtEpochMilli = FIRST_EXPIRY)
@@ -51,6 +54,7 @@ class SubscriptionRepositoryLocalChangeTest : SubscriptionRepositoryLocalTestBas
     assertEquals(second, repository.getActiveSubscription().first())
   }
 
+  /** Breaks if the active pass shows stale values after it is edited. */
   @Test
   fun updateSubscription_updatesActiveSubscription_whenEditingTheActiveOne() = runTest {
     val only = repository.addSubscription(uri = pdfUri)
@@ -63,6 +67,7 @@ class SubscriptionRepositoryLocalChangeTest : SubscriptionRepositoryLocalTestBas
     )
   }
 
+  /** Breaks if an edit does not reach the backup. */
   @Test
   fun updateSubscription_mirrorsUpdatedFieldsToFirestore() = runTest {
     val added = repository.addSubscription(uri = pdfUri)
@@ -85,6 +90,7 @@ class SubscriptionRepositoryLocalChangeTest : SubscriptionRepositoryLocalTestBas
     }
   }
 
+  /** Breaks if editing an unknown pass changes or mirrors something. */
   @Test
   fun updateSubscription_isANoOp_whenIdIsUnknown() = runTest {
     val added = repository.addSubscription(uri = pdfUri)
@@ -96,6 +102,7 @@ class SubscriptionRepositoryLocalChangeTest : SubscriptionRepositoryLocalTestBas
     verify(exactly = 0) { firebase.targetCollection.document(any()) }
   }
 
+  /** Breaks if a failed backup write loses the local edit. */
   @Test
   fun updateSubscription_stillStoresLocally_whenMirroringFails() = runTest {
     val added = repository.addSubscription(uri = pdfUri)
@@ -106,6 +113,7 @@ class SubscriptionRepositoryLocalChangeTest : SubscriptionRepositoryLocalTestBas
     assertEquals("Renamed", repository.getSubscriptions().first().single().displayName)
   }
 
+  /** Breaks if deleting one pass removes or deactivates another. */
   @Test
   fun deleteSubscription_removesOnlyThatSubscription() = runTest {
     val first = repository.addSubscription(uri = pdfUri)
@@ -117,6 +125,7 @@ class SubscriptionRepositoryLocalChangeTest : SubscriptionRepositoryLocalTestBas
     assertEquals(second, repository.getActiveSubscription().first())
   }
 
+  /** Breaks if a deleted pass stays active. */
   @Test
   fun deleteSubscription_leavesNoActiveSubscription_whenDeletingTheActiveOne() = runTest {
     val only = repository.addSubscription(uri = pdfUri)
@@ -127,6 +136,7 @@ class SubscriptionRepositoryLocalChangeTest : SubscriptionRepositoryLocalTestBas
     assertNull(repository.getActiveSubscription().first())
   }
 
+  /** Breaks if a deleted pass stays in the backup. */
   @Test
   fun deleteSubscription_removesMirroredDocument_whenSignedIn() = runTest {
     val added = repository.addSubscription(uri = pdfUri)
@@ -139,6 +149,7 @@ class SubscriptionRepositoryLocalChangeTest : SubscriptionRepositoryLocalTestBas
     verify(exactly = 1) { firebase.targetDocument.delete() }
   }
 
+  /** Breaks if deleting an unknown pass changes the list or the active pass. */
   @Test
   fun deleteSubscription_isANoOp_whenIdIsUnknown() = runTest {
     val added = repository.addSubscription(uri = pdfUri)
@@ -149,6 +160,7 @@ class SubscriptionRepositoryLocalChangeTest : SubscriptionRepositoryLocalTestBas
     assertEquals(added, repository.getActiveSubscription().first())
   }
 
+  /** Breaks if one account sees or changes the passes of another. */
   @Test
   fun getSubscriptions_onlyShowsTheSignedInAccountsSubscriptions() = runTest {
     val mine = repository.addSubscription(uri = pdfUri)
@@ -164,6 +176,7 @@ class SubscriptionRepositoryLocalChangeTest : SubscriptionRepositoryLocalTestBas
     assertEquals(mine, repository.getActiveSubscription().first())
   }
 
+  /** Breaks if choosing an active pass in one account changes another's. */
   @Test
   fun setActiveSubscription_onlyAffectsTheSignedInAccount() = runTest {
     val mine = repository.addSubscription(uri = pdfUri)
@@ -175,6 +188,7 @@ class SubscriptionRepositoryLocalChangeTest : SubscriptionRepositoryLocalTestBas
     assertEquals(mine, repository.getActiveSubscription().first())
   }
 
+  /** Breaks if passes are shown while nobody is signed in. */
   @Test
   fun getSubscriptions_isEmpty_whenSignedOut() = runTest {
     repository.addSubscription(uri = pdfUri)
@@ -185,6 +199,7 @@ class SubscriptionRepositoryLocalChangeTest : SubscriptionRepositoryLocalTestBas
     assertNull(repository.getActiveSubscription().first())
   }
 
+  /** Breaks if a signed-out write succeeds or takes a file permission. */
   @Test
   fun writes_fail_whenSignedOut() = runTest {
     currentUid.value = null
@@ -208,6 +223,7 @@ class SubscriptionRepositoryLocalChangeTest : SubscriptionRepositoryLocalTestBas
     verify(exactly = 0) { resolver.takePersistableUriPermission(any(), any()) }
   }
 
+  /** Breaks if legacy passes are lost, or claimed by a second account. */
   @Test
   fun getSubscriptions_claimsLegacySubscriptions_forFirstAccountOnly() = runTest {
     val legacy = stored(id = "legacy", addedAt = LEGACY_ADDED_AT)
@@ -223,6 +239,7 @@ class SubscriptionRepositoryLocalChangeTest : SubscriptionRepositoryLocalTestBas
     assertNull(prefs[LEGACY_ACTIVE_ID_KEY])
   }
 
+  /** Breaks if adding a pass drops the legacy passes not yet claimed. */
   @Test
   fun addSubscription_keepsLegacySubscriptions_whenClaimingThem() = runTest {
     val legacy = stored(id = "legacy", addedAt = LEGACY_ADDED_AT)
@@ -233,6 +250,7 @@ class SubscriptionRepositoryLocalChangeTest : SubscriptionRepositoryLocalTestBas
     assertEquals(listOf(added, legacy), repository.getSubscriptions().first())
   }
 
+  /** Breaks if legacy data overwrites the passes an account already has. */
   @Test
   fun setActiveSubscription_dropsLegacyData_whenAccountAlreadyHasItsOwn() = runTest {
     val mine = repository.addSubscription(uri = pdfUri)
@@ -246,6 +264,7 @@ class SubscriptionRepositoryLocalChangeTest : SubscriptionRepositoryLocalTestBas
     assertNull(prefs[LEGACY_SUBSCRIPTIONS_KEY])
   }
 
+  /** Breaks if a legacy pass comes back after it is deleted. */
   @Test
   fun deleteSubscription_claimsLegacySubscriptionsBeforeDeleting() = runTest {
     val legacy = stored(id = "legacy", addedAt = LEGACY_ADDED_AT)
@@ -257,6 +276,7 @@ class SubscriptionRepositoryLocalChangeTest : SubscriptionRepositoryLocalTestBas
     assertNull(repository.getActiveSubscription().first())
   }
 
+  /** Breaks if attaching a PDF changes another pass or takes no read permission. */
   @Test
   fun attachPdf_setsTheUri_ofThatSubscriptionOnly() = runTest {
     val first = repository.addSubscription(pdfUri)
@@ -270,6 +290,7 @@ class SubscriptionRepositoryLocalChangeTest : SubscriptionRepositoryLocalTestBas
     verify { resolver.takePersistableUriPermission(Uri.parse("content://docs/new.pdf"), any()) }
   }
 
+  /** Breaks if attaching a PDF to an unknown pass changes something. */
   @Test
   fun attachPdf_doesNothing_forAnUnknownSubscription() = runTest {
     val subscription = repository.addSubscription(pdfUri)
@@ -279,6 +300,7 @@ class SubscriptionRepositoryLocalChangeTest : SubscriptionRepositoryLocalTestBas
     assertEquals(listOf(subscription), repository.getSubscriptions().first())
   }
 
+  /** Breaks if the file name replaces a typed name, or the name keeps its spaces. */
   @Test
   fun addSubscription_keepsTheTypedName_overTheFileName() = runTest {
     val added = repository.addSubscription(uri = pdfUri, name = " Summer pass ")
@@ -286,6 +308,7 @@ class SubscriptionRepositoryLocalChangeTest : SubscriptionRepositoryLocalTestBas
     assertEquals("Summer pass", added.displayName)
   }
 
+  /** Breaks if the purchase date is not stored, not updated or erased by an edit without one. */
   @Test
   fun purchaseDate_isStoredOnAdd_changedOnEdit_andKeptWhenAnEditHasNone() = runTest {
     val added = repository.addSubscription(uri = pdfUri, purchasedAtEpochMilli = BOUGHT_AT)
