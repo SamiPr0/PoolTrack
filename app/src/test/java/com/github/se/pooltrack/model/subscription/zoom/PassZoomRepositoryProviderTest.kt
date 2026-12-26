@@ -1,6 +1,7 @@
 package com.github.se.pooltrack.model.subscription.zoom
 
 import com.github.se.pooltrack.utils.FakePassZoomRepository
+import com.github.se.pooltrack.utils.repositoryOrNull
 import org.junit.After
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -17,24 +18,17 @@ class PassZoomRepositoryProviderTest {
 
   @Before
   fun setUp() {
-    previous = field().get(PassZoomRepositoryProvider) as? PassZoomRepository
+    previous = PassZoomRepositoryProvider.repositoryOrNull as? PassZoomRepository
   }
 
   @After
   fun tearDown() {
-    field().set(PassZoomRepositoryProvider, previous)
+    PassZoomRepositoryProvider.repositoryOrNull = previous
   }
-
-  // `repository` is a lateinit, so the only way to put the singleton back into its "never
-  // initialised" state is through its backing field.
-  private fun field() =
-      PassZoomRepositoryProvider::class.java.getDeclaredField("repository").apply {
-        isAccessible = true
-      }
 
   @Test
   fun init_createsOnDeviceRepository_whenNoneWasSet() {
-    field().set(PassZoomRepositoryProvider, null)
+    PassZoomRepositoryProvider.repositoryOrNull = null
 
     PassZoomRepositoryProvider.init(RuntimeEnvironment.getApplication())
 

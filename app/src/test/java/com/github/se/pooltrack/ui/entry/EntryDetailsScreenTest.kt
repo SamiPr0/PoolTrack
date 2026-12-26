@@ -18,6 +18,7 @@ import com.github.se.pooltrack.ui.navigation.NavigationActions
 import com.github.se.pooltrack.utils.FakeEntryRepository
 import com.github.se.pooltrack.utils.FakeSubscriptionRepository
 import com.github.se.pooltrack.utils.MainDispatcherRule
+import com.github.se.pooltrack.utils.repositoryOrNull
 import io.mockk.mockk
 import io.mockk.verify
 import java.util.Locale
@@ -158,12 +159,8 @@ class EntryDetailsScreenTest {
       assertEquals(subscription, viewModel.details.value?.subscription)
     } finally {
       // The providers are lateinit singletons: un-initialise them so later tests are unaffected.
-      listOf(EntryRepositoryProvider, SubscriptionRepositoryProvider).forEach { provider ->
-        provider::class.java.getDeclaredField("repository").apply {
-          isAccessible = true
-          set(provider, null)
-        }
-      }
+      EntryRepositoryProvider.repositoryOrNull = null
+      SubscriptionRepositoryProvider.repositoryOrNull = null
     }
   }
 }

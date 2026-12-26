@@ -41,6 +41,7 @@ import com.github.se.pooltrack.utils.FakeAuthRepository
 import com.github.se.pooltrack.utils.FakeEntryRepository
 import com.github.se.pooltrack.utils.FakeSubscriptionRepository
 import com.github.se.pooltrack.utils.MainDispatcherRule
+import com.github.se.pooltrack.utils.repositoryOrNull
 import io.mockk.mockk
 import io.mockk.verify
 import java.time.DayOfWeek
@@ -279,12 +280,8 @@ class HistoryScreenRobolectricTest {
       assertEquals(listOf(entry), HistoryViewModel().entries.value)
     } finally {
       // The providers are lateinit singletons: un-initialise them so later tests are unaffected.
-      listOf(EntryRepositoryProvider, SubscriptionRepositoryProvider).forEach { provider ->
-        provider::class.java.getDeclaredField("repository").apply {
-          isAccessible = true
-          set(provider, null)
-        }
-      }
+      EntryRepositoryProvider.repositoryOrNull = null
+      SubscriptionRepositoryProvider.repositoryOrNull = null
     }
   }
 
