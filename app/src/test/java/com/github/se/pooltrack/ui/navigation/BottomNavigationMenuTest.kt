@@ -1,3 +1,4 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.navigation
 
 import androidx.activity.ComponentActivity
@@ -32,6 +33,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+
+// Where the design puts the duck, from the bar's top left corner.
+private val DuckFromBarStart = 109.dp
+private val DuckAboveBar = 18.dp
 
 @RunWith(RobolectricTestRunner::class)
 class BottomNavigationMenuTest {
@@ -145,6 +150,6 @@ class BottomNavigationMenuTest {
             .getUnclippedBoundsInRoot()
     composeRule
         .onNodeWithTag(NavigationTestTags.BOTTOM_BAR_DUCK)
-        .assertPositionInRootIsEqualTo(bar.left + 109.dp, bar.top - 18.dp)
+        .assertPositionInRootIsEqualTo(bar.left + DuckFromBarStart, bar.top - DuckAboveBar)
   }
 }

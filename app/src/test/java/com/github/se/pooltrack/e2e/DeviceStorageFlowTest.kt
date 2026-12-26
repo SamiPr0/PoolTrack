@@ -1,3 +1,4 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.e2e
 
 import android.app.Application
@@ -37,6 +38,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.robolectric.Robolectric
+
+// Pixels from the centre to each finger when the pinch starts.
+private const val PINCH_START_SPREAD = 20
+// And when it ends: three times as far apart, so the page zooms past 2x.
+private const val PINCH_END_SPREAD = 60
 
 /**
  * The device-side storage with the real code: where the PDFs are (named after what the document
@@ -190,10 +196,10 @@ class DeviceStorageFlowTest : EndToEndTest() {
     waitForTag(SubscriptionQuickViewScreenTestTags.PDF_IMAGE)
     tag(SubscriptionQuickViewScreenTestTags.PDF_IMAGE).performTouchInput {
       pinch(
-          start0 = Offset(centerX - 20, centerY),
-          end0 = Offset(centerX - 60, centerY),
-          start1 = Offset(centerX + 20, centerY),
-          end1 = Offset(centerX + 60, centerY),
+          start0 = Offset(centerX - PINCH_START_SPREAD, centerY),
+          end0 = Offset(centerX - PINCH_END_SPREAD, centerY),
+          start1 = Offset(centerX + PINCH_START_SPREAD, centerY),
+          end1 = Offset(centerX + PINCH_END_SPREAD, centerY),
       )
     }
     composeRule.waitForIdle()

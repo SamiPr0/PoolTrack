@@ -1,3 +1,4 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.navigation
 
 import androidx.compose.runtime.CompositionLocalProvider
@@ -25,6 +26,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+
+// How far the design puts the outer tabs' centres from the screen edges.
+private val DesignOuterTabInset = 73.dp
 
 private val FONT_SCALES = listOf(0.85f, 1f, 1.3f, 1.5f, 2f)
 
@@ -99,7 +103,8 @@ class BottomBarLargeFontTest {
       val bounds = composeRule.onNodeWithTag(it.testTag).getUnclippedBoundsInRoot()
       (bounds.left + bounds.right) / 2
     }
-    listOf(73.dp, width / 2, width - 73.dp).zip(centres).forEach { (expected, centre) ->
+    listOf(DesignOuterTabInset, width / 2, width - DesignOuterTabInset).zip(centres).forEach {
+        (expected, centre) ->
       assertEquals(expected.value, centre.value, 1f)
     }
   }

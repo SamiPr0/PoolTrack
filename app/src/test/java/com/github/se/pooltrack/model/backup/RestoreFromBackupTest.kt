@@ -1,3 +1,4 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.model.backup
 
 import android.content.Context
@@ -29,6 +30,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+
+// Real time allowed for a restore before the test gives up.
+private const val RESTORE_TIMEOUT_MILLIS = 10_000L
 
 /** Bringing the Firestore backup back on a fresh install. */
 @RunWith(RobolectricTestRunner::class)
@@ -270,5 +274,5 @@ class RestoreFromBackupTest {
 
   /** DataStore writes on its own thread, so wait for them in real time rather than virtual time. */
   private suspend fun <T> awaitNotEmpty(block: suspend () -> T): T =
-      withContext(Dispatchers.Default) { withTimeout(10_000) { block() } }
+      withContext(Dispatchers.Default) { withTimeout(RESTORE_TIMEOUT_MILLIS) { block() } }
 }

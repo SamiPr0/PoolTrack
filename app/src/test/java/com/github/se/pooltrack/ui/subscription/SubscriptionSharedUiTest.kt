@@ -1,3 +1,4 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.subscription
 
 import androidx.compose.material3.Text
@@ -20,6 +21,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+
+// Real time that may pass between setting up the entry and reading it.
+private const val CLOCK_SLACK_SECONDS = 30L
+// Just past one turn of the 30 s refresh loop.
+private const val PAST_ONE_REFRESH_MILLIS = 31_000L
 
 @RunWith(RobolectricTestRunner::class)
 class SubscriptionSharedUiTest {
@@ -91,7 +97,7 @@ class SubscriptionSharedUiTest {
     assertNotNull(remaining)
     // About 4h left; a few milliseconds of real time may already have elapsed.
     assertTrue(remaining!! <= Duration.ofHours(4))
-    assertTrue(remaining > Duration.ofHours(4).minusSeconds(30))
+    assertTrue(remaining > Duration.ofHours(4).minusSeconds(CLOCK_SLACK_SECONDS))
     composeRule.onNodeWithTag("cooldown").assertTextEquals("3h 59m")
   }
 
@@ -116,7 +122,7 @@ class SubscriptionSharedUiTest {
     composeRule.setContent { CooldownProbe(entry) { value = it } }
 
     // The refresh loop re-reads the clock every 30s; the cooldown is hours long, so it stays.
-    composeRule.mainClock.advanceTimeBy(31_000)
+    composeRule.mainClock.advanceTimeBy(PAST_ONE_REFRESH_MILLIS)
     composeRule.waitForIdle()
 
     assertNotNull(value)
