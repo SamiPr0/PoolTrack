@@ -129,7 +129,7 @@ private fun OtherPasses(
     title: String,
     entryCounts: Map<String, Int>,
     onOpen: (Subscription) -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier,
 ) {
   LazyColumn(
       modifier = modifier.testTag(SubscriptionScreenTestTags.SUBSCRIPTION_LIST),
