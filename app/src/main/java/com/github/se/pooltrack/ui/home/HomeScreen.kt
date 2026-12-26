@@ -3,6 +3,7 @@ package com.github.se.pooltrack.ui.home
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,25 +27,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.github.se.pooltrack.ui.account.AccountButton
 import com.github.se.pooltrack.ui.components.PoolSnackbar
-import com.github.se.pooltrack.ui.components.SectionHeader
 import com.github.se.pooltrack.ui.components.poolGlows
-import com.github.se.pooltrack.ui.home.pass.NoPassCard
-import com.github.se.pooltrack.ui.home.pass.PassBanner
-import com.github.se.pooltrack.ui.home.pass.PassFab
-import com.github.se.pooltrack.ui.home.pass.PassTicket
-import com.github.se.pooltrack.ui.home.pass.passBannerText
 import com.github.se.pooltrack.ui.home.state.HomeUiState
 import com.github.se.pooltrack.ui.home.state.HomeViewModel
-import com.github.se.pooltrack.ui.home.stats.DistanceCard
-import com.github.se.pooltrack.ui.home.stats.LifetimeCard
-import com.github.se.pooltrack.ui.home.swims.LastSwimHero
-import com.github.se.pooltrack.ui.home.swims.RecentSwims
-import com.github.se.pooltrack.ui.home.swims.SwimsPlaceholder
-import com.github.se.pooltrack.ui.home.swims.WeekStrip
 import com.github.se.pooltrack.ui.navigation.BottomNavigationMenu
 import com.github.se.pooltrack.ui.navigation.NavigationActions
 import com.github.se.pooltrack.ui.navigation.Screen
@@ -55,7 +45,6 @@ import com.github.se.pooltrack.ui.subscription.rememberRemainingCooldown
 import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.WaterDepth
 import com.github.se.pooltrack.ui.theme.spacing
-import java.time.LocalDate
 import java.time.LocalTime
 import kotlinx.coroutines.launch
 
@@ -138,128 +127,78 @@ fun HomeScreen(
           PoolSnackbar(message = data.visuals.message)
         }
       },
-      floatingActionButton = floatingActionButton@{
-            // Stays clickable even while "locked" (rather than enabled = false) so tapping it can
-            // explain why, instead of silently doing nothing.
-            val cooldown = remainingCooldown
-            // No pass to show while loading, without a pass or once it expired.
-            if (state.isLoading || state.pass?.isExpired != false) return@floatingActionButton
-            PassFab(
-                locked = cooldown != null,
-                onClick = {
-                  if (cooldown != null) {
-                    coroutineScope.launch {
-                      snackbarHostState.showSnackbar(
-                          "Already entered the pool — reopen in ${formatCooldown(cooldown)}"
-                      )
-                    }
-                  } else if (viewModel.needsPdf) {
-                    pickPdfLauncher.launch(PASS_MIME_TYPES)
-                  } else {
-                    navigationActions?.navigateTo(Screen.SubscriptionQuickView)
-                  }
-                },
-                modifier =
-                    Modifier.padding(bottom = PoolDimens.FabLift)
-                        .testTag(HomeScreenTestTags.OPEN_SUBSCRIPTION_FAB),
-            )
-          },
-  ) { paddingValues ->
-    Box(modifier = Modifier.fillMaxSize().poolGlows()) {
-      Column(
-          modifier =
-              Modifier.fillMaxSize()
-                  .nestedScroll(rememberPullTick())
-                  .verticalScroll(scrollState)
-                  .windowInsetsPadding(WindowInsets.statusBars)
-                  .padding(
-                      start = MaterialTheme.spacing.lg,
-                      end = MaterialTheme.spacing.lg,
-                      top = PoolDimens.PageTop,
-                      bottom = paddingValues.calculateBottomPadding() + BottomClearance,
-                  ),
-          verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.lg),
-      ) {
-        HomeHeader(
-            greeting = greetingFor(LocalTime.now().hour, state.userName),
-            trailing = {
-              AccountButton(
-                  onError = { message ->
-                    coroutineScope.launch { snackbarHostState.showSnackbar(message) }
-                  },
-              )
+      floatingActionButton = {
+        ShowPassFab(
+            state = state,
+            cooldown = remainingCooldown,
+            onLocked = { cooldown ->
+              coroutineScope.launch {
+                snackbarHostState.showSnackbar(
+                    "Already entered the pool — reopen in ${formatCooldown(cooldown)}"
+                )
+              }
+            },
+            onShowPass = {
+              if (viewModel.needsPdf) {
+                pickPdfLauncher.launch(PASS_MIME_TYPES)
+              } else {
+                navigationActions?.navigateTo(Screen.SubscriptionQuickView)
+              }
             },
         )
-        if (state.isLoading) {
-          HomeSkeleton(modifier = Modifier.testTag(HomeScreenTestTags.LOADING))
-        } else {
-          HomeContent(
-              state = state,
-              onOpenPasses = { navigationActions?.navigateTo(Screen.Subscription) },
-              onSeeAll = { navigationActions?.navigateTo(Screen.History) },
-              onSwimBackUp = { coroutineScope.launch { scrollState.animateScrollTo(0) } },
-          )
-        }
-      }
-    }
+      },
+  ) { paddingValues ->
+    HomePage(
+        state = state,
+        scrollState = scrollState,
+        bottomPadding = paddingValues.calculateBottomPadding() + BottomClearance,
+        onAccountError = { message ->
+          coroutineScope.launch { snackbarHostState.showSnackbar(message) }
+        },
+        navigationActions = navigationActions,
+    )
   }
 }
 
+/** The scrolling page over the glows: the greeting, then the content or its skeleton. */
 @Composable
-internal fun HomeContent(
+private fun HomePage(
     state: HomeUiState,
-    onOpenPasses: () -> Unit,
-    onSeeAll: () -> Unit,
-    onSwimBackUp: () -> Unit,
+    scrollState: ScrollState,
+    bottomPadding: Dp,
+    onAccountError: (String) -> Unit,
+    navigationActions: NavigationActions?,
 ) {
-  LastSwimHero(
-      lastSwim = state.lastSwim,
-      modifier = Modifier.testTag(HomeScreenTestTags.LAST_SWIM_HERO),
-  )
-  WeekStrip(
-      week = state.week,
-      streakWeeks = state.streakWeeks,
-      modifier = Modifier.testTag(HomeScreenTestTags.WEEK_STRIP),
-  )
-  val pass = state.pass
-  if (pass == null) {
-    NoPassCard(
-        onImport = onOpenPasses,
-        modifier = Modifier.testTag(HomeScreenTestTags.NO_PASS_CARD),
-    )
-  } else {
-    passBannerText(pass)?.let {
-      PassBanner(
-          text = it,
-          onAddPass = onOpenPasses,
-          modifier = Modifier.testTag(HomeScreenTestTags.EXPIRATION_BANNER),
+  val coroutineScope = rememberCoroutineScope()
+  Box(modifier = Modifier.fillMaxSize().poolGlows()) {
+    Column(
+        modifier =
+            Modifier.fillMaxSize()
+                .nestedScroll(rememberPullTick())
+                .verticalScroll(scrollState)
+                .windowInsetsPadding(WindowInsets.statusBars)
+                .padding(
+                    start = MaterialTheme.spacing.lg,
+                    end = MaterialTheme.spacing.lg,
+                    top = PoolDimens.PageTop,
+                    bottom = bottomPadding,
+                ),
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.lg),
+    ) {
+      HomeHeader(
+          greeting = greetingFor(LocalTime.now().hour, state.userName),
+          trailing = { AccountButton(onError = onAccountError) },
       )
+      if (state.isLoading) {
+        HomeSkeleton(modifier = Modifier.testTag(HomeScreenTestTags.LOADING))
+      } else {
+        HomeContent(
+            state = state,
+            onOpenPasses = { navigationActions?.navigateTo(Screen.Subscription) },
+            onSeeAll = { navigationActions?.navigateTo(Screen.History) },
+            onSwimBackUp = { coroutineScope.launch { scrollState.animateScrollTo(0) } },
+        )
+      }
     }
-    PassTicket(pass = pass, modifier = Modifier.testTag(HomeScreenTestTags.PASS_TICKET))
-  }
-  if (state.isEmpty) {
-    SwimsPlaceholder(modifier = Modifier.testTag(HomeScreenTestTags.SWIMS_PLACEHOLDER))
-  } else {
-    DistanceCard(
-        monthKm = state.monthKm,
-        previousKm = state.previousMonthKm,
-        bestKm = state.bestMonthKm,
-        previousMonth = LocalDate.now().minusMonths(1).month,
-        modifier = Modifier.testTag(HomeScreenTestTags.DISTANCE_CARD),
-    )
-    LifetimeCard(
-        lifetimeKm = state.lifetimeKm,
-        since = state.firstSwimMonth,
-        modifier = Modifier.testTag(HomeScreenTestTags.LIFETIME_CARD),
-    )
-    SectionHeader(title = "Recent swims", trailing = "See all", onTrailingClick = onSeeAll)
-    RecentSwims(
-        swims = state.recentSwims,
-        modifier = Modifier.testTag(HomeScreenTestTags.RECENT_SWIMS),
-    )
-    DeepEndFooter(
-        onSwimBackUp = onSwimBackUp,
-        modifier = Modifier.testTag(HomeScreenTestTags.DEEP_END_FOOTER),
-    )
   }
 }
