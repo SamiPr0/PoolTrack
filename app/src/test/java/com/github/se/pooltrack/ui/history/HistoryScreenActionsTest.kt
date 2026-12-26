@@ -1,3 +1,5 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
+
 package com.github.se.pooltrack.ui.history
 
 import androidx.compose.runtime.CompositionLocalProvider
@@ -30,6 +32,7 @@ private const val OLDER_DAY_OF_MONTH = 15
 /** Adding and linking entries, and the calendar overview. */
 class HistoryScreenActionsTest : HistoryScreenRobolectricTestBase() {
 
+  /** Breaks if the add button no longer opens the past entry sheet. */
   @Test
   fun historyScreen_opensTheAddSheet_whenTheAddButtonIsTapped() {
     show(FakeEntryRepository())
@@ -39,6 +42,9 @@ class HistoryScreenActionsTest : HistoryScreenRobolectricTestBase() {
     composeTestRule.onNodeWithTag(AddPastEntrySheetTestTags.SHEET).assertIsDisplayed()
   }
 
+  /**
+   * Breaks if adding a past entry stores the wrong time, keeps the sheet or offers no confirmation.
+   */
   @Test
   fun historyScreen_addsAPastEntryAndClosesTheSheet_withAnUndoSnackbar() {
     val repository = FakeEntryRepository()
@@ -52,6 +58,7 @@ class HistoryScreenActionsTest : HistoryScreenRobolectricTestBase() {
     composeTestRule.onNodeWithText("Entry added").assertIsDisplayed()
   }
 
+  /** Breaks if undo leaves the added entry stored. */
   @Test
   fun historyScreen_removesTheEntry_whenUndoIsTapped() {
     val repository = FakeEntryRepository()
@@ -64,6 +71,7 @@ class HistoryScreenActionsTest : HistoryScreenRobolectricTestBase() {
     assertEquals(emptyList<Entry>(), repository.storedEntries)
   }
 
+  /** Breaks if a duplicate entry is stored or refused without an error. */
   @Test
   fun historyScreen_showsAnInlineError_whenTheEntryAlreadyExists() {
     val repository = FakeEntryRepository()
@@ -80,6 +88,7 @@ class HistoryScreenActionsTest : HistoryScreenRobolectricTestBase() {
     assertEquals(1, repository.storedEntries.size)
   }
 
+  /** Breaks if unlinked entries cannot be linked to their pass, or the link cannot be undone. */
   @Test
   fun historyScreen_offersToLinkUnlinkedEntries_andLinksThemWithUndo() {
     val unlinked =
@@ -112,6 +121,7 @@ class HistoryScreenActionsTest : HistoryScreenRobolectricTestBase() {
     assertEquals(null, repository.storedEntries.single().subscriptionId)
   }
 
+  /** Breaks if the link banner shows when no pass covers any entry. */
   @Test
   fun historyScreen_hidesTheLinkBanner_whenNothingCanBeLinked() {
     show(FakeEntryRepository(listOf(Entry(entryAt(today).timestampEpochMilli))))
@@ -119,6 +129,7 @@ class HistoryScreenActionsTest : HistoryScreenRobolectricTestBase() {
     composeTestRule.onAllNodesWithTag(HistoryScreenTestTags.LINK_BANNER).assertCountEquals(0)
   }
 
+  /** Breaks if the collapsed overview shows more than the week. */
   @Test
   fun historyScreen_showsACompactOverview_withJustTheWeek() {
     show(FakeEntryRepository(listOf(entryAt(today))))
@@ -128,6 +139,7 @@ class HistoryScreenActionsTest : HistoryScreenRobolectricTestBase() {
     composeTestRule.onAllNodesWithTag(MonthCalendarTestTags.CALENDAR).assertCountEquals(0)
   }
 
+  /** Breaks if an empty history shows the calendar overview. */
   @Test
   fun historyScreen_hidesTheOverview_whenThereAreNoEntries() {
     show(FakeEntryRepository())
@@ -135,6 +147,7 @@ class HistoryScreenActionsTest : HistoryScreenRobolectricTestBase() {
     composeTestRule.onAllNodesWithTag(HistoryOverviewTestTags.CARD).assertCountEquals(0)
   }
 
+  /** Breaks if the overview stops switching between the week and the month. */
   @Test
   fun historyScreen_expandsTheOverviewToTheMonthCalendar_andCollapsesIt() {
     show(FakeEntryRepository(listOf(entryAt(today))))
@@ -150,6 +163,7 @@ class HistoryScreenActionsTest : HistoryScreenRobolectricTestBase() {
     composeTestRule.onAllNodesWithTag(MonthCalendarTestTags.CALENDAR).assertCountEquals(0)
   }
 
+  /** Breaks if tapping a day filters the list. */
   @Test
   fun historyScreen_keepsEveryEntryListed_whenADayIsTapped() {
     show(FakeEntryRepository(listOf(entryAt(today), entryAt(today.minusDays(OLD_DAYS_AGO)))))
@@ -163,6 +177,7 @@ class HistoryScreenActionsTest : HistoryScreenRobolectricTestBase() {
     composeTestRule.onAllNodesWithText("No visit on Today").assertCountEquals(0)
   }
 
+  /** Breaks if tapping a day without a visit says nothing. */
   @Test
   fun historyScreen_saysSoWhenTheTappedDayHasNoVisit() {
     show(FakeEntryRepository(listOf(entryAt(today.minusDays(OLD_DAYS_AGO)))))
@@ -173,6 +188,7 @@ class HistoryScreenActionsTest : HistoryScreenRobolectricTestBase() {
     composeTestRule.onNodeWithText("No visit on Today").assertIsDisplayed()
   }
 
+  /** Breaks if zooming out of the month does not show the year. */
   @Test
   fun historyScreen_zoomsOutToTheYear_withAShadedTilePerMonth() {
     show(FakeEntryRepository(listOf(entryAt(today), entryAt(today.minusDays(OLD_DAYS_AGO)))))
@@ -186,6 +202,7 @@ class HistoryScreenActionsTest : HistoryScreenRobolectricTestBase() {
     composeTestRule.onNodeWithTag(YearCalendarTestTags.month(YearMonth.from(today))).assertExists()
   }
 
+  /** Breaks if tapping a month in the year does not open that month. */
   @Test
   fun historyScreen_zoomsBackIntoATappedMonth() {
     val older = today.minusMonths(1).withDayOfMonth(OLDER_DAY_OF_MONTH)
@@ -201,6 +218,7 @@ class HistoryScreenActionsTest : HistoryScreenRobolectricTestBase() {
     composeTestRule.onAllNodesWithTag(YearCalendarTestTags.CALENDAR).assertCountEquals(0)
   }
 
+  /** Breaks if the header loses the account avatar. */
   @Test
   fun historyScreen_showsAccountAvatarInTheHeader() {
     show(FakeEntryRepository())
