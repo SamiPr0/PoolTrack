@@ -1,3 +1,4 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.model.update
 
 import java.io.ByteArrayInputStream
@@ -13,6 +14,11 @@ import org.junit.Assert.fail
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+
+// A size limit the test file stays well under.
+private const val ROOMY_LIMIT_BYTES = 1_000_000L
+// A size limit the test file exceeds.
+private const val SMALL_LIMIT_BYTES = 1_000L
 
 class ApkDownloadHelpersTest {
 
@@ -69,7 +75,13 @@ class ApkDownloadHelpersTest {
     val progress = mutableListOf<Float>()
 
     val written =
-        copyApk(ByteArrayInputStream(bytes), target, digest, bytes.size.toLong(), 1_000_000L) {
+        copyApk(
+            ByteArrayInputStream(bytes),
+            target,
+            digest,
+            bytes.size.toLong(),
+            ROOMY_LIMIT_BYTES,
+        ) {
           progress += it
         }
 
@@ -84,7 +96,7 @@ class ApkDownloadHelpersTest {
   fun copyApk_reportsNoProgress_whenTheSizeIsUnknown() = runTest {
     val progress = mutableListOf<Float>()
 
-    copyApk(ByteArrayInputStream(bytes), tmp.newFile("o.apk"), sha(), 0L, 1_000_000L) {
+    copyApk(ByteArrayInputStream(bytes), tmp.newFile("o.apk"), sha(), 0L, ROOMY_LIMIT_BYTES) {
       progress += it
     }
 
@@ -94,7 +106,13 @@ class ApkDownloadHelpersTest {
   @Test
   fun copyApk_refuses_whenTheAnnouncedSizeIsTooLarge() = runTest {
     try {
-      copyApk(ByteArrayInputStream(bytes), tmp.newFile("big.apk"), sha(), 2_000_000L, 1_000L) {}
+      copyApk(
+          ByteArrayInputStream(bytes),
+          tmp.newFile("big.apk"),
+          sha(),
+          2 * ROOMY_LIMIT_BYTES,
+          SMALL_LIMIT_BYTES,
+      ) {}
       fail("expected IOException")
     } catch (_: IOException) {}
   }
@@ -102,7 +120,7 @@ class ApkDownloadHelpersTest {
   @Test
   fun copyApk_refuses_whenMoreBytesArriveThanAllowed() = runTest {
     try {
-      copyApk(ByteArrayInputStream(bytes), tmp.newFile("big2.apk"), sha(), 0L, 1_000L) {}
+      copyApk(ByteArrayInputStream(bytes), tmp.newFile("big2.apk"), sha(), 0L, SMALL_LIMIT_BYTES) {}
       fail("expected IOException")
     } catch (_: IOException) {}
   }
