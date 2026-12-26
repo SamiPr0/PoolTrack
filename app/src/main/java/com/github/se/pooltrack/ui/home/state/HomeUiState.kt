@@ -1,3 +1,4 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.home.state
 
 import com.github.se.pooltrack.model.entry.Entry
@@ -82,7 +83,8 @@ data class RecentSwim(val at: Instant, val distanceMeters: Int?)
  * @property previousMonthKm The distance swum last month, in km.
  * @property bestMonthKm The distance of the best month so far, in km.
  * @property lifetimeKm The distance swum in total, in km.
- * @property firstSwimMonth The month of the first swim, or `null` if never.
+ * @property firstDistanceMonth The month of the first swim with a logged distance, or `null` if
+ *   none.
  * @property recentSwims The latest swims, newest first.
  */
 data class HomeUiState(
@@ -96,7 +98,7 @@ data class HomeUiState(
     val previousMonthKm: Double = 0.0,
     val bestMonthKm: Double = 0.0,
     val lifetimeKm: Double = 0.0,
-    val firstSwimMonth: YearMonth? = null,
+    val firstDistanceMonth: YearMonth? = null,
     val recentSwims: List<RecentSwim> = emptyList(),
 ) {
   /** Whether the user never swam. */
@@ -160,7 +162,10 @@ fun computeHomeUiState(
       previousMonthKm = kmPerMonth[thisMonth.minusMonths(1)] ?: 0.0,
       bestMonthKm = kmPerMonth.values.maxOrNull() ?: 0.0,
       lifetimeKm = kmPerMonth.values.sum(),
-      firstSwimMonth = kmPerMonth.keys.minOrNull(),
+      firstDistanceMonth =
+          dated
+              .filter { it.first.swimDistanceMeters != null }
+              .minOfOrNull { YearMonth.from(it.second) },
       recentSwims =
           entries
               .sortedByDescending { it.timestampEpochMilli }

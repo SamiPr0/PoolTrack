@@ -1,3 +1,4 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.home
 
 import androidx.compose.runtime.Composable
@@ -62,7 +63,7 @@ internal fun HomeContent(
     )
     LifetimeCard(
         lifetimeKm = state.lifetimeKm,
-        since = state.firstSwimMonth,
+        since = state.firstDistanceMonth,
         modifier = Modifier.testTag(HomeScreenTestTags.LIFETIME_CARD),
     )
     SectionHeader(title = "Recent swims", trailing = "See all", onTrailingClick = onSeeAll)

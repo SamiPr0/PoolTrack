@@ -1,3 +1,4 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.home.state
 
 import com.github.se.pooltrack.model.entry.Entry
@@ -53,7 +54,7 @@ class HomeUiStateTest {
     assertFalse(state.isLoading)
     assertTrue(state.isEmpty)
     assertNull(state.lastSwim)
-    assertNull(state.firstSwimMonth)
+    assertNull(state.firstDistanceMonth)
     assertEquals(0, state.streakWeeks)
     assertEquals(0.0, state.lifetimeKm, 0.0)
     assertEquals("Sami", state.userName)
@@ -111,7 +112,7 @@ class HomeUiStateTest {
     assertEquals(2.0, state.previousMonthKm, 0.0)
     assertEquals(3.0, state.bestMonthKm, 0.0)
     assertEquals(5.0, state.lifetimeKm, 0.0)
-    assertEquals(YearMonth.of(2026, 10), state.firstSwimMonth)
+    assertEquals(YearMonth.of(2026, 10), state.firstDistanceMonth)
   }
 
   @Test
