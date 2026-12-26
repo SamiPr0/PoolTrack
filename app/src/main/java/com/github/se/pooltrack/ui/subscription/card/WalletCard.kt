@@ -54,57 +54,8 @@ fun WalletCard(
     showExtras: Boolean = true,
 ) {
   val scheme = MaterialTheme.colorScheme
-  val validity = passValidity(subscription, usedCount)
-  // The name leaves room at its end for the thumbnail.
-  val nameEndPadding = PASS_THUMBNAIL_WIDTH + MaterialTheme.spacing.sm
   val content: @Composable () -> Unit = {
-    Box {
-      Column {
-        if (isActive) {
-          PoolCandyEdge(Modifier.testTag(SubscriptionScreenTestTags.CANDY_EDGE))
-        }
-        Column(
-            modifier = Modifier.padding(MaterialTheme.spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
-        ) {
-          Text(
-              text = subscription.displayName,
-              style = MaterialTheme.typography.titleMedium,
-              color = scheme.onSurface,
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis,
-              modifier =
-                  Modifier.fillMaxWidth().padding(end = if (showExtras) nameEndPadding else 0.dp),
-          )
-          if (validity != null) {
-            Text(
-                text = validity.subtitle,
-                style = MaterialTheme.typography.labelMedium,
-                color = scheme.onSurfaceVariant,
-            )
-            Text(
-                text = validity.label,
-                style = MaterialTheme.typography.titleLarge,
-                color = if (validity.isOver) scheme.error else scheme.onSurface,
-                modifier = Modifier.testTag(SubscriptionScreenTestTags.VALIDITY_LABEL),
-            )
-            ValidityBar(validity)
-          }
-          if (showExtras) CardFooter(subscription)
-        }
-      }
-      if (showExtras) {
-        PassThumbnail(
-            uri = subscription.uri,
-            modifier =
-                Modifier.align(Alignment.TopEnd)
-                    .padding(
-                        top = THUMBNAIL_TOP + if (isActive) PoolCandyEdgeHeight else 0.dp,
-                        end = THUMBNAIL_END,
-                    ),
-        )
-      }
-    }
+    WalletCardContent(subscription, isActive, usedCount, showExtras)
   }
   val shape = MaterialTheme.shapes.large
   val border = poolHairlineBorder()
@@ -127,6 +78,72 @@ fun WalletCard(
         shadowElevation = Elevation.Card,
         content = content,
     )
+  }
+}
+
+/** What is on the card: the candy edge, the texts and bar, and the thumbnail over them. */
+@Composable
+private fun WalletCardContent(
+    subscription: Subscription,
+    isActive: Boolean,
+    usedCount: Int,
+    showExtras: Boolean,
+) {
+  val validity = passValidity(subscription, usedCount)
+  Box {
+    Column {
+      if (isActive) {
+        PoolCandyEdge(Modifier.testTag(SubscriptionScreenTestTags.CANDY_EDGE))
+      }
+      CardTexts(subscription, validity, showExtras)
+    }
+    if (showExtras) {
+      PassThumbnail(
+          uri = subscription.uri,
+          modifier =
+              Modifier.align(Alignment.TopEnd)
+                  .padding(
+                      top = THUMBNAIL_TOP + if (isActive) PoolCandyEdgeHeight else 0.dp,
+                      end = THUMBNAIL_END,
+                  ),
+      )
+    }
+  }
+}
+
+/** The name, the validity and its bar, and with [showExtras] the footer. */
+@Composable
+private fun CardTexts(subscription: Subscription, validity: PassValidity?, showExtras: Boolean) {
+  val scheme = MaterialTheme.colorScheme
+  // The name leaves room at its end for the thumbnail.
+  val nameEndPadding = PASS_THUMBNAIL_WIDTH + MaterialTheme.spacing.sm
+  Column(
+      modifier = Modifier.padding(MaterialTheme.spacing.lg),
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
+  ) {
+    Text(
+        text = subscription.displayName,
+        style = MaterialTheme.typography.titleMedium,
+        color = scheme.onSurface,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.fillMaxWidth().padding(end = if (showExtras) nameEndPadding else 0.dp),
+    )
+    if (validity != null) {
+      Text(
+          text = validity.subtitle,
+          style = MaterialTheme.typography.labelMedium,
+          color = scheme.onSurfaceVariant,
+      )
+      Text(
+          text = validity.label,
+          style = MaterialTheme.typography.titleLarge,
+          color = if (validity.isOver) scheme.error else scheme.onSurface,
+          modifier = Modifier.testTag(SubscriptionScreenTestTags.VALIDITY_LABEL),
+      )
+      ValidityBar(validity)
+    }
+    if (showExtras) CardFooter(subscription)
   }
 }
 

@@ -8,12 +8,12 @@ import android.content.pm.PackageInfo
 import android.provider.Settings
 import androidx.test.core.app.ApplicationProvider
 import com.github.se.pooltrack.utils.isWindowsHost
+import com.github.se.pooltrack.utils.sha256Hex
 import io.mockk.every
 import io.mockk.mockk
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.IOException
-import java.security.MessageDigest
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -65,14 +65,11 @@ class UpdateRepositoryGithubTest {
         """
         {"tag_name":"$tag","prerelease":$prerelease,"draft":false,"body":"Faster start",
          "assets":[{"name":"app.apk","browser_download_url":"$apkUrl","size":42,
-                    "digest":"sha256:${sha256(apkBytes)}"}]}
+                    "digest":"sha256:${sha256Hex(apkBytes)}"}]}
         """
             .trimIndent()
     serve(apiUrl, json.toByteArray())
   }
-
-  private fun sha256(bytes: ByteArray) =
-      MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 
   private fun updatesDir() = File(context.cacheDir, "updates")
 
@@ -83,7 +80,7 @@ class UpdateRepositoryGithubTest {
     serveRelease(tag = "v1.2.0")
 
     assertEquals(
-        AppUpdate("1.2.0", "Faster start", apkUrl, sizeBytes = 42, sha256 = sha256(apkBytes)),
+        AppUpdate("1.2.0", "Faster start", apkUrl, sizeBytes = 42, sha256 = sha256Hex(apkBytes)),
         repository.checkForUpdate("1.1.0"),
     )
   }
@@ -188,7 +185,7 @@ class UpdateRepositoryGithubTest {
   fun download_accepts_aMatchingChecksum() = runTest {
     serve(apkUrl, apkBytes)
 
-    val events = repository.download(update.copy(sha256 = sha256(apkBytes))).toList()
+    val events = repository.download(update.copy(sha256 = sha256Hex(apkBytes))).toList()
 
     assertTrue(events.last() is DownloadStatus.Finished)
   }

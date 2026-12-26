@@ -3,14 +3,9 @@ package com.github.se.pooltrack.ui.history.entry
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TimePickerSelectionMode
 import androidx.compose.material3.TimePickerState
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.toPixelMap
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
+import com.github.se.pooltrack.utils.drawToBitmap
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -36,16 +31,7 @@ class TimeSelectorDrawingTest {
   private val state = TimePickerState(initialHour = 9, initialMinute = 30, is24Hour = true)
 
   private fun draw() =
-      ImageBitmap(WIDTH, HEIGHT).also { bitmap ->
-        CanvasDrawScope().draw(
-            Density(1f),
-            LayoutDirection.Ltr,
-            Canvas(bitmap),
-            Size(WIDTH.toFloat(), HEIGHT.toFloat()),
-        ) {
-          drawTimeSelectorUnderlines(state, Color.Red, Color.Blue)
-        }
-      }
+      drawToBitmap(WIDTH, HEIGHT) { drawTimeSelectorUnderlines(state, Color.Red, Color.Blue) }
 
   @Test
   fun theHourIsUnderlinedThicker_whileItIsBeingSet() {

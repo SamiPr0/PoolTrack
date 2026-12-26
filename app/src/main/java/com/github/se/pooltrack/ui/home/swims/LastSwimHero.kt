@@ -30,7 +30,6 @@ import java.util.Locale
 private val HeroHeight = 216.dp
 private val HeroTopPadding = 52.dp
 private const val GRADIENT_END = 0.714f
-private const val HOURS_PER_DAY = 24L
 
 /** The big text of the hero and the word after it: "3" and "days ago". */
 data class LastSwimAgo(val number: String, val unit: String)

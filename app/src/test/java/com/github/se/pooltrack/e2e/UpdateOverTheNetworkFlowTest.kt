@@ -15,11 +15,11 @@ import com.github.se.pooltrack.model.update.UpdateRepositoryGithub
 import com.github.se.pooltrack.ui.navigation.NavigationTestTags
 import com.github.se.pooltrack.ui.update.UpdateRequiredScreenTestTags
 import com.github.se.pooltrack.utils.isWindowsHost
+import com.github.se.pooltrack.utils.sha256Hex
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
-import java.security.MessageDigest
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -72,9 +72,6 @@ class UpdateOverTheNetworkFlowTest : EndToEndTest() {
     }
   }
 
-  private fun sha256(bytes: ByteArray) =
-      MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
-
   private fun serveApk(bytes: ByteArray = apkBytes) {
     routes[apkUrl] = { HttpResponse(ByteArrayInputStream(bytes), bytes.size.toLong()) }
   }
@@ -85,7 +82,7 @@ class UpdateOverTheNetworkFlowTest : EndToEndTest() {
       digestOf: ByteArray? = apkBytes,
       prerelease: Boolean = false,
   ) {
-    val digest = digestOf?.let { "\"sha256:${sha256(it)}\"" } ?: "null"
+    val digest = digestOf?.let { "\"sha256:${sha256Hex(it)}\"" } ?: "null"
     val json =
         """
         {"tag_name":"$tag","prerelease":$prerelease,"draft":false,"body":"- Faster start",
