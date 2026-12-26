@@ -1,3 +1,5 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
+
 package com.github.se.pooltrack.ui.subscription.passes
 
 import androidx.activity.ComponentActivity
@@ -16,6 +18,7 @@ class EmptyPassesTest {
 
   @get:Rule val composeRule = createAndroidComposeRule<ComponentActivity>()
 
+  /** Breaks if the no-active-pass message ignores the modifier it is given. */
   @Test
   fun noActivePass_appliesItsModifier() {
     composeRule.setContent { NoActivePass(Modifier.testTag(TAG)) }
