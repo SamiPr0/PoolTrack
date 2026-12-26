@@ -1,3 +1,5 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
+
 package com.github.se.pooltrack.e2e
 
 import com.github.se.pooltrack.ui.history.HistoryScreenTestTags

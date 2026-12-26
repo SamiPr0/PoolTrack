@@ -1,3 +1,5 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
+
 package com.github.se.pooltrack.e2e
 
 import androidx.compose.ui.test.assertCountEquals
@@ -57,6 +59,7 @@ class HistoryEntryFlowTest : HistoryFlowTestBase() {
 
   // ---------- adding a past entry ----------
 
+  /** Breaks if a past entry cannot be added from History and then undone. */
   @Test
   fun addingAPastEntry_closesTheSheet_offersUndo_andUndoRemovesIt() {
     launchApp()
@@ -78,6 +81,9 @@ class HistoryEntryFlowTest : HistoryFlowTestBase() {
     tag(HistoryScreenTestTags.EMPTY_MESSAGE).assertIsDisplayed()
   }
 
+  /**
+   * Breaks if a second entry at the same moment is accepted, or the error outlives a day change.
+   */
   @Test
   fun addingAPastEntry_isRefused_forAMomentThatAlreadyHasOne_untilTheDayChanges() {
     val existing = seedEntry(daysAgo = 1, at = DEFAULT_ENTRY_TIME)
@@ -97,6 +103,7 @@ class HistoryEntryFlowTest : HistoryFlowTestBase() {
     tag(AddPastEntrySheetTestTags.ERROR).assertDoesNotExist()
   }
 
+  /** Breaks if cancelling a picker closes the sheet or adds an entry. */
   @Test
   fun cancellingTheDatePickerAndTheTimePicker_keepsTheSheetOpen() {
     launchApp()
@@ -112,6 +119,7 @@ class HistoryEntryFlowTest : HistoryFlowTestBase() {
     assertTrue(storedEntries().isEmpty())
   }
 
+  /** Breaks if the picked date and time are not what gets stored. */
   @Test
   fun addingAPastEntry_withTheDateAndTimePickers() {
     launchApp()
@@ -134,6 +142,7 @@ class HistoryEntryFlowTest : HistoryFlowTestBase() {
     )
   }
 
+  /** Breaks if dismissing the sheet adds an entry. */
   @Test
   fun dismissingTheSheet_addsNothing() {
     launchApp()
@@ -149,6 +158,9 @@ class HistoryEntryFlowTest : HistoryFlowTestBase() {
 
   // ---------- linking entries to the subscription that covers them ----------
 
+  /**
+   * Breaks if unlinked entries are not linked to the covering pass, or the link cannot be undone.
+   */
   @Test
   fun entriesWithoutASubscription_canBeLinkedToTheOneThatCoversThem_andUnlinked() {
     seedSubscription(id = "sub-1", expiresInDays = COVERED_DAYS)
@@ -170,6 +182,7 @@ class HistoryEntryFlowTest : HistoryFlowTestBase() {
     tag(HistoryScreenTestTags.LINK_BANNER).assertIsDisplayed()
   }
 
+  /** Breaks if a single unlinked entry cannot be linked. */
   @Test
   fun singleUnlinkedEntry_isLinked() {
     seedSubscription(id = "sub-1", expiresInDays = COVERED_DAYS)
@@ -184,6 +197,7 @@ class HistoryEntryFlowTest : HistoryFlowTestBase() {
 
   // ---------- entry details ----------
 
+  /** Breaks if entry details show the wrong swim, accept an invalid distance or lose an edit. */
   @Test
   fun entryDetails_showTheSwim_theDistanceCanBeEdited_andBackReturnsToHistory() {
     seedSubscription(
@@ -228,6 +242,7 @@ class HistoryEntryFlowTest : HistoryFlowTestBase() {
     composeRule.onAllNodesWithText("0.75 km").onFirst().assertIsDisplayed()
   }
 
+  /** Breaks if a swim is deleted without confirmation, or the wrong one is deleted. */
   @Test
   fun entryDetails_deletingASwim_asksFirst_thenRemovesItFromHistory() {
     seedEntry(daysAgo = DELETED_SWIM_DAYS_AGO, distance = DELETED_SWIM_METERS)
@@ -250,6 +265,7 @@ class HistoryEntryFlowTest : HistoryFlowTestBase() {
     composeRule.onAllNodesWithTag(HistoryScreenTestTags.ENTRY_ITEM).assertCountEquals(1)
   }
 
+  /** Breaks if the details of a swim deleted elsewhere stay on screen. */
   @Test
   fun entryDetails_ofASwimThatNoLongerExists_saysSo() {
     val entry = seedEntry(daysAgo = DELETED_SWIM_DAYS_AGO, distance = DELETED_SWIM_METERS)
@@ -266,6 +282,7 @@ class HistoryEntryFlowTest : HistoryFlowTestBase() {
     tag(EntryDetailsScreenTestTags.DELETE_BUTTON).assertDoesNotExist()
   }
 
+  /** Breaks if an empty day picked in the calendar is not named relative to today. */
   @Test
   fun pickingADayWithoutAVisit_namesItRelativeToToday() {
     seedEntry(daysAgo = OLD_ENTRY_DAYS_AGO)
@@ -284,6 +301,7 @@ class HistoryEntryFlowTest : HistoryFlowTestBase() {
     composeRule.onNodeWithText("No visit on $expected").assertIsDisplayed()
   }
 
+  /** Breaks if an empty day of another year is named without its year. */
   @Test
   fun pickingADayOfAnotherYear_namesItWithItsYear() {
     val visit = today.minusYears(1).withDayOfMonth(LAST_YEAR_DAY)
@@ -302,6 +320,7 @@ class HistoryEntryFlowTest : HistoryFlowTestBase() {
     composeRule.onNodeWithText("No visit on $expected").assertIsDisplayed()
   }
 
+  /** Breaks if the linked snackbar does not replace the added one. */
   @Test
   fun linkingAfterAdding_replacesTheAddedSnackbarWithTheLinkedOne() {
     seedSubscription(id = "sub-1", expiresInDays = COVERED_DAYS)
@@ -317,6 +336,7 @@ class HistoryEntryFlowTest : HistoryFlowTestBase() {
     assertEquals(BOTH_ENTRIES, storedEntries().size)
   }
 
+  /** Breaks if the added snackbar does not replace the linked one. */
   @Test
   fun addingAfterLinking_replacesTheLinkedSnackbarWithTheAddedOne() {
     seedSubscription(id = "sub-1", expiresInDays = COVERED_DAYS)
@@ -332,6 +352,7 @@ class HistoryEntryFlowTest : HistoryFlowTestBase() {
     assertEquals(BOTH_ENTRIES, storedEntries().size)
   }
 
+  /** Breaks if a long history cannot scroll, or the add button does not collapse to its icon. */
   @Test
   fun longHistory_scrollsAway_andTheAddButtonCollapsesToItsIcon() {
     repeat(LONG_HISTORY_SIZE) { seedEntry(daysAgo = (it * LONG_HISTORY_DAY_GAP).toLong()) }
@@ -347,6 +368,7 @@ class HistoryEntryFlowTest : HistoryFlowTestBase() {
     tag(HistoryScreenTestTags.ADD_PAST_ENTRY_BUTTON).assertIsDisplayed()
   }
 
+  /** Breaks if the time since the previous swim or the numbering of swims is wrong. */
   @Test
   fun entryDetails_wordTheTimeSincePreviousSwim_andNumberTheSwims() {
     seedEntry(daysAgo = SAME_DAY_DAYS_AGO, minutesEarlier = 1)
