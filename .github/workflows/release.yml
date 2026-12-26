@@ -70,35 +70,21 @@ jobs:
           fi
           echo "Releasing v$VERSION (latest is ${LATEST:-none})."
 
-      - name: Setup JDK
+      - name: Set up the Android build
         if: env.SKIP != 'true'
-        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        uses: ./.github/actions/setup-build
         with:
-          distribution: "temurin"
-          java-version: "17"
+          google-services: ${{ secrets.GOOGLE_SERVICES }}
 
-      - name: Retrieve gradle cache
-        if: env.SKIP != 'true'
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
-
-      - name: Decode secrets
+      - name: Decode the signing key
         if: env.SKIP != 'true'
         env:
-          GOOGLE_SERVICES: ${{ secrets.GOOGLE_SERVICES }}
           RELEASE_KEYSTORE: ${{ secrets.RELEASE_KEYSTORE }}
         run: |
-          for name in GOOGLE_SERVICES RELEASE_KEYSTORE; do
-            if [ -z "${!name}" ]; then
-              echo "::error::The $name secret is not set. See docs/RELEASING.md."
-              exit 1
-            fi
-          done
-          echo "$GOOGLE_SERVICES" | base64 --decode > ./app/google-services.json
+          if [ -z "$RELEASE_KEYSTORE" ]; then
+            echo "::error::The RELEASE_KEYSTORE secret is not set. See docs/RELEASING.md."
+            exit 1
+          fi
           echo "$RELEASE_KEYSTORE" | base64 --decode > "$RUNNER_TEMP/release.jks"
 
       - name: Build the signed release APK
@@ -109,7 +95,6 @@ jobs:
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
-          chmod +x ./gradlew
           ./gradlew assembleRelease
 
       # Google sign-in reads this string by name, which the resource shrinker can't see. Without

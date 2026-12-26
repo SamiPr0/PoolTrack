@@ -95,7 +95,31 @@ android {
 // With AGP 9+ we have to set the JVM target on a kotlin block outside the Android block.
 kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
 
+// The Android framework that Robolectric runs the tests against. Left to itself, Robolectric would
+// download it from Maven during the tests, unverified and without retrying.
+val robolectricAndroidAll =
+    configurations.register("robolectricAndroidAll") { isTransitive = false }
+
+val copyRobolectricAndroidAll =
+    tasks.register<Sync>("copyRobolectricAndroidAll") {
+      group = "build setup"
+      description = "Copies the Android jar that Robolectric runs the tests against."
+      from(robolectricAndroidAll)
+      into(layout.buildDirectory.dir("robolectric"))
+    }
+
+tasks.withType<Test>().configureEach {
+  inputs.files(copyRobolectricAndroidAll)
+  systemProperty("robolectric.offline", "true")
+  systemProperty(
+      "robolectric.dependency.dir",
+      layout.buildDirectory.dir("robolectric").get().asFile.absolutePath,
+  )
+}
+
 dependencies {
+  robolectricAndroidAll(libs.robolectric.android.all)
+
   // Version alignment. Every androidx.compose.* artifact below takes its version from this BOM.
   implementation(platform(libs.androidx.compose.bom))
   androidTestImplementation(platform(libs.androidx.compose.bom))

@@ -1,0 +1,52 @@
+# Everything a job needs before it can run Gradle: the JDKs, the caches, google-services.json and
+# every dependency, downloaded ahead of the checks so that a failed download can be retried.
+name: Set up the Android build
+description: Installs the JDKs, restores the caches and downloads the Gradle dependencies.
+
+inputs:
+  google-services:
+    description: The base64-encoded app/google-services.json (an action cannot read secrets itself).
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Setup JDK
+      uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+      with:
+        distribution: "temurin"
+        # The last version listed becomes JAVA_HOME. Robolectric needs 21 for SDK 36.
+        java-version: |
+          17
+          21
+
+    - name: Retrieve build caches
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.gradle/caches
+          ~/.gradle/wrapper
+          ~/.sonar/cache
+        key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/*.lockfile', 'gradle/libs.versions.toml', '**/gradle-wrapper.properties') }}
+        # A version bump changes the key; fall back to the latest cache so only the changed
+        # artifacts are downloaded from Maven Central, which rate-limits (429) CI runners.
+        restore-keys: |
+          gradle-${{ runner.os }}-
+
+    - name: Decode google-services.json
+      shell: bash
+      env:
+        GOOGLE_SERVICES: ${{ inputs.google-services }}
+      run: |
+        # The google-services plugin needs this file to build, and it is kept out of the repo.
+        if [ -z "$GOOGLE_SERVICES" ]; then
+          echo "::error::GOOGLE_SERVICES secret is not set. Add app/google-services.json, base64-encoded, as a repository secret."
+          exit 1
+        fi
+        echo "$GOOGLE_SERVICES" | base64 --decode > ./app/google-services.json
+
+    - name: Download the dependencies
+      shell: bash
+      run: |
+        chmod +x ./gradlew
+        bash scripts/retry.sh ./gradlew downloadDependencies
