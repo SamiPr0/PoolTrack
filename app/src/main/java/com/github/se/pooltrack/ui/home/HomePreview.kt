@@ -1,3 +1,4 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.home
 
 import android.content.res.Configuration
@@ -103,7 +104,7 @@ internal val PreviewDefault =
         previousMonthKm = 6.2,
         bestMonthKm = 10.0,
         lifetimeKm = 186.4,
-        firstSwimMonth = YearMonth.of(2025, 3),
+        firstDistanceMonth = YearMonth.of(2025, 3),
         recentSwims =
             listOf(
                 RecentSwim(NOW.minusSeconds(LAST_SWIM_DAYS * SECONDS_PER_DAY), 1250),

@@ -1,3 +1,4 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.home.state
 
 import com.github.se.pooltrack.model.entry.Entry
@@ -53,7 +54,7 @@ class HomeUiStateTest {
     assertFalse(state.isLoading)
     assertTrue(state.isEmpty)
     assertNull(state.lastSwim)
-    assertNull(state.firstSwimMonth)
+    assertNull(state.firstDistanceMonth)
     assertEquals(0, state.streakWeeks)
     assertEquals(0.0, state.lifetimeKm, 0.0)
     assertEquals("Sami", state.userName)
@@ -111,12 +112,41 @@ class HomeUiStateTest {
     assertEquals(2.0, state.previousMonthKm, 0.0)
     assertEquals(3.0, state.bestMonthKm, 0.0)
     assertEquals(5.0, state.lifetimeKm, 0.0)
-    assertEquals(YearMonth.of(2026, 10), state.firstSwimMonth)
+    assertEquals(YearMonth.of(2026, 10), state.firstDistanceMonth)
   }
 
   @Test
   fun distances_ignoreSwimsWithoutALoggedDistance() {
     assertEquals(0.0, state(listOf(entry("2026-11-16T18:10:00Z"))).monthKm, 0.0)
+  }
+
+  /** Breaks if a swim without a distance can set the month the all-time card counts from. */
+  @Test
+  fun firstDistanceMonth_skipsAnEarlierSwimWithoutADistance() {
+    val entries = listOf(entry("2026-09-02T10:00:00Z"), entry("2026-10-20T10:00:00Z", 2000))
+
+    assertEquals(YearMonth.of(2026, 10), state(entries).firstDistanceMonth)
+  }
+
+  /** Breaks if the month is taken from the order of the history instead of the swim dates. */
+  @Test
+  fun firstDistanceMonth_isTheEarliest_whateverTheOrderOfTheHistory() {
+    val entries =
+        listOf(
+            entry("2026-10-20T10:00:00Z", 2000),
+            entry("2026-08-05T10:00:00Z", 500),
+            entry("2026-11-10T18:20:00Z", 750),
+        )
+
+    assertEquals(YearMonth.of(2026, 8), state(entries).firstDistanceMonth)
+  }
+
+  /** Breaks if the all-time card shows a month although no distance was ever logged. */
+  @Test
+  fun firstDistanceMonth_isNull_whenNoSwimHasADistance() {
+    val entries = listOf(entry("2026-10-20T10:00:00Z"), entry("2026-11-16T18:10:00Z"))
+
+    assertNull(state(entries).firstDistanceMonth)
   }
 
   @Test
