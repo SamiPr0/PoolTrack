@@ -54,8 +54,6 @@ fun PassDetailPage(
     modifier: Modifier = Modifier,
 ) {
   val spacing = MaterialTheme.spacing
-  // Room under the content, so its end can scroll clear of the floating "Set active".
-  val setActiveClearance = PoolButtonHeight + spacing.xxl
   Box(
       modifier =
           modifier
@@ -64,55 +62,14 @@ fun PassDetailPage(
               .testTag(SubscriptionScreenTestTags.DETAIL_PAGE),
   ) {
     Column(modifier = Modifier.fillMaxSize()) {
-      PoolTopBar(
-          title = "Pass",
-          onLeadingClick = onBack,
-          centered = true,
-          leadingModifier = Modifier.testTag(SubscriptionScreenTestTags.DETAIL_BACK_BUTTON),
-      ) {
-        PoolTopBarAction(
-            icon = Icons.Filled.Edit,
-            description = "Edit pass",
-            onClick = onEdit,
-            modifier = Modifier.testTag(SubscriptionScreenTestTags.EDIT_BUTTON),
-        )
-        PoolTopBarAction(
-            icon = Icons.Filled.Delete,
-            description = "Delete pass",
-            onClick = onDelete,
-            modifier = Modifier.testTag(SubscriptionScreenTestTags.DELETE_BUTTON),
-        )
-      }
-      Column(
-          modifier =
-              Modifier.weight(1f)
-                  .verticalScroll(rememberScrollState())
-                  .padding(
-                      top = spacing.lg,
-                      bottom = if (isActive) spacing.lg else setActiveClearance,
-                  ),
-          verticalArrangement = Arrangement.spacedBy(spacing.lg),
-      ) {
-        WalletCard(
-            subscription = subscription,
-            isActive = isActive,
-            usedCount = usedCount,
-            showExtras = false,
-        )
-        DetailsCard(subscription)
-        if (subscription.hasPdf) {
-          // The preview wrap of the Figma file adds 12 dp above the preview.
-          PassPreview(uri = subscription.uri, modifier = Modifier.padding(top = spacing.md))
-        } else {
-          PoolButton(
-              text = "Add the file",
-              onClick = onAttachPdf,
-              style = PoolButtonStyle.Secondary,
-              modifier =
-                  Modifier.fillMaxWidth().testTag(SubscriptionScreenTestTags.ATTACH_PDF_BUTTON),
-          )
-        }
-      }
+      DetailTopBar(onBack = onBack, onEdit = onEdit, onDelete = onDelete)
+      DetailBody(
+          subscription = subscription,
+          isActive = isActive,
+          usedCount = usedCount,
+          onAttachPdf = onAttachPdf,
+          modifier = Modifier.weight(1f),
+      )
     }
     if (!isActive) {
       PoolButton(
@@ -123,6 +80,70 @@ fun PassDetailPage(
                   .fillMaxWidth()
                   .padding(bottom = spacing.s20)
                   .testTag(SubscriptionScreenTestTags.SET_ACTIVE_BUTTON),
+      )
+    }
+  }
+}
+
+/** The page's top bar: back, then edit and delete. */
+@Composable
+private fun DetailTopBar(onBack: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
+  PoolTopBar(
+      title = "Pass",
+      onLeadingClick = onBack,
+      centered = true,
+      leadingModifier = Modifier.testTag(SubscriptionScreenTestTags.DETAIL_BACK_BUTTON),
+  ) {
+    PoolTopBarAction(
+        icon = Icons.Filled.Edit,
+        description = "Edit pass",
+        onClick = onEdit,
+        modifier = Modifier.testTag(SubscriptionScreenTestTags.EDIT_BUTTON),
+    )
+    PoolTopBarAction(
+        icon = Icons.Filled.Delete,
+        description = "Delete pass",
+        onClick = onDelete,
+        modifier = Modifier.testTag(SubscriptionScreenTestTags.DELETE_BUTTON),
+    )
+  }
+}
+
+/** The scrolling part: the wallet card, the details, and the file or the button that adds it. */
+@Composable
+private fun DetailBody(
+    subscription: Subscription,
+    isActive: Boolean,
+    usedCount: Int,
+    onAttachPdf: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+  val spacing = MaterialTheme.spacing
+  // Room under the content, so its end can scroll clear of the floating "Set active".
+  val setActiveClearance = PoolButtonHeight + spacing.xxl
+  Column(
+      modifier =
+          modifier
+              .verticalScroll(rememberScrollState())
+              .padding(top = spacing.lg, bottom = if (isActive) spacing.lg else setActiveClearance),
+      verticalArrangement = Arrangement.spacedBy(spacing.lg),
+  ) {
+    WalletCard(
+        subscription = subscription,
+        isActive = isActive,
+        usedCount = usedCount,
+        showExtras = false,
+    )
+    DetailsCard(subscription)
+    if (subscription.hasPdf) {
+      // The preview wrap of the Figma file adds 12 dp above the preview.
+      PassPreview(uri = subscription.uri, modifier = Modifier.padding(top = spacing.md))
+    } else {
+      PoolButton(
+          text = "Add the file",
+          onClick = onAttachPdf,
+          style = PoolButtonStyle.Secondary,
+          modifier = Modifier.fillMaxWidth().testTag(SubscriptionScreenTestTags.ATTACH_PDF_BUTTON),
       )
     }
   }

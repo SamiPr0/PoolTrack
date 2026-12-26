@@ -4,25 +4,18 @@ import android.graphics.Bitmap
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -32,23 +25,14 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextAlign
@@ -69,7 +53,6 @@ import com.github.se.pooltrack.ui.subscription.formatCooldown
 import com.github.se.pooltrack.ui.subscription.passes.PassTransform
 import com.github.se.pooltrack.ui.subscription.passes.PassZoomViewModel
 import com.github.se.pooltrack.ui.subscription.rememberRemainingCooldown
-import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.spacing
 import java.time.Duration
 
@@ -143,9 +126,6 @@ internal fun ShowPassPage(onBack: () -> Unit, content: @Composable ColumnScope.(
     }
   }
 }
-
-/** The radius of the loading card (`radius/20`). */
-private val LoadingCardShape = RoundedCornerShape(20.dp)
 
 /** The size of the icon above the cooldown and no-subscription messages. */
 private val MessageIconSize = 64.dp
@@ -259,7 +239,6 @@ internal fun PassCardAndAccept(
     onAccepted: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-  var viewport by remember { mutableStateOf(Size.Zero) }
   val loaded = pageBitmap != null
   Column(
       modifier = modifier.fillMaxSize(),
@@ -272,60 +251,13 @@ internal fun PassCardAndAccept(
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth(),
     )
-    // The pass page stays white with dark ink in both themes, so the code scans.
-    val scheme = MaterialTheme.colorScheme
-    Box(
-        modifier =
-            Modifier.weight(1f)
-                .fillMaxWidth()
-                .clip(if (loaded) MaterialTheme.shapes.extraLarge else LoadingCardShape)
-                .background(if (loaded) Color.White else scheme.surfaceContainer)
-                .then(
-                    if (loaded) Modifier
-                    else
-                        Modifier.border(
-                            PoolDimens.BorderHairline,
-                            scheme.outlineVariant,
-                            LoadingCardShape,
-                        )
-                )
-                .clipToBounds()
-                .onSizeChanged {
-                  viewport = Size(it.width.toFloat(), it.height.toFloat())
-                  onViewportChanged(viewport)
-                }
-                .pointerInput(Unit) {
-                  detectTransformGestures { centroid, pan, zoom, _ ->
-                    val center = Offset(size.width / 2f, size.height / 2f)
-                    onGesture(zoom, centroid - center, pan, viewport)
-                  }
-                },
-        contentAlignment = Alignment.Center,
-    ) {
-      val bitmap = pageBitmap
-      if (bitmap == null) {
-        CircularProgressIndicator(
-            modifier =
-                Modifier.size(PoolDimens.IconButton)
-                    .testTag(SubscriptionQuickViewScreenTestTags.LOADING_INDICATOR),
-        )
-      } else {
-        Image(
-            bitmap = bitmap.asImageBitmap(),
-            contentDescription = "Subscription pass - pinch to zoom in on its QR code",
-            contentScale = ContentScale.Fit,
-            modifier =
-                Modifier.fillMaxSize()
-                    .graphicsLayer(
-                        scaleX = transform.scale,
-                        scaleY = transform.scale,
-                        translationX = transform.offset.x,
-                        translationY = transform.offset.y,
-                    )
-                    .testTag(SubscriptionQuickViewScreenTestTags.PDF_IMAGE),
-        )
-      }
-    }
+    PassPageCard(
+        pageBitmap = pageBitmap,
+        transform = transform,
+        onViewportChanged = onViewportChanged,
+        onGesture = onGesture,
+        modifier = Modifier.weight(1f),
+    )
 
     // A scan the scanner declines must not count as an entry. There's no dedicated
     // "Declined" control for that: simply not tapping Accepted already leaves nothing
