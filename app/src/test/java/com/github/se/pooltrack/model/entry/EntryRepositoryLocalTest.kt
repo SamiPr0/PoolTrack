@@ -1,3 +1,5 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
+
 package com.github.se.pooltrack.model.entry
 
 import com.github.se.pooltrack.model.backup.FirebaseMocks
