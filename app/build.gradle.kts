@@ -102,6 +102,8 @@ val robolectricAndroidAll =
 
 val copyRobolectricAndroidAll =
     tasks.register<Sync>("copyRobolectricAndroidAll") {
+      group = "build setup"
+      description = "Copies the Android jar that Robolectric runs the tests against."
       from(robolectricAndroidAll)
       into(layout.buildDirectory.dir("robolectric"))
     }
