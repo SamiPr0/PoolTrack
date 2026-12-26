@@ -106,82 +106,18 @@ fun MonthCalendar(
       modifier = modifier.fillMaxWidth().testTag(MonthCalendarTestTags.CALENDAR),
       verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
   ) {
-    if (onZoomOut != null) {
-      // Like the iPhone's "< 2026": one step back to the year.
-      Row(
-          modifier =
-              Modifier.clickable { onZoomOut(current) }.testTag(MonthCalendarTestTags.ZOOM_OUT),
-          verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Icon(
-            Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(ZOOM_ICON_SIZE),
-        )
-        Text(
-            text = current.year.toString(),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-        )
-      }
-    }
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-      Column(modifier = Modifier.weight(1f)) {
-        Text(
-            text =
-                "${current.month.getDisplayName(TextStyle.FULL_STANDALONE, locale)} ${current.year}",
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.testTag(MonthCalendarTestTags.TITLE),
-        )
-        val meters = metersByDay.filterKeys { YearMonth.from(it) == current }.values.sum()
-        Text(
-            text = if (meters > 0) formatTotalDistance(meters) else "No distance logged",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-      }
-      IconButton(
-          onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) } },
-          enabled = pagerState.currentPage > 0,
-          modifier = Modifier.size(NAV_BUTTON_SIZE).testTag(MonthCalendarTestTags.PREVIOUS),
-      ) {
-        Icon(
-            Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-            contentDescription = "Previous month",
-            modifier = Modifier.size(NAV_ICON_SIZE),
-        )
-      }
-      IconButton(
-          onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) } },
-          enabled = pagerState.currentPage < months.lastIndex,
-          modifier = Modifier.size(NAV_BUTTON_SIZE).testTag(MonthCalendarTestTags.NEXT),
-      ) {
-        Icon(
-            Icons.AutoMirrored.Filled.KeyboardArrowRight,
-            contentDescription = "Next month",
-            modifier = Modifier.size(NAV_ICON_SIZE),
-        )
-      }
-    }
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(GRID_GAP),
-    ) {
-      (0 until DAYS_PER_WEEK).forEach { offset ->
-        Text(
-            text = firstDayOfWeek.plus(offset.toLong()).getDisplayName(TextStyle.NARROW, locale),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.weight(1f),
-        )
-      }
-    }
+    if (onZoomOut != null) ZoomOutLink(current.year, onClick = { onZoomOut(current) })
+    val meters = metersByDay.filterKeys { YearMonth.from(it) == current }.values.sum()
+    MonthHeader(
+        month = current,
+        meters = meters,
+        locale = locale,
+        canGoBack = pagerState.currentPage > 0,
+        canGoForward = pagerState.currentPage < months.lastIndex,
+        onBack = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) } },
+        onForward = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) } },
+    )
+    WeekdayInitials(firstDayOfWeek, locale)
 
     // A month has four to six weeks; the card follows the one on screen instead of leaving blanks.
     HorizontalPager(
@@ -192,26 +128,128 @@ fun MonthCalendar(
           remember(months[page], countsByDay, today, firstDayOfWeek, maxCount) {
             buildMonthGrid(months[page], countsByDay, today, firstDayOfWeek, maxCount)
           }
-      Column(
+      MonthGridRows(grid, selectedDate, onDayClick)
+    }
+  }
+}
+
+/** Like the iPhone's "< 2026": one step back to the year. */
+@Composable
+private fun ZoomOutLink(year: Int, onClick: () -> Unit) {
+  Row(
+      modifier = Modifier.clickable(onClick = onClick).testTag(MonthCalendarTestTags.ZOOM_OUT),
+      verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Icon(
+        Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.size(ZOOM_ICON_SIZE),
+    )
+    Text(
+        text = year.toString(),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+    )
+  }
+}
+
+/** The month's name and distance, with the previous and next buttons. */
+@Composable
+private fun MonthHeader(
+    month: YearMonth,
+    meters: Int,
+    locale: Locale,
+    canGoBack: Boolean,
+    canGoForward: Boolean,
+    onBack: () -> Unit,
+    onForward: () -> Unit,
+) {
+  Row(
+      modifier = Modifier.fillMaxWidth(),
+      verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Column(modifier = Modifier.weight(1f)) {
+      Text(
+          text = "${month.month.getDisplayName(TextStyle.FULL_STANDALONE, locale)} ${month.year}",
+          style = MaterialTheme.typography.titleLarge,
+          modifier = Modifier.testTag(MonthCalendarTestTags.TITLE),
+      )
+      Text(
+          text = if (meters > 0) formatTotalDistance(meters) else "No distance logged",
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+    IconButton(
+        onClick = onBack,
+        enabled = canGoBack,
+        modifier = Modifier.size(NAV_BUTTON_SIZE).testTag(MonthCalendarTestTags.PREVIOUS),
+    ) {
+      Icon(
+          Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+          contentDescription = "Previous month",
+          modifier = Modifier.size(NAV_ICON_SIZE),
+      )
+    }
+    IconButton(
+        onClick = onForward,
+        enabled = canGoForward,
+        modifier = Modifier.size(NAV_BUTTON_SIZE).testTag(MonthCalendarTestTags.NEXT),
+    ) {
+      Icon(
+          Icons.AutoMirrored.Filled.KeyboardArrowRight,
+          contentDescription = "Next month",
+          modifier = Modifier.size(NAV_ICON_SIZE),
+      )
+    }
+  }
+}
+
+/** The row of weekday initials above the grid. */
+@Composable
+private fun WeekdayInitials(firstDayOfWeek: DayOfWeek, locale: Locale) {
+  Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.spacedBy(GRID_GAP),
+  ) {
+    (0 until DAYS_PER_WEEK).forEach { offset ->
+      Text(
+          text = firstDayOfWeek.plus(offset.toLong()).getDisplayName(TextStyle.NARROW, locale),
+          style = MaterialTheme.typography.labelMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          textAlign = TextAlign.Center,
+          modifier = Modifier.weight(1f),
+      )
+    }
+  }
+}
+
+/** The weeks of one month, a tile per day. */
+@Composable
+private fun MonthGridRows(
+    grid: MonthGrid,
+    selectedDate: LocalDate?,
+    onDayClick: (LocalDate) -> Unit,
+) {
+  Column(
+      modifier = Modifier.fillMaxWidth(),
+      verticalArrangement = Arrangement.spacedBy(GRID_GAP),
+  ) {
+    grid.weeks.forEach { week ->
+      Row(
           modifier = Modifier.fillMaxWidth(),
-          verticalArrangement = Arrangement.spacedBy(GRID_GAP),
+          horizontalArrangement = Arrangement.spacedBy(GRID_GAP),
       ) {
-        grid.weeks.forEach { week ->
-          Row(
-              modifier = Modifier.fillMaxWidth(),
-              horizontalArrangement = Arrangement.spacedBy(GRID_GAP),
-          ) {
-            (0 until DAYS_PER_WEEK).forEach { column ->
-              val day = week[column]
-              Box(modifier = Modifier.weight(1f).height(DAY_TILE_HEIGHT)) {
-                if (day != null) {
-                  DayCell(
-                      day,
-                      selected = day.date == selectedDate,
-                      onClick = { onDayClick(day.date) },
-                  )
-                }
-              }
+        (0 until DAYS_PER_WEEK).forEach { column ->
+          val day = week[column]
+          Box(modifier = Modifier.weight(1f).height(DAY_TILE_HEIGHT)) {
+            if (day != null) {
+              DayCell(
+                  day,
+                  selected = day.date == selectedDate,
+                  onClick = { onDayClick(day.date) },
+              )
             }
           }
         }

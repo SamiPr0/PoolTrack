@@ -28,6 +28,7 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.util.Locale
 
 object AddPastEntrySheetTestTags {
   const val SHEET = "AddPastEntrySheet"
@@ -97,42 +98,21 @@ fun AddPastEntrySheet(
         )
       },
   ) {
-    val spacing = MaterialTheme.spacing
-    Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
-      PoolFilterChip(
-          label = "Today",
-          selected = date == today,
-          onClick = {
-            date = today
-            onInputChanged()
-          },
-          modifier = Modifier.testTag(AddPastEntrySheetTestTags.TODAY_CHIP),
-      )
-      PoolFilterChip(
-          label = "Yesterday",
-          selected = date == today.minusDays(1),
-          onClick = {
-            date = today.minusDays(1)
-            onInputChanged()
-          },
-          modifier = Modifier.testTag(AddPastEntrySheetTestTags.YESTERDAY_CHIP),
-      )
-    }
-    Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
-      PoolPickerField(
-          label = "Date",
-          value = date.format(DateTimeFormatter.ofPattern("EEE, d MMM yyyy", locale)),
-          onClick = { showDatePicker = true },
-          modifier = Modifier.weight(1f).testTag(AddPastEntrySheetTestTags.DATE_BUTTON),
-      )
-      PoolPickerField(
-          label = "Time",
-          value =
-              time.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)),
-          onClick = { showTimePicker = true },
-          modifier = Modifier.width(TimeFieldWidth).testTag(AddPastEntrySheetTestTags.TIME_BUTTON),
-      )
-    }
+    DayShortcuts(
+        date = date,
+        today = today,
+        onPicked = {
+          date = it
+          onInputChanged()
+        },
+    )
+    DateAndTimeFields(
+        date = date,
+        time = time,
+        locale = locale,
+        onDateClick = { showDatePicker = true },
+        onTimeClick = { showTimePicker = true },
+    )
     if (error != null) {
       Text(
           text = error.message,
@@ -162,6 +142,51 @@ fun AddPastEntrySheet(
           onInputChanged()
         },
         onDismiss = { showTimePicker = false },
+    )
+  }
+}
+
+/** The "Today" and "Yesterday" chips. */
+@Composable
+private fun DayShortcuts(date: LocalDate, today: LocalDate, onPicked: (LocalDate) -> Unit) {
+  Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)) {
+    PoolFilterChip(
+        label = "Today",
+        selected = date == today,
+        onClick = { onPicked(today) },
+        modifier = Modifier.testTag(AddPastEntrySheetTestTags.TODAY_CHIP),
+    )
+    PoolFilterChip(
+        label = "Yesterday",
+        selected = date == today.minusDays(1),
+        onClick = { onPicked(today.minusDays(1)) },
+        modifier = Modifier.testTag(AddPastEntrySheetTestTags.YESTERDAY_CHIP),
+    )
+  }
+}
+
+/** The date and time fields side by side; each opens its picker. */
+@Composable
+private fun DateAndTimeFields(
+    date: LocalDate,
+    time: LocalTime,
+    locale: Locale,
+    onDateClick: () -> Unit,
+    onTimeClick: () -> Unit,
+) {
+  Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md)) {
+    PoolPickerField(
+        label = "Date",
+        value = date.format(DateTimeFormatter.ofPattern("EEE, d MMM yyyy", locale)),
+        onClick = onDateClick,
+        modifier = Modifier.weight(1f).testTag(AddPastEntrySheetTestTags.DATE_BUTTON),
+    )
+    PoolPickerField(
+        label = "Time",
+        value =
+            time.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)),
+        onClick = onTimeClick,
+        modifier = Modifier.width(TimeFieldWidth).testTag(AddPastEntrySheetTestTags.TIME_BUTTON),
     )
   }
 }
