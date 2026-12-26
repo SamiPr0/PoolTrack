@@ -75,64 +75,87 @@ fun PoolButton(
   val pool = MaterialTheme.poolColors
   val haloed = if (halo && enabled) modifier.poolButtonHalo() else modifier
   val sized = haloed.height(height)
-  val label: @Composable RowScope.() -> Unit = {
-    if (icon != null) {
-      Icon(icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-      Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-    }
-    Text(text, style = MaterialTheme.typography.titleSmall)
-  }
-
-  @Composable
-  fun filled(container: Color, content: Color) =
-      ButtonDefaults.buttonColors(
-          containerColor = container,
-          contentColor = content,
-          disabledContainerColor = scheme.surfaceContainerHigh,
-          disabledContentColor = scheme.onSurfaceVariant,
-      )
+  val label: @Composable RowScope.() -> Unit = { ButtonLabel(text, icon) }
 
   when (style) {
     PoolButtonStyle.Primary ->
-        Button(onClick, sized, enabled, PillShape, filled(pool.highlight, pool.onHighlight)) {
-          label()
-        }
+        FilledButton(onClick, sized, enabled, pool.highlight, pool.onHighlight, label)
     PoolButtonStyle.Confirm ->
-        Button(onClick, sized, enabled, PillShape, filled(scheme.primary, scheme.onPrimary)) {
-          label()
-        }
+        FilledButton(onClick, sized, enabled, scheme.primary, scheme.onPrimary, label)
     PoolButtonStyle.Danger ->
-        Button(onClick, sized, enabled, PillShape, filled(pool.accentRed, pool.onAccentRed)) {
-          label()
-        }
-    PoolButtonStyle.Secondary ->
-        OutlinedButton(
-            onClick = onClick,
-            modifier = sized,
-            enabled = enabled,
-            shape = PillShape,
-            colors =
-                ButtonDefaults.outlinedButtonColors(
-                    contentColor = scheme.onSurface,
-                    disabledContentColor = scheme.onSurfaceVariant,
-                ),
-            border = BorderStroke(PoolDimens.BorderStrong, scheme.outlineVariant),
-        ) {
-          label()
-        }
-    PoolButtonStyle.Text ->
-        TextButton(
-            onClick = onClick,
-            modifier = sized,
-            enabled = enabled,
-            shape = PillShape,
-            colors =
-                ButtonDefaults.textButtonColors(
-                    contentColor = scheme.onSurfaceVariant,
-                    disabledContentColor = scheme.onSurfaceVariant,
-                ),
-        ) {
-          label()
-        }
+        FilledButton(onClick, sized, enabled, pool.accentRed, pool.onAccentRed, label)
+    PoolButtonStyle.Secondary -> SecondaryButton(onClick, sized, enabled, label)
+    PoolButtonStyle.Text -> QuietButton(onClick, sized, enabled, label)
   }
+}
+
+@Composable
+private fun ButtonLabel(text: String, icon: ImageVector?) {
+  if (icon != null) {
+    Icon(icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+  }
+  Text(text, style = MaterialTheme.typography.titleSmall)
+}
+
+/** A button filled with [container], for the primary, confirm and danger styles. */
+@Composable
+private fun FilledButton(
+    onClick: () -> Unit,
+    modifier: Modifier,
+    enabled: Boolean,
+    container: Color,
+    content: Color,
+    label: @Composable RowScope.() -> Unit,
+) {
+  val colors =
+      ButtonDefaults.buttonColors(
+          containerColor = container,
+          contentColor = content,
+          disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+          disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+  Button(onClick, modifier, enabled, PillShape, colors, content = label)
+}
+
+@Composable
+private fun SecondaryButton(
+    onClick: () -> Unit,
+    modifier: Modifier,
+    enabled: Boolean,
+    label: @Composable RowScope.() -> Unit,
+) {
+  val scheme = MaterialTheme.colorScheme
+  OutlinedButton(
+      onClick = onClick,
+      modifier = modifier,
+      enabled = enabled,
+      shape = PillShape,
+      colors =
+          ButtonDefaults.outlinedButtonColors(
+              contentColor = scheme.onSurface,
+              disabledContentColor = scheme.onSurfaceVariant,
+          ),
+      border = BorderStroke(PoolDimens.BorderStrong, scheme.outlineVariant),
+      content = label,
+  )
+}
+
+/** The button of the text style: no container. */
+@Composable
+private fun QuietButton(
+    onClick: () -> Unit,
+    modifier: Modifier,
+    enabled: Boolean,
+    label: @Composable RowScope.() -> Unit,
+) {
+  val color = MaterialTheme.colorScheme.onSurfaceVariant
+  TextButton(
+      onClick = onClick,
+      modifier = modifier,
+      enabled = enabled,
+      shape = PillShape,
+      colors = ButtonDefaults.textButtonColors(contentColor = color, disabledContentColor = color),
+      content = label,
+  )
 }
