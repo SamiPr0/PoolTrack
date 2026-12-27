@@ -1,3 +1,4 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.home.swims
 
 import androidx.activity.ComponentActivity
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import com.github.se.pooltrack.ui.theme.PoolTrackTheme
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
 import java.util.Locale
@@ -32,8 +34,14 @@ class LastSwimHeroTest {
 
   @Test
   fun lastSwimAgo_countsDaysThenHoursThenJustNow() {
-    assertEquals(LastSwimAgo("3", "days ago"), lastSwimAgo(now.minusSeconds(3 * 86_400L), now))
-    assertEquals(LastSwimAgo("1", "day ago"), lastSwimAgo(now.minusSeconds(86_400L), now))
+    assertEquals(
+        LastSwimAgo("3", "days ago"),
+        lastSwimAgo(now.minusSeconds(3 * Duration.ofDays(1).seconds), now),
+    )
+    assertEquals(
+        LastSwimAgo("1", "day ago"),
+        lastSwimAgo(now.minusSeconds(Duration.ofDays(1).seconds), now),
+    )
     assertEquals(LastSwimAgo("2", "hours ago"), lastSwimAgo(now.minusSeconds(7_200L), now))
     assertEquals(LastSwimAgo("1", "hour ago"), lastSwimAgo(now.minusSeconds(3_600L), now))
     assertEquals(LastSwimAgo("Just", "now"), lastSwimAgo(now.minusSeconds(60L), now))
@@ -92,7 +100,7 @@ class LastSwimHeroTest {
   @Test
   fun recomposes_withoutChanges_andWhenAnArgumentChanges() {
     var ticks by androidx.compose.runtime.mutableIntStateOf(0)
-    var arg by androidx.compose.runtime.mutableStateOf(now.minusSeconds(86_400L))
+    var arg by androidx.compose.runtime.mutableStateOf(now.minusSeconds(Duration.ofDays(1).seconds))
     composeRule.setContent {
       PoolTrackTheme(darkTheme = false) {
         androidx.compose.material3.Text("tick $ticks")
@@ -128,7 +136,7 @@ class LastSwimHeroTest {
     }
 
     composeRule.runOnIdle {
-      swim = now.minusSeconds(86_400L)
+      swim = now.minusSeconds(Duration.ofDays(1).seconds)
       at = now.plusSeconds(60L)
       zoneId = java.time.ZoneId.of("Asia/Tokyo")
       locale = Locale.US

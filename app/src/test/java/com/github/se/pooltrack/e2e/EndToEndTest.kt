@@ -1,3 +1,4 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.e2e
 
 import android.graphics.Bitmap
@@ -265,9 +266,11 @@ abstract class EndToEndTest {
             uri = if (withPdf) "content://documents/$id.pdf" else "",
             displayName = name,
             addedAtEpochMilli =
-                today.minusDays(addedDaysAgo).atStartOfDay(zone).toEpochSecond() * 1000,
+                today.minusDays(addedDaysAgo).atStartOfDay(zone).toInstant().toEpochMilli(),
             expiresAtEpochMilli =
-                expiresInDays?.let { today.plusDays(it).atStartOfDay(zone).toEpochSecond() * 1000 },
+                expiresInDays?.let {
+                  today.plusDays(it).atStartOfDay(zone).toInstant().toEpochMilli()
+                },
             maxEntries = maxEntries,
             price = price,
         )

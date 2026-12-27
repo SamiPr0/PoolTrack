@@ -1,3 +1,4 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.update
 
 import com.github.se.pooltrack.model.update.DownloadStatus
@@ -7,6 +8,7 @@ import com.github.se.pooltrack.utils.FakeUpdateRepository.Companion.APK
 import com.github.se.pooltrack.utils.FakeUpdateRepository.Companion.UPDATE
 import com.github.se.pooltrack.utils.MainDispatcherRule
 import java.io.IOException
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flow
@@ -234,7 +236,7 @@ class UpdateViewModelTest {
     val viewModel = UpdateViewModel(repository, "1.1.0", now = { now })
 
     repository.update = UPDATE
-    now = 24 * 60 * 60 * 1000L
+    now = TimeUnit.DAYS.toMillis(1)
     viewModel.onResume()
 
     assertEquals(1, repository.checkCount)

@@ -1,3 +1,4 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.home
 
 import androidx.compose.runtime.CompositionLocalProvider
@@ -32,6 +33,9 @@ import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+
+// Long enough for the scroll back to the top to finish.
+private const val SCROLL_BACK_MILLIS = 3_000L
 
 @Config(qualifiers = "w360dp-h480dp")
 @RunWith(RobolectricTestRunner::class)
@@ -92,7 +96,7 @@ class HomeScreenScrollTest {
     composeRule.onNodeWithText("Swim back up").performScrollTo()
     composeRule.waitForIdle()
     composeRule.onNodeWithText("Swim back up").performClick()
-    composeRule.mainClock.advanceTimeBy(3_000)
+    composeRule.mainClock.advanceTimeBy(SCROLL_BACK_MILLIS)
     composeRule.waitForIdle()
 
     composeRule.onNodeWithText("Ready for a swim?").assertExists()
