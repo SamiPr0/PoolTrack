@@ -24,9 +24,6 @@ import java.time.format.DateTimeFormatter
 /** Both buttons of the dialog are this wide. */
 private val ButtonWidth = 120.dp
 
-/** The pickers have cells of a fixed size, which hold text enlarged no further than this. */
-internal const val MAX_PICKER_FONT_SCALE = 1.25f
-
 /** The picker works in UTC, so dates are anchored there both ways. */
 private fun LocalDate.utcMillis(): Long = atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
 
@@ -93,28 +90,26 @@ fun PoolDatePickerDialog(
       shape = MaterialTheme.shapes.extraLarge,
       colors = colors,
   ) {
-    CappedFontScale(MAX_PICKER_FONT_SCALE) {
-      DatePicker(
-          state = state,
-          colors = colors,
-          showModeToggle = false,
-          title = {
-            Text(
-                text = "SELECT DATE",
-                style = MaterialTheme.typography.labelMedium,
-                modifier = Modifier.padding(start = spacing.xl, top = spacing.lg),
-            )
-          },
-          headline = {
-            Text(
-                text =
-                    DateTimeFormatter.ofPattern("EEE, MMM d", locale)
-                        .format(pickedDate(state.selectedDateMillis, selected)),
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.padding(start = spacing.xl, bottom = spacing.md),
-            )
-          },
-      )
-    }
+    DatePicker(
+        state = state,
+        colors = colors,
+        showModeToggle = false,
+        title = {
+          Text(
+              text = "SELECT DATE",
+              style = MaterialTheme.typography.labelMedium,
+              modifier = Modifier.padding(start = spacing.xl, top = spacing.lg),
+          )
+        },
+        headline = {
+          Text(
+              text =
+                  DateTimeFormatter.ofPattern("EEE, MMM d", locale)
+                      .format(pickedDate(state.selectedDateMillis, selected)),
+              style = MaterialTheme.typography.headlineSmall,
+              modifier = Modifier.padding(start = spacing.xl, bottom = spacing.md),
+          )
+        },
+    )
   }
 }

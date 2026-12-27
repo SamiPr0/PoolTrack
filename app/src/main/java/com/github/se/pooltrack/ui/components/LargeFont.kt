@@ -6,12 +6,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
@@ -58,15 +56,5 @@ fun ShrinkToFitText(
       maxLines = 1,
       softWrap = false,
       autoSize = TextAutoSize.StepBased(minFontSize = minSize, maxFontSize = style.fontSize),
-  )
-}
-
-/** [content] with the font size enlarged no further than [maxScale], for fixed-size widgets. */
-@Composable
-fun CappedFontScale(maxScale: Float, content: @Composable () -> Unit) {
-  val density = LocalDensity.current
-  CompositionLocalProvider(
-      LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(maxScale)),
-      content = content,
   )
 }
