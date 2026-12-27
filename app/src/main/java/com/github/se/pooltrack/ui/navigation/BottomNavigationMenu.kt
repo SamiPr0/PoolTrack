@@ -1,3 +1,4 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.navigation
 
 import androidx.compose.foundation.layout.Arrangement
@@ -15,11 +16,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,8 +29,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
-import androidx.compose.ui.unit.sp
 import com.github.se.pooltrack.ui.components.RubberDuck
+import com.github.se.pooltrack.ui.components.ShrinkToFitText
 import com.github.se.pooltrack.ui.components.poolHairlineBorder
 import com.github.se.pooltrack.ui.icons.TabIcons
 import com.github.se.pooltrack.ui.theme.WaterDepth
@@ -99,9 +98,6 @@ private val TAB_TOP = 10.dp
 private val TAB_ICON_SLOT_HEIGHT = 30.dp
 private val TAB_ICON_SIZE = 22.dp
 private val TAB_LABEL_GAP = 2.dp
-
-/** The smallest a label shrinks to when its tab is too narrow for it. */
-private val TAB_LABEL_MIN_SIZE = 6.sp
 
 /** The rounded top corners of the water. */
 private val BAR_CORNER_RADIUS = 28.dp
@@ -193,17 +189,10 @@ private fun TabItem(
           modifier = Modifier.size(TAB_ICON_SIZE),
       )
     }
-    Text(
+    ShrinkToFitText(
         text = tab.name,
-        modifier = Modifier.padding(horizontal = MaterialTheme.spacing.xxs),
         style = labelStyle,
-        maxLines = 1,
-        softWrap = false,
-        autoSize =
-            TextAutoSize.StepBased(
-                minFontSize = TAB_LABEL_MIN_SIZE,
-                maxFontSize = labelStyle.fontSize,
-            ),
+        modifier = Modifier.padding(horizontal = MaterialTheme.spacing.xxs),
     )
   }
 }

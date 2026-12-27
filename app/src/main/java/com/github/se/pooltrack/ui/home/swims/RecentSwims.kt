@@ -1,14 +1,16 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.home.swims
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,7 +18,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.components.PoolCard
+import com.github.se.pooltrack.ui.components.textMinWidth
 import com.github.se.pooltrack.ui.format.formatSwimKm
 import com.github.se.pooltrack.ui.home.SwimTileSize
 import com.github.se.pooltrack.ui.home.state.RecentSwim
@@ -26,6 +30,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+private val SwimTextMinWidth = 80.dp
 private const val MORNING_END = 12
 private const val AFTERNOON_END = 17
 private const val EVENING_END = 22
@@ -84,7 +89,7 @@ private fun SwimRow(swim: RecentSwim, zone: ZoneId, locale: Locale) {
   ) {
     Column(
         modifier =
-            Modifier.size(SwimTileSize)
+            Modifier.defaultMinSize(SwimTileSize, SwimTileSize)
                 .clip(MaterialTheme.shapes.medium)
                 .background(scheme.surfaceContainerHighest),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -101,25 +106,32 @@ private fun SwimRow(swim: RecentSwim, zone: ZoneId, locale: Locale) {
           color = scheme.onSurface,
       )
     }
-    Column(
+    // With enlarged text the distance moves under the title rather than squeeze it.
+    FlowRow(
         modifier = Modifier.weight(1f),
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xxs),
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
+      Column(
+          modifier = Modifier.weight(1f).textMinWidth(SwimTextMinWidth),
+          verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xxs),
+      ) {
+        Text(
+            text = swimTitle(swim, zone, locale),
+            style = MaterialTheme.typography.bodyMedium,
+            color = scheme.onSurface,
+        )
+        Text(
+            text = time.format(DateTimeFormatter.ofPattern("HH:mm", locale)),
+            style = MaterialTheme.typography.bodySmall,
+            color = scheme.onSurfaceVariant,
+        )
+      }
       Text(
-          text = swimTitle(swim, zone, locale),
-          style = MaterialTheme.typography.bodyMedium,
+          text = swimDistanceLabel(swim, locale),
+          style = MaterialTheme.typography.titleSmall,
           color = scheme.onSurface,
       )
-      Text(
-          text = time.format(DateTimeFormatter.ofPattern("HH:mm", locale)),
-          style = MaterialTheme.typography.bodySmall,
-          color = scheme.onSurfaceVariant,
-      )
     }
-    Text(
-        text = swimDistanceLabel(swim, locale),
-        style = MaterialTheme.typography.titleSmall,
-        color = scheme.onSurface,
-    )
   }
 }

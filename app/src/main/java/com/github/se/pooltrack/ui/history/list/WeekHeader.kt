@@ -1,7 +1,8 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.history.list
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
@@ -40,7 +41,7 @@ internal fun WeekHeader(
       shape = MaterialTheme.shapes.medium,
       color = if (pinned) MaterialTheme.colorScheme.surfaceContainer else Color.Transparent,
   ) {
-    Row(
+    FlowRow(
         modifier =
             Modifier.fillMaxWidth()
                 .padding(
@@ -50,7 +51,7 @@ internal fun WeekHeader(
                     bottom = MaterialTheme.spacing.xs,
                 ),
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
-        verticalAlignment = Alignment.Bottom,
+        itemVerticalAlignment = Alignment.Bottom,
     ) {
       Text(
           text = label,

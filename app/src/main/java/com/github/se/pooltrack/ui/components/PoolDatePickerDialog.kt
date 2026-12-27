@@ -1,7 +1,8 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.components
 
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
@@ -22,6 +23,9 @@ import java.time.format.DateTimeFormatter
 
 /** Both buttons of the dialog are this wide. */
 private val ButtonWidth = 120.dp
+
+/** The pickers have cells of a fixed size, which hold text enlarged no further than this. */
+internal const val MAX_PICKER_FONT_SCALE = 1.25f
 
 /** The picker works in UTC, so dates are anchored there both ways. */
 private fun LocalDate.utcMillis(): Long = atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
@@ -74,7 +78,7 @@ fun PoolDatePickerDialog(
             },
             style = PoolButtonStyle.Confirm,
             height = PoolButtonDialogHeight,
-            modifier = okModifier.width(ButtonWidth),
+            modifier = okModifier.widthIn(min = ButtonWidth),
         )
       },
       dismissButton = {
@@ -83,32 +87,34 @@ fun PoolDatePickerDialog(
             onClick = onDismiss,
             style = PoolButtonStyle.Text,
             height = PoolButtonDialogHeight,
-            modifier = cancelModifier.width(ButtonWidth),
+            modifier = cancelModifier.widthIn(min = ButtonWidth),
         )
       },
       shape = MaterialTheme.shapes.extraLarge,
       colors = colors,
   ) {
-    DatePicker(
-        state = state,
-        colors = colors,
-        showModeToggle = false,
-        title = {
-          Text(
-              text = "SELECT DATE",
-              style = MaterialTheme.typography.labelMedium,
-              modifier = Modifier.padding(start = spacing.xl, top = spacing.lg),
-          )
-        },
-        headline = {
-          Text(
-              text =
-                  DateTimeFormatter.ofPattern("EEE, MMM d", locale)
-                      .format(pickedDate(state.selectedDateMillis, selected)),
-              style = MaterialTheme.typography.headlineSmall,
-              modifier = Modifier.padding(start = spacing.xl, bottom = spacing.md),
-          )
-        },
-    )
+    CappedFontScale(MAX_PICKER_FONT_SCALE) {
+      DatePicker(
+          state = state,
+          colors = colors,
+          showModeToggle = false,
+          title = {
+            Text(
+                text = "SELECT DATE",
+                style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.padding(start = spacing.xl, top = spacing.lg),
+            )
+          },
+          headline = {
+            Text(
+                text =
+                    DateTimeFormatter.ofPattern("EEE, MMM d", locale)
+                        .format(pickedDate(state.selectedDateMillis, selected)),
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.padding(start = spacing.xl, bottom = spacing.md),
+            )
+          },
+      )
+    }
   }
 }

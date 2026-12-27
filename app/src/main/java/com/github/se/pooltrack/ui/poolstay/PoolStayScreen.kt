@@ -1,13 +1,15 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.poolstay
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -87,7 +89,10 @@ fun PoolStayContent(
 private fun CancelWindowContent(remaining: Duration, onCancelEntry: () -> Unit) {
   val spacing = MaterialTheme.spacing
   Column(
-      modifier = Modifier.fillMaxSize().padding(horizontal = spacing.xl),
+      modifier =
+          Modifier.fillMaxSize()
+              .verticalScroll(rememberScrollState())
+              .padding(horizontal = spacing.xl),
       verticalArrangement = Arrangement.spacedBy(spacing.xl, Alignment.CenterVertically),
       horizontalAlignment = Alignment.CenterHorizontally,
   ) {
@@ -131,10 +136,11 @@ private fun LogContent(
   // The user has to log a distance to get back to the app, so there is no way out with Back.
   BackHandler(enabled = true) {}
   val spacing = MaterialTheme.spacing
-  Box(modifier = Modifier.fillMaxSize().imePadding()) {
+  Column(modifier = Modifier.fillMaxSize().imePadding()) {
     Column(
         modifier =
-            Modifier.fillMaxSize()
+            Modifier.weight(1f)
+                .verticalScroll(rememberScrollState())
                 .padding(top = LogTopPadding, start = spacing.xl, end = spacing.xl),
         verticalArrangement = Arrangement.spacedBy(spacing.xl),
     ) {
@@ -152,8 +158,7 @@ private fun LogContent(
         onClick = onSaveDistance,
         enabled = isDistanceValid,
         modifier =
-            Modifier.align(Alignment.BottomCenter)
-                .padding(start = spacing.lg, end = spacing.lg, bottom = spacing.s20)
+            Modifier.padding(start = spacing.lg, end = spacing.lg, bottom = spacing.s20)
                 .fillMaxWidth()
                 .testTag(PoolStayScreenTestTags.SAVE_BUTTON),
     )

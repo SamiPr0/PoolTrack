@@ -1,3 +1,4 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
@@ -5,7 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -22,7 +23,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import com.github.se.pooltrack.ui.theme.PillShape
 import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.spacing
@@ -56,7 +56,7 @@ fun PoolTopBar(
 ) {
   val scheme = MaterialTheme.colorScheme
   Row(
-      modifier = modifier.fillMaxWidth().height(PoolDimens.TopBarHeight),
+      modifier = modifier.fillMaxWidth().heightIn(min = PoolDimens.TopBarHeight),
       verticalAlignment = Alignment.CenterVertically,
   ) {
     val icon: @Composable () -> Unit = {
@@ -83,8 +83,6 @@ fun PoolTopBar(
         style = MaterialTheme.typography.titleMedium,
         color = scheme.onSurface,
         textAlign = if (centered) TextAlign.Center else TextAlign.Start,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
         modifier = Modifier.weight(1f).padding(horizontal = MaterialTheme.spacing.xs),
     )
     if (centered) {

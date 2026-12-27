@@ -1,9 +1,10 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.subscription.card
 
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -16,12 +17,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.github.se.pooltrack.model.subscription.pdf.displayNameOf
 import com.github.se.pooltrack.model.subscription.pdf.pdfPageCount
 import com.github.se.pooltrack.ui.components.PoolButton
 import com.github.se.pooltrack.ui.components.PoolButtonDialogHeight
 import com.github.se.pooltrack.ui.components.PoolButtonStyle
+import com.github.se.pooltrack.ui.components.singleLineUnlessEnlarged
+import com.github.se.pooltrack.ui.components.textMinWidth
 import com.github.se.pooltrack.ui.theme.spacing
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -69,19 +73,19 @@ internal fun PickedFileRow(
     modifier: Modifier = Modifier,
 ) {
   val scheme = MaterialTheme.colorScheme
-  Row(
+  FlowRow(
       modifier = modifier.fillMaxWidth(),
       horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
-      verticalAlignment = Alignment.CenterVertically,
+      itemVerticalAlignment = Alignment.CenterVertically,
   ) {
     PassThumbnail(uri = uri)
-    Column(Modifier.weight(1f)) {
+    Column(Modifier.weight(1f).textMinWidth(FileTextMinWidth)) {
       if (file != null) {
         Text(
             text = file.name,
             style = MaterialTheme.typography.labelLarge,
             color = scheme.onSurface,
-            maxLines = 1,
+            maxLines = singleLineUnlessEnlarged(),
             overflow = TextOverflow.Ellipsis,
         )
         Text(
@@ -100,5 +104,7 @@ internal fun PickedFileRow(
     )
   }
 }
+
+private val FileTextMinWidth = 112.dp
 
 internal const val PICKED_FILE_CHANGE_TAG = "PickedFileChange"

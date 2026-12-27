@@ -1,9 +1,11 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -52,7 +54,7 @@ fun PoolFab(
           modifier
               .then(if (locked) Modifier else Modifier.fabGlow(pool.fabGlow))
               .defaultMinSize(minWidth = PoolDimens.Fab)
-              .height(PoolDimens.Fab),
+              .heightIn(min = PoolDimens.Fab),
       shape = PillShape,
       color = if (locked) scheme.surfaceVariant else pool.highlight,
       contentColor = if (locked) scheme.onSurfaceVariant else pool.onHighlight,

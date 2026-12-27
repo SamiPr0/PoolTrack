@@ -1,8 +1,10 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.subscription.passes
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -28,6 +30,7 @@ import com.github.se.pooltrack.ui.components.PoolFilterChip
 import com.github.se.pooltrack.ui.components.PoolFormButton
 import com.github.se.pooltrack.ui.components.PoolFormField
 import com.github.se.pooltrack.ui.components.poolHairlineBorder
+import com.github.se.pooltrack.ui.components.textMinWidth
 import com.github.se.pooltrack.ui.subscription.SubscriptionScreenTestTags
 import com.github.se.pooltrack.ui.subscription.card.addedDateFormatter
 import com.github.se.pooltrack.ui.theme.PillShape
@@ -38,10 +41,10 @@ import java.time.Instant
 @Composable
 internal fun FormSection(title: String, hint: String, content: @Composable () -> Unit) {
   Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md)) {
-    Row(
+    FlowRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
       Text(
           text = title,
@@ -78,13 +81,13 @@ internal fun DateFields(form: PassFormState, onPurchaseDateClick: () -> Unit) {
     ) {
       Icon(Icons.Filled.DateRange, contentDescription = null, tint = scheme.onSurfaceVariant)
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
       DatePreset.entries.forEach { preset ->
         PoolFilterChip(
             label = preset.label,
             selected = form.selectedPreset == preset,
             onClick = { form.selectedPreset = if (form.selectedPreset == preset) null else preset },
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).textMinWidth(PRESET_CHIP_MIN_WIDTH),
         )
       }
     }
@@ -166,3 +169,4 @@ private val STEP_ICON_SIZE = 20.dp
 
 /** Size of the round minus and plus buttons of the entries field. */
 private val STEP_BUTTON_SIZE = 36.dp
+private val PRESET_CHIP_MIN_WIDTH = 72.dp

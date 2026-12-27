@@ -3,12 +3,15 @@
 package com.github.se.pooltrack.ui.subscription.passes
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.MaterialTheme
@@ -65,17 +68,11 @@ internal fun PassesList(
     ) {
       PoolPageHeader(PASSES_TITLE) { AccountButton(onError = onAccountError) }
       if (subscriptions.isEmpty()) {
-        EmptyAddCard(onAdd = onAdd)
+        EmptyAddCard(onAdd = onAdd, modifier = Modifier.verticalScroll(rememberScrollState()))
       } else {
-        val active = subscriptions.find { it.id == activeId }
-        if (active == null) {
-          NoActivePass()
-        } else {
-          PassCard(active, isActive = true, entryCounts, onOpen)
-        }
-        OtherPasses(
-            others = subscriptions.filter { it.id != activeId },
-            title = if (active != null) OTHER_PASSES_TITLE else PASSES_TITLE,
+        Passes(
+            subscriptions = subscriptions,
+            activeId = activeId,
             entryCounts = entryCounts,
             onOpen = onOpen,
             modifier = Modifier.weight(1f),
@@ -124,24 +121,40 @@ private fun PassCard(
   )
 }
 
-/** The scrolling list of the passes that are not pinned, under [title] when there are some. */
+/**
+ * The active pass, then the others. They scroll as one list: enlarged text can make the active pass
+ * alone taller than the page.
+ */
 @Composable
-private fun OtherPasses(
-    others: List<Subscription>,
-    title: String,
+private fun Passes(
+    subscriptions: List<Subscription>,
+    activeId: String?,
     entryCounts: Map<String, Int>,
     onOpen: (Subscription) -> Unit,
     modifier: Modifier,
 ) {
+  val active = subscriptions.find { it.id == activeId }
+  val others = subscriptions.filter { it.id != activeId }
+  val spacing = MaterialTheme.spacing
   LazyColumn(
       modifier = modifier.testTag(SubscriptionScreenTestTags.SUBSCRIPTION_LIST),
       contentPadding = PaddingValues(bottom = LIST_BOTTOM_PADDING),
       verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
   ) {
+    item {
+      // Sets the active pass as far from the others as the page's header is from it.
+      Box(Modifier.padding(bottom = spacing.lg - spacing.md)) {
+        if (active == null) {
+          NoActivePass()
+        } else {
+          PassCard(active, isActive = true, entryCounts, onOpen)
+        }
+      }
+    }
     if (others.isNotEmpty()) {
       item {
         SectionHeader(
-            title = title,
+            title = if (active != null) OTHER_PASSES_TITLE else PASSES_TITLE,
             modifier = Modifier.testTag(SubscriptionScreenTestTags.OTHER_PASSES_HEADER),
         )
       }

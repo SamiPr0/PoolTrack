@@ -1,12 +1,13 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.home.swims
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -72,13 +73,13 @@ fun LastSwimHero(
   val scheme = MaterialTheme.colorScheme
   val ago = lastSwim?.let { lastSwimAgo(it, now) }
   PoolCard(
-      modifier = modifier.height(HeroHeight),
+      modifier = modifier.heightIn(min = HeroHeight),
       color = Color.Transparent,
       shape = MaterialTheme.shapes.extraLarge,
   ) {
     Box(
         modifier =
-            Modifier.fillMaxSize()
+            Modifier.fillMaxWidth()
                 .background(
                     Brush.linearGradient(
                         0f to pool.heroTop,
@@ -88,7 +89,7 @@ fun LastSwimHero(
                     )
                 )
     ) {
-      HeroArt()
+      HeroArt(Modifier.matchParentSize())
       Column(
           modifier =
               Modifier.padding(
@@ -103,9 +104,9 @@ fun LastSwimHero(
             style = MaterialTheme.typography.labelMedium,
             color = scheme.onSurfaceVariant,
         )
-        Row(
+        FlowRow(
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
-            verticalAlignment = Alignment.Bottom,
+            itemVerticalAlignment = Alignment.Bottom,
         ) {
           Text(
               text = ago?.number ?: "0",

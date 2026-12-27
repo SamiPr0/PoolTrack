@@ -1,3 +1,4 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.history.entry
 
 import android.text.format.DateFormat
@@ -21,6 +22,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import com.github.se.pooltrack.ui.components.CappedFontScale
+import com.github.se.pooltrack.ui.components.MAX_PICKER_FONT_SCALE
 import com.github.se.pooltrack.ui.components.PoolButton
 import com.github.se.pooltrack.ui.components.PoolButtonDialogHeight
 import com.github.se.pooltrack.ui.components.PoolButtonStyle
@@ -135,21 +138,23 @@ internal fun PastEntryTimePicker(
     )
     val selected = MaterialTheme.colorScheme.primary
     val unselected = MaterialTheme.colorScheme.outlineVariant
-    TimePicker(
-        state = state,
-        layoutType = TimePickerLayoutType.Vertical,
-        modifier =
-            Modifier.drawWithContent {
-              drawContent()
-              drawTimeSelectorUnderlines(state, selected, unselected)
-            },
-        colors =
-            TimePickerDefaults.colors(
-                clockDialColor = Color.Transparent,
-                timeSelectorSelectedContainerColor = Color.Transparent,
-                timeSelectorUnselectedContainerColor = Color.Transparent,
-                timeSelectorSelectedContentColor = MaterialTheme.colorScheme.primary,
-            ),
-    )
+    CappedFontScale(MAX_PICKER_FONT_SCALE) {
+      TimePicker(
+          state = state,
+          layoutType = TimePickerLayoutType.Vertical,
+          modifier =
+              Modifier.drawWithContent {
+                drawContent()
+                drawTimeSelectorUnderlines(state, selected, unselected)
+              },
+          colors =
+              TimePickerDefaults.colors(
+                  clockDialColor = Color.Transparent,
+                  timeSelectorSelectedContainerColor = Color.Transparent,
+                  timeSelectorUnselectedContainerColor = Color.Transparent,
+                  timeSelectorSelectedContentColor = MaterialTheme.colorScheme.primary,
+              ),
+      )
+    }
   }
 }

@@ -1,6 +1,7 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.components
 
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -37,7 +38,7 @@ fun PoolFilterChip(
       onClick = onClick,
       label = { Text(label, style = MaterialTheme.typography.labelLarge) },
       leadingIcon = if (selected) ({ CheckIcon() }) else null,
-      modifier = modifier.height(ChipHeight),
+      modifier = modifier.heightIn(min = ChipHeight),
       shape = PillShape,
       colors =
           FilterChipDefaults.filterChipColors(

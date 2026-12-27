@@ -1,12 +1,13 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.history.list
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -33,7 +34,7 @@ private fun DateBlock(day: LocalDate, isToday: Boolean) {
   Column(
       horizontalAlignment = Alignment.CenterHorizontally,
       modifier =
-          Modifier.size(DATE_BLOCK_SIZE)
+          Modifier.defaultMinSize(DATE_BLOCK_SIZE, DATE_BLOCK_SIZE)
               .background(
                   if (isToday) scheme.primaryContainer else scheme.surfaceContainerHighest,
                   MaterialTheme.shapes.medium,
