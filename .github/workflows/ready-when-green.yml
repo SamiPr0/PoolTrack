@@ -11,19 +11,25 @@ on:
       - reopened
       - synchronize
       - labeled
-  # Runs when a check finishes, since the checks end after the push that started them.
+  # Runs when a check finishes, since the checks end after the push that started them. GitHub
+  # sends check_run only for checks of other apps (SonarCloud), never for those of GitHub Actions,
+  # so the end of the CI workflow needs its own trigger.
   check_run:
     types:
       - completed
+  workflow_run:
+    workflows:
+      - CI
+    types:
+      - completed
+    branches-ignore:
+      - main
 
-# Only the pull request is changed; the checks and the code are read.
-permissions:
-  contents: read
-  checks: read
-  pull-requests: write
+permissions: {}
 
+# One evaluation per commit: the latest reads the live state, so it replaces the earlier ones.
 concurrency:
-  group: ready-when-green-${{ github.event.pull_request.number || github.event.check_run.head_sha }}
+  group: ready-when-green-${{ github.event.pull_request.head.sha || github.event.check_run.head_sha || github.event.workflow_run.head_sha }}
   cancel-in-progress: true
 
 jobs:
@@ -31,7 +37,14 @@ jobs:
     name: Ready when green
     runs-on: ubuntu-latest
     # A cheap filter; the script checks the label again on the live pull request.
-    if: github.event_name == 'check_run' || contains(github.event.pull_request.labels.*.name, 'auto-ready')
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'auto-ready')
+    # GitHub refuses to change the draft state ("Resource not accessible by integration") without
+    # contents: write. That scope could also push or merge, so only the script on the default branch
+    # runs here, and it does neither.
+    permissions:
+      checks: read
+      contents: write
+      pull-requests: write
 
     steps:
       # Always the default branch, never the pull request: its code would run with write access.

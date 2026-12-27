@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 import { test } from "node:test"
 import {
   ACTIONS,
@@ -83,7 +84,31 @@ test("Sonar must report 0 new issues", () => {
 test("pull request numbers come from the event", () => {
   assert.deepEqual(pullRequestNumbers("pull_request", { pull_request: { number: 7 } }), [7])
   assert.deepEqual(pullRequestNumbers("check_run", { check_run: { pull_requests: [{ number: 3 }, { number: 4 }] } }), [3, 4])
+  assert.deepEqual(pullRequestNumbers("workflow_run", { workflow_run: { pull_requests: [{ number: 5 }] } }), [5])
   assert.deepEqual(pullRequestNumbers("push", {}), [])
+})
+
+// GitHub sends no check_run event for the checks of its own workflows, so each must be a job of a
+// workflow that workflow_run names.
+test("the workflow runs again when every required check completes", () => {
+  const read = (file) => readFileSync(new URL(`../.github/workflows/${file}`, import.meta.url), "utf8").replaceAll("\r", "")
+  const ci = read("CI.yml")
+  const workflow = read("ready-when-green.yml")
+  assert.match(workflow, /\n {2}check_run:\n/)
+  assert.match(workflow, new RegExp(`\\n {2}workflow_run:\\n {4}workflows:\\n {6}- ${/^name: (.+)$/m.exec(ci)[1]}\\n`))
+  for (const name of REQUIRED_CHECKS.filter((check) => check !== SONAR_CHECK)) {
+    assert.ok(ci.includes(`\n    name: ${name}\n`), name)
+  }
+})
+
+test("run evaluates the pull request of a finished CI run", () => {
+  const calls = []
+  const graphql = (query) => {
+    calls.push(query)
+    return { repository: { pullRequest: node() } }
+  }
+  run({ ...env, GITHUB_EVENT_NAME: "workflow_run" }, () => ({ workflow_run: { pull_requests: [{ number: 9 }] } }), graphql, () => {})
+  assert.match(calls[1], /markPullRequestReadyForReview/)
 })
 
 const node = (overrides = {}) => ({
