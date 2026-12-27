@@ -39,7 +39,7 @@ jobs:
     # A cheap filter; the script checks the label again on the live pull request.
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'auto-ready')
     # GitHub refuses to change the draft state ("Resource not accessible by integration") without
-    # contents: write. That scope could also push or merge, so only the script on the default branch
+    # contents: write. That scope could also push or merge, so only the script on main
     # runs here, and it does neither.
     permissions:
       checks: read
@@ -47,33 +47,18 @@ jobs:
       pull-requests: write
 
     steps:
-      # Always main, never the pull request: its code would run with write access.
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          ref: main
-
-      # The script reaches the default branch with the pull request that adds it; until then there
-      # is nothing to run. Any other failure of the steps below still fails the job.
-      - name: Look for the script
-        id: script
-        run: |
-          if [ -f scripts/ready-when-green.mjs ]; then
-            echo "found=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice::scripts/ready-when-green.mjs is not on the default branch yet: nothing to do."
-          fi
-
       - name: Setup Node
-        if: steps.script.outputs.found == 'true'
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
 
+      # No checkout: the one script, which imports nothing but Node, is read from main, never from
+      # a pull request, whose code would run with write access.
       - name: Mark ready or back to draft
-        if: steps.script.outputs.found == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          node scripts/ready-when-green.mjs
+          gh api -H "Accept: application/vnd.github.raw+json" \
+            "repos/$GITHUB_REPOSITORY/contents/scripts/ready-when-green.mjs?ref=main" \
+            > "$RUNNER_TEMP/ready-when-green.mjs"
+          node "$RUNNER_TEMP/ready-when-green.mjs"
