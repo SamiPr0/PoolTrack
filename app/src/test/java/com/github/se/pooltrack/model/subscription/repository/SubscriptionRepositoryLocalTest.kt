@@ -1,9 +1,8 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
+
 package com.github.se.pooltrack.model.subscription.repository
 
-import android.content.ContentResolver
-import android.content.Context
 import android.content.Intent
-import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -11,66 +10,31 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.github.se.pooltrack.model.ResolverContext
 import com.github.se.pooltrack.model.backup.FirebaseMocks
-import com.github.se.pooltrack.model.clearPreferencesDataStore
 import com.github.se.pooltrack.model.productionPreferencesDataStore
 import com.github.se.pooltrack.model.subscription.Subscription
 import com.github.se.pooltrack.model.subscription.addedAt
-import io.mockk.every
-import io.mockk.mockk
-import io.mockk.unmockkAll
 import io.mockk.verify
 import java.util.UUID
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 
-@RunWith(RobolectricTestRunner::class)
-class SubscriptionRepositoryLocalTest {
+private const val EXPIRES_AT = 9_000L
+private const val MAX_ENTRIES = 10
+private const val PRICE = 60.0
+private const val NON_NAME_VALUE = 12L
+private const val FIRST_ADDED_AT = 2_000L
+private const val SECOND_ADDED_AT = 3_000L
+private const val LAST_ADDED_AT = 4_000L
 
-  private val pdfUri = "content://docs/pass.pdf"
-  private val currentUid = MutableStateFlow<String?>("user-1")
-
-  private lateinit var appContext: Context
-  private lateinit var resolver: ContentResolver
-  private lateinit var firebase: FirebaseMocks
-  private lateinit var repository: SubscriptionRepositoryLocal
-
-  @Before
-  fun setUp() = runTest {
-    appContext = RuntimeEnvironment.getApplication()
-    clearPreferencesDataStore(appContext, FILE_CLASS, PROPERTY)
-    resolver = mockk(relaxed = true)
-    answerDisplayName("pass.pdf")
-    firebase = FirebaseMocks(uid = "user-1")
-    repository = SubscriptionRepositoryLocal(ResolverContext(appContext, resolver), currentUid)
-  }
-
-  @After
-  fun tearDown() {
-    unmockkAll()
-  }
-
-  private fun answerCursor(cursor: Cursor?) {
-    every { resolver.query(any(), any(), any(), any(), any()) } returns cursor
-  }
-
-  private fun answerDisplayName(name: String?) {
-    val cursor = MatrixCursor(arrayOf(OpenableColumns.DISPLAY_NAME))
-    cursor.addRow(arrayOf<Any?>(name))
-    answerCursor(cursor)
-  }
+class SubscriptionRepositoryLocalTest : SubscriptionRepositoryLocalTestBase() {
 
   @Test
   fun getSubscriptions_isEmpty_whenNothingWasAdded() = runTest {
@@ -88,9 +52,9 @@ class SubscriptionRepositoryLocalTest {
     val added =
         repository.addSubscription(
             uri = pdfUri,
-            expiresAtEpochMilli = 9_000L,
-            maxEntries = 10,
-            price = 60.0,
+            expiresAtEpochMilli = EXPIRES_AT,
+            maxEntries = MAX_ENTRIES,
+            price = PRICE,
         )
     val after = System.currentTimeMillis()
 
@@ -102,9 +66,9 @@ class SubscriptionRepositoryLocalTest {
             uri = pdfUri,
             displayName = "pass.pdf",
             addedAtEpochMilli = added.addedAtEpochMilli,
-            expiresAtEpochMilli = 9_000L,
-            maxEntries = 10,
-            price = 60.0,
+            expiresAtEpochMilli = EXPIRES_AT,
+            maxEntries = MAX_ENTRIES,
+            price = PRICE,
         )
     assertEquals(expected, added)
     assertEquals(UUID.fromString(added.id).toString(), added.id)
@@ -158,7 +122,7 @@ class SubscriptionRepositoryLocalTest {
   @Test
   fun addSubscription_usesGenericName_whenCursorHasNoDisplayNameColumn() = runTest {
     val cursor = MatrixCursor(arrayOf(OpenableColumns.SIZE))
-    cursor.addRow(arrayOf<Any?>(12L))
+    cursor.addRow(arrayOf<Any?>(NON_NAME_VALUE))
     answerCursor(cursor)
 
     assertEquals("Subscription", repository.addSubscription(uri = pdfUri).displayName)
@@ -176,9 +140,9 @@ class SubscriptionRepositoryLocalTest {
     val added =
         repository.addSubscription(
             uri = pdfUri,
-            expiresAtEpochMilli = 9_000L,
+            expiresAtEpochMilli = EXPIRES_AT,
             maxEntries = null,
-            price = 60.0,
+            price = PRICE,
         )
 
     verify(exactly = 1) { firebase.userDocument.collection("subscriptions") }
@@ -189,9 +153,9 @@ class SubscriptionRepositoryLocalTest {
               "id" to added.id,
               "displayName" to "pass.pdf",
               "addedAtEpochMilli" to added.addedAtEpochMilli,
-              "expiresAtEpochMilli" to 9_000L,
+              "expiresAtEpochMilli" to EXPIRES_AT,
               "maxEntries" to null,
-              "price" to 60.0,
+              "price" to PRICE,
           )
       )
     }
@@ -223,9 +187,9 @@ class SubscriptionRepositoryLocalTest {
 
   @Test
   fun getSubscriptions_sortsMostRecentlyAddedFirst() = runTest {
-    val oldest = stored(id = "a", addedAt = 2_000L)
-    val newest = stored(id = "b", addedAt = 4_000L)
-    val middle = stored(id = "c", addedAt = 3_000L)
+    val oldest = stored(id = "a", addedAt = FIRST_ADDED_AT)
+    val newest = stored(id = "b", addedAt = LAST_ADDED_AT)
+    val middle = stored(id = "c", addedAt = SECOND_ADDED_AT)
     productionPreferencesDataStore(appContext, FILE_CLASS, PROPERTY).edit {
       it[stringPreferencesKey("subscriptions_json_user-1")] =
           Json.encodeToString(listOf(oldest, newest, middle))
@@ -233,9 +197,6 @@ class SubscriptionRepositoryLocalTest {
 
     assertEquals(listOf(newest, middle, oldest), repository.getSubscriptions().first())
   }
-
-  private fun stored(id: String, addedAt: Long) =
-      Subscription(id = id, uri = pdfUri, displayName = id, addedAtEpochMilli = addedAt)
 
   @Test
   fun addSubscription_makesNewestTheActiveOne_whenSeveralAdded() = runTest {
@@ -262,292 +223,5 @@ class SubscriptionRepositoryLocalTest {
     repository.setActiveSubscription("unknown")
 
     assertNull(repository.getActiveSubscription().first())
-  }
-
-  @Test
-  fun updateSubscription_changesOnlyEditableFields_andKeepsActiveness() = runTest {
-    val first = repository.addSubscription(uri = pdfUri, expiresAtEpochMilli = 9_000L)
-    val second = repository.addSubscription(uri = pdfUri)
-
-    repository.updateSubscription(
-        id = first.id,
-        displayName = "Renamed",
-        expiresAtEpochMilli = null,
-        maxEntries = 5,
-        price = 12.5,
-    )
-
-    val expected =
-        first.copy(
-            displayName = "Renamed",
-            expiresAtEpochMilli = null,
-            maxEntries = 5,
-            price = 12.5,
-        )
-    assertEquals(listOf(second, expected), repository.getSubscriptions().first())
-    assertEquals(second, repository.getActiveSubscription().first())
-  }
-
-  @Test
-  fun updateSubscription_updatesActiveSubscription_whenEditingTheActiveOne() = runTest {
-    val only = repository.addSubscription(uri = pdfUri)
-
-    repository.updateSubscription(only.id, "New name", 7_000L, null, null)
-
-    assertEquals(
-        only.copy(displayName = "New name", expiresAtEpochMilli = 7_000L),
-        repository.getActiveSubscription().first(),
-    )
-  }
-
-  @Test
-  fun updateSubscription_mirrorsUpdatedFieldsToFirestore() = runTest {
-    val added = repository.addSubscription(uri = pdfUri)
-    firebase.clearRecordedCalls()
-
-    repository.updateSubscription(added.id, "Renamed", null, 10, 60.0)
-
-    verify(exactly = 1) { firebase.targetCollection.document(added.id) }
-    verify(exactly = 1) {
-      firebase.targetDocument.set(
-          mapOf(
-              "id" to added.id,
-              "displayName" to "Renamed",
-              "addedAtEpochMilli" to added.addedAtEpochMilli,
-              "expiresAtEpochMilli" to null,
-              "maxEntries" to 10,
-              "price" to 60.0,
-          )
-      )
-    }
-  }
-
-  @Test
-  fun updateSubscription_isANoOp_whenIdIsUnknown() = runTest {
-    val added = repository.addSubscription(uri = pdfUri)
-    firebase.clearRecordedCalls()
-
-    repository.updateSubscription("unknown", "X", null, null, null)
-
-    assertEquals(listOf(added), repository.getSubscriptions().first())
-    verify(exactly = 0) { firebase.targetCollection.document(any()) }
-  }
-
-  @Test
-  fun updateSubscription_stillStoresLocally_whenMirroringFails() = runTest {
-    val added = repository.addSubscription(uri = pdfUri)
-    firebase.failWrites()
-
-    repository.updateSubscription(added.id, "Renamed", null, null, null)
-
-    assertEquals("Renamed", repository.getSubscriptions().first().single().displayName)
-  }
-
-  @Test
-  fun deleteSubscription_removesOnlyThatSubscription() = runTest {
-    val first = repository.addSubscription(uri = pdfUri)
-    val second = repository.addSubscription(uri = pdfUri)
-
-    repository.deleteSubscription(first.id)
-
-    assertEquals(listOf(second), repository.getSubscriptions().first())
-    assertEquals(second, repository.getActiveSubscription().first())
-  }
-
-  @Test
-  fun deleteSubscription_leavesNoActiveSubscription_whenDeletingTheActiveOne() = runTest {
-    val only = repository.addSubscription(uri = pdfUri)
-
-    repository.deleteSubscription(only.id)
-
-    assertEquals(emptyList<Subscription>(), repository.getSubscriptions().first())
-    assertNull(repository.getActiveSubscription().first())
-  }
-
-  @Test
-  fun deleteSubscription_removesMirroredDocument_whenSignedIn() = runTest {
-    val added = repository.addSubscription(uri = pdfUri)
-    firebase.clearRecordedCalls()
-
-    repository.deleteSubscription(added.id)
-
-    verify(exactly = 1) { firebase.userDocument.collection("subscriptions") }
-    verify(exactly = 1) { firebase.targetCollection.document(added.id) }
-    verify(exactly = 1) { firebase.targetDocument.delete() }
-  }
-
-  @Test
-  fun deleteSubscription_isANoOp_whenIdIsUnknown() = runTest {
-    val added = repository.addSubscription(uri = pdfUri)
-
-    repository.deleteSubscription("unknown")
-
-    assertEquals(listOf(added), repository.getSubscriptions().first())
-    assertEquals(added, repository.getActiveSubscription().first())
-  }
-
-  @Test
-  fun getSubscriptions_onlyShowsTheSignedInAccountsSubscriptions() = runTest {
-    val mine = repository.addSubscription(uri = pdfUri)
-
-    currentUid.value = "user-2"
-    assertEquals(emptyList<Subscription>(), repository.getSubscriptions().first())
-    assertNull(repository.getActiveSubscription().first())
-    val theirs = repository.addSubscription(uri = pdfUri)
-    assertEquals(listOf(theirs), repository.getSubscriptions().first())
-
-    currentUid.value = "user-1"
-    assertEquals(listOf(mine), repository.getSubscriptions().first())
-    assertEquals(mine, repository.getActiveSubscription().first())
-  }
-
-  @Test
-  fun setActiveSubscription_onlyAffectsTheSignedInAccount() = runTest {
-    val mine = repository.addSubscription(uri = pdfUri)
-    currentUid.value = "user-2"
-
-    repository.setActiveSubscription(mine.id)
-
-    currentUid.value = "user-1"
-    assertEquals(mine, repository.getActiveSubscription().first())
-  }
-
-  @Test
-  fun getSubscriptions_isEmpty_whenSignedOut() = runTest {
-    repository.addSubscription(uri = pdfUri)
-
-    currentUid.value = null
-
-    assertEquals(emptyList<Subscription>(), repository.getSubscriptions().first())
-    assertNull(repository.getActiveSubscription().first())
-  }
-
-  @Test
-  fun writes_fail_whenSignedOut() = runTest {
-    currentUid.value = null
-
-    assertTrue(
-        runCatching { repository.addSubscription(uri = pdfUri) }.exceptionOrNull()
-            is IllegalStateException
-    )
-    assertTrue(
-        runCatching { repository.setActiveSubscription("a") }.exceptionOrNull()
-            is IllegalStateException
-    )
-    assertTrue(
-        runCatching { repository.updateSubscription("a", "n", null, null, null) }.exceptionOrNull()
-            is IllegalStateException
-    )
-    assertTrue(
-        runCatching { repository.deleteSubscription("a") }.exceptionOrNull()
-            is IllegalStateException
-    )
-    verify(exactly = 0) { resolver.takePersistableUriPermission(any(), any()) }
-  }
-
-  @Test
-  fun getSubscriptions_claimsLegacySubscriptions_forFirstAccountOnly() = runTest {
-    val legacy = stored(id = "legacy", addedAt = 2_000L)
-    seedLegacy(Json.encodeToString(listOf(legacy)), activeId = "legacy")
-
-    assertEquals(listOf(legacy), repository.getSubscriptions().first())
-    assertEquals(legacy, repository.getActiveSubscription().first())
-
-    currentUid.value = "user-2"
-    assertEquals(emptyList<Subscription>(), repository.getSubscriptions().first())
-    val prefs = productionPreferencesDataStore(appContext, FILE_CLASS, PROPERTY).data.first()
-    assertNull(prefs[LEGACY_SUBSCRIPTIONS_KEY])
-    assertNull(prefs[LEGACY_ACTIVE_ID_KEY])
-  }
-
-  @Test
-  fun addSubscription_keepsLegacySubscriptions_whenClaimingThem() = runTest {
-    val legacy = stored(id = "legacy", addedAt = 2_000L)
-    seedLegacy(Json.encodeToString(listOf(legacy)), activeId = null)
-
-    val added = repository.addSubscription(uri = pdfUri)
-
-    assertEquals(listOf(added, legacy), repository.getSubscriptions().first())
-  }
-
-  @Test
-  fun setActiveSubscription_dropsLegacyData_whenAccountAlreadyHasItsOwn() = runTest {
-    val mine = repository.addSubscription(uri = pdfUri)
-    seedLegacy(Json.encodeToString(listOf(stored(id = "legacy", addedAt = 1L))), "legacy")
-
-    repository.setActiveSubscription(mine.id)
-
-    assertEquals(listOf(mine), repository.getSubscriptions().first())
-    assertEquals(mine, repository.getActiveSubscription().first())
-    val prefs = productionPreferencesDataStore(appContext, FILE_CLASS, PROPERTY).data.first()
-    assertNull(prefs[LEGACY_SUBSCRIPTIONS_KEY])
-  }
-
-  @Test
-  fun deleteSubscription_claimsLegacySubscriptionsBeforeDeleting() = runTest {
-    val legacy = stored(id = "legacy", addedAt = 2_000L)
-    seedLegacy(Json.encodeToString(listOf(legacy)), activeId = "legacy")
-
-    repository.deleteSubscription("legacy")
-
-    assertEquals(emptyList<Subscription>(), repository.getSubscriptions().first())
-    assertNull(repository.getActiveSubscription().first())
-  }
-
-  private suspend fun seedLegacy(subscriptionsJson: String, activeId: String?) {
-    productionPreferencesDataStore(appContext, FILE_CLASS, PROPERTY).edit { prefs ->
-      prefs[LEGACY_SUBSCRIPTIONS_KEY] = subscriptionsJson
-      activeId?.let { prefs[LEGACY_ACTIVE_ID_KEY] = it }
-    }
-  }
-
-  @Test
-  fun attachPdf_setsTheUri_ofThatSubscriptionOnly() = runTest {
-    val first = repository.addSubscription(pdfUri)
-    val second = repository.addSubscription("content://docs/other.pdf")
-
-    repository.attachPdf(first.id, "content://docs/new.pdf")
-
-    val stored = repository.getSubscriptions().first().associateBy { it.id }
-    assertEquals("content://docs/new.pdf", stored.getValue(first.id).uri)
-    assertEquals("content://docs/other.pdf", stored.getValue(second.id).uri)
-    verify { resolver.takePersistableUriPermission(Uri.parse("content://docs/new.pdf"), any()) }
-  }
-
-  @Test
-  fun attachPdf_doesNothing_forAnUnknownSubscription() = runTest {
-    val subscription = repository.addSubscription(pdfUri)
-
-    repository.attachPdf("missing", "content://docs/new.pdf")
-
-    assertEquals(listOf(subscription), repository.getSubscriptions().first())
-  }
-
-  private companion object {
-    const val FILE_CLASS =
-        "com.github.se.pooltrack.model.subscription.repository.SubscriptionRepositoryLocalKt"
-    const val PROPERTY = "subscriptionDataStore"
-    val LEGACY_SUBSCRIPTIONS_KEY = stringPreferencesKey("subscriptions_json")
-    val LEGACY_ACTIVE_ID_KEY = stringPreferencesKey("active_subscription_id")
-  }
-
-  @Test
-  fun addSubscription_keepsTheTypedName_overTheFileName() = runTest {
-    val added = repository.addSubscription(uri = pdfUri, name = " Summer pass ")
-
-    assertEquals("Summer pass", added.displayName)
-  }
-
-  @Test
-  fun purchaseDate_isStoredOnAdd_changedOnEdit_andKeptWhenAnEditHasNone() = runTest {
-    val added = repository.addSubscription(uri = pdfUri, purchasedAtEpochMilli = 1_000L)
-    suspend fun stored() = repository.getSubscriptions().first().single().purchasedAtEpochMilli
-    assertEquals(1_000L, stored())
-
-    repository.updateSubscription(added.id, "Renamed", null, null, null, 2_000L)
-    assertEquals(2_000L, stored())
-
-    repository.updateSubscription(added.id, "Renamed again", null, null, null)
-    assertEquals(2_000L, stored())
   }
 }
