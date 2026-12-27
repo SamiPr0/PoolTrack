@@ -1,3 +1,5 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
+
 package com.github.se.pooltrack.ui.components
 
 import androidx.compose.foundation.BorderStroke
@@ -83,56 +85,76 @@ fun PoolButton(
     Text(text, style = MaterialTheme.typography.titleSmall)
   }
 
-  @Composable
-  fun filled(container: Color, content: Color) =
+  when (style) {
+    PoolButtonStyle.Primary ->
+        FilledButton(onClick, sized, enabled, pool.highlight, pool.onHighlight, label)
+    PoolButtonStyle.Confirm ->
+        FilledButton(onClick, sized, enabled, scheme.primary, scheme.onPrimary, label)
+    PoolButtonStyle.Danger ->
+        FilledButton(onClick, sized, enabled, pool.accentRed, pool.onAccentRed, label)
+    PoolButtonStyle.Secondary -> SecondaryButton(onClick, sized, enabled, label)
+    PoolButtonStyle.Text -> QuietButton(onClick, sized, enabled, label)
+  }
+}
+
+/** A button filled with [container], for the primary, confirm and danger styles. */
+@Composable
+private fun FilledButton(
+    onClick: () -> Unit,
+    modifier: Modifier,
+    enabled: Boolean,
+    container: Color,
+    content: Color,
+    label: @Composable RowScope.() -> Unit,
+) {
+  val colors =
       ButtonDefaults.buttonColors(
           containerColor = container,
           contentColor = content,
-          disabledContainerColor = scheme.surfaceContainerHigh,
-          disabledContentColor = scheme.onSurfaceVariant,
+          disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+          disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
       )
+  Button(onClick, modifier, enabled, PillShape, colors, content = label)
+}
 
-  when (style) {
-    PoolButtonStyle.Primary ->
-        Button(onClick, sized, enabled, PillShape, filled(pool.highlight, pool.onHighlight)) {
-          label()
-        }
-    PoolButtonStyle.Confirm ->
-        Button(onClick, sized, enabled, PillShape, filled(scheme.primary, scheme.onPrimary)) {
-          label()
-        }
-    PoolButtonStyle.Danger ->
-        Button(onClick, sized, enabled, PillShape, filled(pool.accentRed, pool.onAccentRed)) {
-          label()
-        }
-    PoolButtonStyle.Secondary ->
-        OutlinedButton(
-            onClick = onClick,
-            modifier = sized,
-            enabled = enabled,
-            shape = PillShape,
-            colors =
-                ButtonDefaults.outlinedButtonColors(
-                    contentColor = scheme.onSurface,
-                    disabledContentColor = scheme.onSurfaceVariant,
-                ),
-            border = BorderStroke(PoolDimens.BorderStrong, scheme.outlineVariant),
-        ) {
-          label()
-        }
-    PoolButtonStyle.Text ->
-        TextButton(
-            onClick = onClick,
-            modifier = sized,
-            enabled = enabled,
-            shape = PillShape,
-            colors =
-                ButtonDefaults.textButtonColors(
-                    contentColor = scheme.onSurfaceVariant,
-                    disabledContentColor = scheme.onSurfaceVariant,
-                ),
-        ) {
-          label()
-        }
-  }
+@Composable
+private fun SecondaryButton(
+    onClick: () -> Unit,
+    modifier: Modifier,
+    enabled: Boolean,
+    label: @Composable RowScope.() -> Unit,
+) {
+  val scheme = MaterialTheme.colorScheme
+  OutlinedButton(
+      onClick = onClick,
+      modifier = modifier,
+      enabled = enabled,
+      shape = PillShape,
+      colors =
+          ButtonDefaults.outlinedButtonColors(
+              contentColor = scheme.onSurface,
+              disabledContentColor = scheme.onSurfaceVariant,
+          ),
+      border = BorderStroke(PoolDimens.BorderStrong, scheme.outlineVariant),
+      content = label,
+  )
+}
+
+/** The button of the text style: no container. */
+@Composable
+private fun QuietButton(
+    onClick: () -> Unit,
+    modifier: Modifier,
+    enabled: Boolean,
+    label: @Composable RowScope.() -> Unit,
+) {
+  val color = MaterialTheme.colorScheme.onSurfaceVariant
+  TextButton(
+      onClick = onClick,
+      modifier = modifier,
+      enabled = enabled,
+      shape = PillShape,
+      colors = ButtonDefaults.textButtonColors(contentColor = color, disabledContentColor = color),
+      content = label,
+  )
 }
