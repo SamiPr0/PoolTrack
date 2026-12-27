@@ -1,3 +1,5 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
+
 package com.github.se.pooltrack.ui.subscription.passes
 
 import androidx.compose.foundation.layout.Arrangement
@@ -94,30 +96,8 @@ fun PassFormPage(
           label = "Name",
           modifier = Modifier.testTag(SubscriptionScreenTestTags.EDIT_NAME_FIELD),
       )
-      FormSection(title = "Validity", hint = "Optional") {
-        PoolSegmentedControl(
-            options = ExpirationMode.entries,
-            selected = form.mode,
-            onSelect = { form.mode = it },
-            label = { it.label },
-            optionModifier = { Modifier.testTag(modeTag(it)) },
-        )
-        when (form.mode) {
-          ExpirationMode.DATE ->
-              DateFields(form, onPurchaseDateClick = { showPurchaseDatePicker = true })
-          ExpirationMode.ENTRIES -> EntriesField(form)
-          ExpirationMode.NONE -> Unit
-        }
-      }
-      FormSection(title = "Price", hint = "Optional") {
-        PoolFormField(
-            value = form.priceText,
-            onValueChange = form::onPriceTyped,
-            label = "Amount",
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            modifier = Modifier.testTag(SubscriptionScreenTestTags.EXPIRATION_PRICE_FIELD),
-        )
-      }
+      ValiditySection(form, onPurchaseDateClick = { showPurchaseDatePicker = true })
+      PriceSection(form)
     }
     PoolButton(
         text = if (isEditing) "Save" else "Add pass",
@@ -141,14 +121,51 @@ fun PassFormPage(
   }
 
   if (showPurchaseDatePicker) {
-    PoolDatePickerDialog(
-        selected = form.purchaseDate ?: LocalDate.now(),
-        onPicked = { form.purchaseDate = it },
-        onDismiss = { showPurchaseDatePicker = false },
-        earliest = EARLIEST_PURCHASE_DATE,
-        latest = LocalDate.now(),
+    PurchaseDatePicker(form, onDismiss = { showPurchaseDatePicker = false })
+  }
+}
+
+/** The kind of validity and the fields that go with it. */
+@Composable
+private fun ValiditySection(form: PassFormState, onPurchaseDateClick: () -> Unit) {
+  FormSection(title = "Validity", hint = "Optional") {
+    PoolSegmentedControl(
+        options = ExpirationMode.entries,
+        selected = form.mode,
+        onSelect = { form.mode = it },
+        label = { it.label },
+        optionModifier = { Modifier.testTag(modeTag(it)) },
+    )
+    when (form.mode) {
+      ExpirationMode.DATE -> DateFields(form, onPurchaseDateClick = onPurchaseDateClick)
+      ExpirationMode.ENTRIES -> EntriesField(form)
+      ExpirationMode.NONE -> Unit
+    }
+  }
+}
+
+@Composable
+private fun PriceSection(form: PassFormState) {
+  FormSection(title = "Price", hint = "Optional") {
+    PoolFormField(
+        value = form.priceText,
+        onValueChange = form::onPriceTyped,
+        label = "Amount",
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        modifier = Modifier.testTag(SubscriptionScreenTestTags.EXPIRATION_PRICE_FIELD),
     )
   }
+}
+
+@Composable
+private fun PurchaseDatePicker(form: PassFormState, onDismiss: () -> Unit) {
+  PoolDatePickerDialog(
+      selected = form.purchaseDate ?: LocalDate.now(),
+      onPicked = { form.purchaseDate = it },
+      onDismiss = onDismiss,
+      earliest = EARLIEST_PURCHASE_DATE,
+      latest = LocalDate.now(),
+  )
 }
 
 /** The first day the purchase date may be: documents hold no time before the year 2000. */
