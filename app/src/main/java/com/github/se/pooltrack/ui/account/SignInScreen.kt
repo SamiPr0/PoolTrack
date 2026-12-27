@@ -1,3 +1,5 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
+
 package com.github.se.pooltrack.ui.account
 
 import androidx.compose.foundation.background
@@ -74,46 +76,7 @@ fun SignInScreen(viewModel: AccountViewModel = viewModel()) {
         verticalArrangement = Arrangement.spacedBy(spacing.xl, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-      Column(
-          modifier = Modifier.fillMaxWidth(),
-          verticalArrangement = Arrangement.spacedBy(spacing.lg),
-          horizontalAlignment = Alignment.CenterHorizontally,
-      ) {
-        Surface(
-            modifier = Modifier.size(MarkSize),
-            shape = PillShape,
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            border = poolHairlineBorder(),
-        ) {
-          Box(contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = Icons.Rounded.Person,
-                contentDescription = null,
-                modifier = Modifier.size(PoolDimens.IconButton),
-                tint = MaterialTheme.colorScheme.primary,
-            )
-          }
-        }
-        Column(
-            verticalArrangement = Arrangement.spacedBy(spacing.xs),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-          Text(
-              text = "Sign in to continue",
-              style = MaterialTheme.typography.titleLarge,
-              color = MaterialTheme.colorScheme.onSurface,
-              textAlign = TextAlign.Center,
-              modifier = Modifier.fillMaxWidth(),
-          )
-          Text(
-              text = "PoolTrack backs up your subscriptions and entries to your Google account.",
-              style = MaterialTheme.typography.bodyMedium,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-              textAlign = TextAlign.Center,
-              modifier = Modifier.fillMaxWidth(),
-          )
-        }
-      }
+      SignInHeader()
       PoolButton(
           text = "Sign in with Google",
           onClick = {
@@ -124,6 +87,57 @@ fun SignInScreen(viewModel: AccountViewModel = viewModel()) {
           modifier = Modifier.fillMaxWidth().testTag(SignInScreenTestTags.SIGN_IN_BUTTON),
       )
       AppVersionText(modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+    }
+  }
+}
+
+/** The mark over what signing in is for. */
+@Composable
+private fun SignInHeader() {
+  val spacing = MaterialTheme.spacing
+  Column(
+      modifier = Modifier.fillMaxWidth(),
+      verticalArrangement = Arrangement.spacedBy(spacing.lg),
+      horizontalAlignment = Alignment.CenterHorizontally,
+  ) {
+    SignInMark()
+    Column(
+        verticalArrangement = Arrangement.spacedBy(spacing.xs),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+      Text(
+          text = "Sign in to continue",
+          style = MaterialTheme.typography.titleLarge,
+          color = MaterialTheme.colorScheme.onSurface,
+          textAlign = TextAlign.Center,
+          modifier = Modifier.fillMaxWidth(),
+      )
+      Text(
+          text = "PoolTrack backs up your subscriptions and entries to your Google account.",
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          textAlign = TextAlign.Center,
+          modifier = Modifier.fillMaxWidth(),
+      )
+    }
+  }
+}
+
+@Composable
+private fun SignInMark() {
+  Surface(
+      modifier = Modifier.size(MarkSize),
+      shape = PillShape,
+      color = MaterialTheme.colorScheme.surfaceContainer,
+      border = poolHairlineBorder(),
+  ) {
+    Box(contentAlignment = Alignment.Center) {
+      Icon(
+          imageVector = Icons.Rounded.Person,
+          contentDescription = null,
+          modifier = Modifier.size(PoolDimens.IconButton),
+          tint = MaterialTheme.colorScheme.primary,
+      )
     }
   }
 }
