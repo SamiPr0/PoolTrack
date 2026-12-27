@@ -156,7 +156,8 @@ class LargeFontScreensTest {
   @Test
   @Config(qualifiers = "w360dp-h320dp")
   fun signIn_scrollsToItsButton() {
-    show { SignInScreen(AccountViewModel(FakeAuthRepository())) }
+    val viewModel = AccountViewModel(FakeAuthRepository())
+    show { SignInScreen(viewModel) }
 
     composeRule
         .onNodeWithTag(SignInScreenTestTags.SIGN_IN_BUTTON)
