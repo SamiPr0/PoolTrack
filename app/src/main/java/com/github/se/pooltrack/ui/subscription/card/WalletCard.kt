@@ -1,9 +1,11 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.subscription.card
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,6 +25,7 @@ import com.github.se.pooltrack.model.subscription.Subscription
 import com.github.se.pooltrack.ui.components.PoolCandyEdge
 import com.github.se.pooltrack.ui.components.PoolCandyEdgeHeight
 import com.github.se.pooltrack.ui.components.poolHairlineBorder
+import com.github.se.pooltrack.ui.components.singleLineUnlessEnlarged
 import com.github.se.pooltrack.ui.subscription.SubscriptionScreenTestTags
 import com.github.se.pooltrack.ui.theme.Elevation
 import com.github.se.pooltrack.ui.theme.poolColors
@@ -121,28 +124,34 @@ private fun CardTexts(subscription: Subscription, validity: PassValidity?, showE
       modifier = Modifier.padding(MaterialTheme.spacing.lg),
       verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
   ) {
-    Text(
-        text = subscription.displayName,
-        style = MaterialTheme.typography.titleMedium,
-        color = scheme.onSurface,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.fillMaxWidth().padding(end = if (showExtras) nameEndPadding else 0.dp),
-    )
-    if (validity != null) {
+    // Enlarged, any of these texts can reach the thumbnail, so they all stop short of it.
+    Column(
+        modifier = Modifier.padding(end = if (showExtras) nameEndPadding else 0.dp),
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
+    ) {
       Text(
-          text = validity.subtitle,
-          style = MaterialTheme.typography.labelMedium,
-          color = scheme.onSurfaceVariant,
+          text = subscription.displayName,
+          style = MaterialTheme.typography.titleMedium,
+          color = scheme.onSurface,
+          maxLines = singleLineUnlessEnlarged(),
+          overflow = TextOverflow.Ellipsis,
+          modifier = Modifier.fillMaxWidth(),
       )
-      Text(
-          text = validity.label,
-          style = MaterialTheme.typography.titleLarge,
-          color = if (validity.isOver) scheme.error else scheme.onSurface,
-          modifier = Modifier.testTag(SubscriptionScreenTestTags.VALIDITY_LABEL),
-      )
-      ValidityBar(validity)
+      if (validity != null) {
+        Text(
+            text = validity.subtitle,
+            style = MaterialTheme.typography.labelMedium,
+            color = scheme.onSurfaceVariant,
+        )
+        Text(
+            text = validity.label,
+            style = MaterialTheme.typography.titleLarge,
+            color = if (validity.isOver) scheme.error else scheme.onSurface,
+            modifier = Modifier.testTag(SubscriptionScreenTestTags.VALIDITY_LABEL),
+        )
+      }
     }
+    if (validity != null) ValidityBar(validity)
     if (showExtras) CardFooter(subscription)
   }
 }
@@ -151,10 +160,10 @@ private fun CardTexts(subscription: Subscription, validity: PassValidity?, showE
 @Composable
 private fun CardFooter(subscription: Subscription) {
   val scheme = MaterialTheme.colorScheme
-  Row(
+  FlowRow(
       modifier = Modifier.fillMaxWidth(),
       horizontalArrangement = Arrangement.SpaceBetween,
-      verticalAlignment = Alignment.CenterVertically,
+      itemVerticalAlignment = Alignment.CenterVertically,
   ) {
     Text(
         text = addedLabel(subscription),

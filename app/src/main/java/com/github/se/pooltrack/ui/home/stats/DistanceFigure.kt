@@ -1,8 +1,10 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.home.stats
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -28,10 +30,11 @@ fun DistanceFigure(
     chip: String? = null,
 ) {
   val scheme = MaterialTheme.colorScheme
-  Row(
+  FlowRow(
       modifier = modifier.fillMaxWidth(),
       horizontalArrangement = Arrangement.SpaceBetween,
-      verticalAlignment = Alignment.Bottom,
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
+      itemVerticalAlignment = Alignment.Bottom,
   ) {
     Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs)) {
       Text(text = label, style = MaterialTheme.typography.labelMedium, color = scheme.tertiary)

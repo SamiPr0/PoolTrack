@@ -1,3 +1,4 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.history
 
 import androidx.compose.foundation.layout.Box
@@ -22,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.model.entry.Entry
 import com.github.se.pooltrack.model.entry.timestamp
 import com.github.se.pooltrack.ui.account.AccountButton
+import com.github.se.pooltrack.ui.components.textEnlargement
 import com.github.se.pooltrack.ui.history.entry.LinkBanner
 import com.github.se.pooltrack.ui.history.heatmap.HistoryOverview
 import com.github.se.pooltrack.ui.history.heatmap.entryCountsByDay
@@ -68,7 +70,8 @@ internal fun HistoryList(
   val countsByDay = remember(entries) { entryCountsByDay(entries, ZONE) }
   val metersByDay = remember(entries) { entryMetersByDay(entries, ZONE) }
   val rows = remember(entries, firstDayOfWeek) { buildHistoryRows(entries, firstDayOfWeek, ZONE) }
-  val headerClearance = with(LocalDensity.current) { STICKY_HEADER_CLEARANCE.roundToPx() }
+  val clearance = STICKY_HEADER_CLEARANCE * textEnlargement()
+  val headerClearance = with(LocalDensity.current) { clearance.roundToPx() }
   // The header and the overview, then the link banner when it shows, come before the rows.
   val leadingItems = HEADER_AND_OVERVIEW_ITEMS + (if (linkSuggestions.isEmpty()) 0 else 1)
 

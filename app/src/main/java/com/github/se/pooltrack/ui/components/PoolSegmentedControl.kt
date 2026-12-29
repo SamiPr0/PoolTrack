@@ -1,14 +1,14 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,7 +33,7 @@ fun <T> PoolSegmentedControl(
 ) {
   val scheme = MaterialTheme.colorScheme
   Surface(
-      modifier = modifier.fillMaxWidth().height(PoolDimens.SegmentedControlHeight),
+      modifier = modifier.fillMaxWidth().heightIn(min = PoolDimens.SegmentedControlHeight),
       shape = PillShape,
       color = scheme.surfaceContainer,
       border = poolHairlineBorder(),
@@ -44,7 +44,7 @@ fun <T> PoolSegmentedControl(
         Box(
             modifier =
                 Modifier.weight(1f)
-                    .height(PoolDimens.SegmentHeight)
+                    .heightIn(min = PoolDimens.SegmentHeight)
                     .then(optionModifier(option))
                     .selectable(
                         selected = isSelected,
@@ -54,16 +54,15 @@ fun <T> PoolSegmentedControl(
             contentAlignment = Alignment.Center,
         ) {
           Surface(
-              modifier = Modifier.fillMaxWidth().height(PoolDimens.SegmentHeight),
+              modifier = Modifier.fillMaxWidth().heightIn(min = PoolDimens.SegmentHeight),
               shape = PillShape,
               color = if (isSelected) scheme.primaryContainer else scheme.surfaceContainer,
           ) {
             Box(contentAlignment = Alignment.Center) {
-              Text(
+              ShrinkToFitText(
                   text = label(option),
                   style = MaterialTheme.typography.labelLarge,
                   color = if (isSelected) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
-                  maxLines = 1,
               )
             }
           }

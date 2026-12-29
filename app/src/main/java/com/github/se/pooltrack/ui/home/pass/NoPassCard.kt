@@ -1,9 +1,10 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.home.pass
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -19,6 +20,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.components.PoolButton
+import com.github.se.pooltrack.ui.components.textMinWidth
 import com.github.se.pooltrack.ui.home.BannerButtonHeight
 import com.github.se.pooltrack.ui.icons.DocumentIcon
 import com.github.se.pooltrack.ui.theme.PoolDimens
@@ -30,6 +32,7 @@ private val DocumentIconSize = 24.dp
 private val DocumentSlotSize = 40.dp
 private val CardPadding = 14.dp
 private val DashLength = 6.dp
+private val TitleMinWidth = 100.dp
 
 /**
  * What Home shows in place of the ticket while there is no pass: a dashed card with a button to
@@ -39,7 +42,7 @@ private val DashLength = 6.dp
 fun NoPassCard(onImport: () -> Unit, modifier: Modifier = Modifier) {
   val scheme = MaterialTheme.colorScheme
   val stroke = scheme.outlineVariant
-  Row(
+  FlowRow(
       modifier =
           modifier
               .fillMaxWidth()
@@ -59,7 +62,8 @@ fun NoPassCard(onImport: () -> Unit, modifier: Modifier = Modifier) {
               }
               .padding(CardPadding),
       horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
-      verticalAlignment = Alignment.CenterVertically,
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
+      itemVerticalAlignment = Alignment.CenterVertically,
   ) {
     Box(Modifier.size(DocumentSlotSize), contentAlignment = Alignment.Center) {
       Image(
@@ -73,7 +77,7 @@ fun NoPassCard(onImport: () -> Unit, modifier: Modifier = Modifier) {
         text = "No pass yet",
         style = MaterialTheme.typography.titleMedium,
         color = scheme.onSurface,
-        modifier = Modifier.weight(1f),
+        modifier = Modifier.weight(1f).textMinWidth(TitleMinWidth),
     )
     PoolButton(text = "Import PDF", onClick = onImport, height = BannerButtonHeight)
   }

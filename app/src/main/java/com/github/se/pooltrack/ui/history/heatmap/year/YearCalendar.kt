@@ -1,3 +1,4 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.history.heatmap.year
 
 import androidx.compose.foundation.background
@@ -8,7 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
@@ -214,7 +215,7 @@ private fun MonthTileCell(
       modifier =
           modifier
               .fillMaxWidth()
-              .height(TILE_HEIGHT)
+              .heightIn(min = TILE_HEIGHT)
               .background(
                   pool.heatmapLevel(if (tile.isFuture) 0 else tile.level),
                   MaterialTheme.shapes.large,

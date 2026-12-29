@@ -1,9 +1,11 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.home.pass
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -19,6 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.ui.components.PoolButton
 import com.github.se.pooltrack.ui.components.PoolCard
+import com.github.se.pooltrack.ui.components.textMinWidth
 import com.github.se.pooltrack.ui.home.BannerButtonHeight
 import com.github.se.pooltrack.ui.home.state.PassSummary
 import com.github.se.pooltrack.ui.theme.spacing
@@ -26,6 +29,7 @@ import com.github.se.pooltrack.ui.theme.spacing
 private val BannerIconSize = 36.dp
 private val BannerGlyphSize = 20.dp
 private val BannerStartPadding = 14.dp
+private val BannerTextMinWidth = 112.dp
 
 /** The two lines of the banner. */
 data class PassBannerText(val title: String, val subtitle: String)
@@ -60,7 +64,8 @@ fun passBannerText(pass: PassSummary): PassBannerText? {
 fun PassBanner(text: PassBannerText, onAddPass: () -> Unit, modifier: Modifier = Modifier) {
   val scheme = MaterialTheme.colorScheme
   PoolCard(modifier) {
-    Row(
+    // With enlarged text the button moves under the message rather than squeeze it.
+    FlowRow(
         modifier =
             Modifier.padding(
                 start = BannerStartPadding,
@@ -68,7 +73,8 @@ fun PassBanner(text: PassBannerText, onAddPass: () -> Unit, modifier: Modifier =
                 end = MaterialTheme.spacing.md,
                 bottom = MaterialTheme.spacing.md,
             ),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
       Box(
           modifier =
@@ -86,6 +92,7 @@ fun PassBanner(text: PassBannerText, onAddPass: () -> Unit, modifier: Modifier =
           modifier =
               Modifier.weight(1f)
                   .padding(start = MaterialTheme.spacing.s10, end = MaterialTheme.spacing.md)
+                  .textMinWidth(BannerTextMinWidth)
       ) {
         Text(
             text = text.title,

@@ -1,3 +1,4 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.poolstay
 
 import androidx.compose.foundation.Canvas
@@ -5,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,12 +20,15 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.github.se.pooltrack.model.swim.CANCEL_WINDOW
+import com.github.se.pooltrack.ui.components.ShrinkToFitText
 import java.time.Duration
 
 /** The diameter of the [CountdownRing]. */
 val CountdownRingSize: Dp = 200.dp
 
 private val RingStroke = 10.dp
+/** The countdown keeps this many stroke widths clear of the ring, counting both sides. */
+private const val RING_CLEARANCE_STROKES = 4
 
 /** Where the duck sits on the ring, from the ring's top-left corner (the Figma frame). */
 private val DuckOffsetX = 112.dp
@@ -66,11 +71,13 @@ fun CountdownRing(remaining: Duration, modifier: Modifier = Modifier) {
       )
     }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-      Text(
+      ShrinkToFitText(
           text = formatCountdown(remaining),
           style = MaterialTheme.typography.displayMedium,
           color = MaterialTheme.colorScheme.onSurface,
-          modifier = Modifier.testTag(PoolStayScreenTestTags.COUNTDOWN),
+          modifier =
+              Modifier.widthIn(max = CountdownRingSize - RingStroke * RING_CLEARANCE_STROKES)
+                  .testTag(PoolStayScreenTestTags.COUNTDOWN),
       )
       Text(
           text = "to cancel",

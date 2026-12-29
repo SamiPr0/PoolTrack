@@ -1,3 +1,4 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.history.heatmap.month
 
 import androidx.compose.animation.animateContentSize
@@ -9,9 +10,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -243,7 +243,7 @@ private fun MonthGridRows(
       ) {
         (0 until DAYS_PER_WEEK).forEach { column ->
           val day = week[column]
-          Box(modifier = Modifier.weight(1f).height(DAY_TILE_HEIGHT)) {
+          Box(modifier = Modifier.weight(1f).heightIn(min = DAY_TILE_HEIGHT)) {
             if (day != null) {
               DayCell(
                   day,
@@ -292,7 +292,8 @@ internal fun DayCell(
   Box(
       contentAlignment = Alignment.Center,
       modifier =
-          Modifier.fillMaxSize()
+          Modifier.fillMaxWidth()
+              .heightIn(min = DAY_TILE_HEIGHT)
               .background(pool.heatmapLevel(if (day.isFuture) 0 else day.level), DayTileShape)
               .then(if (ring != null) Modifier.border(ring, DayTileShape) else Modifier)
               .then(if (day.isFuture) Modifier else Modifier.clickable(onClick = onClick))

@@ -1,8 +1,8 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.history.entry
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,6 +21,7 @@ import com.github.se.pooltrack.ui.components.PoolDialog
 import com.github.se.pooltrack.ui.components.PoolDialogActionWeight
 import com.github.se.pooltrack.ui.components.PoolFilterChip
 import com.github.se.pooltrack.ui.components.PoolPickerField
+import com.github.se.pooltrack.ui.components.textMinWidth
 import com.github.se.pooltrack.ui.history.AddPastEntryError
 import com.github.se.pooltrack.ui.theme.spacing
 import java.time.LocalDate
@@ -44,6 +45,7 @@ object AddPastEntrySheetTestTags {
 
 /** The width of the time field next to the date field (`Time field` in Figma). */
 private val TimeFieldWidth = 96.dp
+private val DateFieldMinWidth = 144.dp
 
 /**
  * A centred dialog for adding an entry that happened in the past: pick a day (with Today /
@@ -149,7 +151,7 @@ fun AddPastEntrySheet(
 /** The "Today" and "Yesterday" chips. */
 @Composable
 private fun DayShortcuts(date: LocalDate, today: LocalDate, onPicked: (LocalDate) -> Unit) {
-  Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)) {
+  FlowRow(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)) {
     PoolFilterChip(
         label = "Today",
         selected = date == today,
@@ -174,19 +176,23 @@ private fun DateAndTimeFields(
     onDateClick: () -> Unit,
     onTimeClick: () -> Unit,
 ) {
-  Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md)) {
+  FlowRow(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md)) {
     PoolPickerField(
         label = "Date",
         value = date.format(DateTimeFormatter.ofPattern("EEE, d MMM yyyy", locale)),
         onClick = onDateClick,
-        modifier = Modifier.weight(1f).testTag(AddPastEntrySheetTestTags.DATE_BUTTON),
+        modifier =
+            Modifier.weight(1f)
+                .textMinWidth(DateFieldMinWidth)
+                .testTag(AddPastEntrySheetTestTags.DATE_BUTTON),
     )
     PoolPickerField(
         label = "Time",
         value =
             time.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)),
         onClick = onTimeClick,
-        modifier = Modifier.width(TimeFieldWidth).testTag(AddPastEntrySheetTestTags.TIME_BUTTON),
+        modifier =
+            Modifier.textMinWidth(TimeFieldWidth).testTag(AddPastEntrySheetTestTags.TIME_BUTTON),
     )
   }
 }

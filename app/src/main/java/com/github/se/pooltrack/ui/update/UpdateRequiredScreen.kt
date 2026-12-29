@@ -1,3 +1,4 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.update
 
 import androidx.compose.foundation.background
@@ -22,10 +23,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -162,6 +168,10 @@ private fun Screen(
     content: @Composable () -> Unit,
 ) {
   val spacing = MaterialTheme.spacing
+  // The buttons float over the page, so the content keeps as far from both edges as they are tall:
+  // it stays centred, and scrolls when enlarged text would run under them.
+  var buttonsHeight by remember { mutableIntStateOf(0) }
+  val clearance = with(LocalDensity.current) { buttonsHeight.toDp() }.coerceAtLeast(spacing.xxl)
   Box(
       modifier =
           Modifier.fillMaxSize()
@@ -170,7 +180,10 @@ private fun Screen(
               .testTag(UpdateRequiredScreenTestTags.SCREEN)
   ) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(horizontal = spacing.xl, vertical = spacing.xxl),
+        modifier =
+            Modifier.fillMaxSize()
+                .padding(horizontal = spacing.xl, vertical = clearance)
+                .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(spacing.lg, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -195,6 +208,7 @@ private fun Screen(
     Column(
         modifier =
             Modifier.align(Alignment.BottomCenter)
+                .onSizeChanged { buttonsHeight = it.height }
                 .fillMaxWidth()
                 .navigationBarsPadding()
                 .padding(start = spacing.lg, end = spacing.lg, bottom = spacing.s20),

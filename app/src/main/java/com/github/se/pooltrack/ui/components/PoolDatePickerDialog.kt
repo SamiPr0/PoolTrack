@@ -1,7 +1,8 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.components
 
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
@@ -74,7 +75,7 @@ fun PoolDatePickerDialog(
             },
             style = PoolButtonStyle.Confirm,
             height = PoolButtonDialogHeight,
-            modifier = okModifier.width(ButtonWidth),
+            modifier = okModifier.widthIn(min = ButtonWidth),
         )
       },
       dismissButton = {
@@ -83,7 +84,7 @@ fun PoolDatePickerDialog(
             onClick = onDismiss,
             style = PoolButtonStyle.Text,
             height = PoolButtonDialogHeight,
-            modifier = cancelModifier.width(ButtonWidth),
+            modifier = cancelModifier.widthIn(min = ButtonWidth),
         )
       },
       shape = MaterialTheme.shapes.extraLarge,

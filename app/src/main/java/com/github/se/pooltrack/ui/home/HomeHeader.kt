@@ -1,3 +1,4 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
@@ -41,7 +42,10 @@ fun HomeHeader(
       horizontalArrangement = Arrangement.SpaceBetween,
       verticalAlignment = Alignment.CenterVertically,
   ) {
-    Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xxs)) {
+    Column(
+        modifier = Modifier.weight(1f),
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xxs),
+    ) {
       Text(
           text = greeting,
           style = MaterialTheme.typography.bodyMedium,

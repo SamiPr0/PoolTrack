@@ -1,8 +1,10 @@
+// Co-authored-by: Claude Sonnet 5.6 <noreply@anthropic.com>
 package com.github.se.pooltrack.ui.entry
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -144,9 +146,9 @@ private fun SwimHero(details: EntryDetails, onAddDistance: () -> Unit) {
 
 @Composable
 private fun AmountRow(amount: SwimAmount) {
-  Row(
+  FlowRow(
       horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
-      verticalAlignment = Alignment.Bottom,
+      itemVerticalAlignment = Alignment.Bottom,
   ) {
     Text(
         text = amount.value,
