@@ -41,10 +41,12 @@ query($owner: String!, $name: String!, $number: Int!) {
 const READY_MUTATION = `mutation($id: ID!) { markPullRequestReadyForReview(input: {pullRequestId: $id}) { clientMutationId } }`
 const DRAFT_MUTATION = `mutation($id: ID!) { convertPullRequestToDraft(input: {pullRequestId: $id}) { clientMutationId } }`
 
-/** The pull requests an event is about: a pull_request event names one, a check_run event any. */
+/** The pull requests an event is about: a pull_request event names one, a finished run any. */
 export function pullRequestNumbers(eventName, payload) {
   if (eventName === "pull_request") return [payload.pull_request.number]
-  if (eventName === "check_run") return payload.check_run.pull_requests.map((pr) => pr.number)
+  if (eventName === "check_run" || eventName === "workflow_run") {
+    return payload[eventName].pull_requests.map((pr) => pr.number)
+  }
   return []
 }
 
