@@ -45,6 +45,7 @@ import com.github.se.pooltrack.ui.subscription.rememberRemainingCooldown
 import com.github.se.pooltrack.ui.theme.PoolDimens
 import com.github.se.pooltrack.ui.theme.WaterDepth
 import com.github.se.pooltrack.ui.theme.spacing
+import java.time.Clock
 import java.time.LocalTime
 import kotlinx.coroutines.launch
 
@@ -86,10 +87,11 @@ private val BottomClearance = 92.dp
 fun HomeScreen(
     viewModel: HomeViewModel = viewModel(),
     navigationActions: NavigationActions? = null,
+    clock: Clock = Clock.systemUTC(),
 ) {
   val state by viewModel.uiState.collectAsState()
   val lastEntryTimestamp by viewModel.lastEntryTimestamp.collectAsState()
-  val remainingCooldown = rememberRemainingCooldown(lastEntryTimestamp)
+  val remainingCooldown = rememberRemainingCooldown(lastEntryTimestamp, clock)
 
   val snackbarHostState = remember { SnackbarHostState() }
   val coroutineScope = rememberCoroutineScope()

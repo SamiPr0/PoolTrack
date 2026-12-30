@@ -11,19 +11,23 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import com.github.se.pooltrack.utils.T0
+import java.time.Clock
 import java.time.Duration
 import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-// Real time that may pass between setting up the entry and reading it.
-private const val CLOCK_SLACK_SECONDS = 30L
+/** The instant the fake clock starts at, so no result depends on the wall clock. */
+private val NOW = Instant.ofEpochMilli(T0)
+
 // Just past one turn of the 30 s refresh loop.
 private const val PAST_ONE_REFRESH_MILLIS = 31_000L
 
@@ -32,9 +36,20 @@ class SubscriptionSharedUiTest {
 
   @get:Rule val composeRule = createComposeRule()
 
+  /** A clock that only moves when a test moves it. */
+  private class TestClock(var now: Instant) : Clock() {
+    override fun instant(): Instant = now
+
+    override fun getZone(): ZoneId = ZoneOffset.UTC
+
+    override fun withZone(zone: ZoneId): Clock = this
+  }
+
+  private val clock = TestClock(NOW)
+
   @Composable
   private fun CooldownProbe(lastEntry: Instant?, onValue: (Duration?) -> Unit) {
-    val remaining = rememberRemainingCooldown(lastEntry)
+    val remaining = rememberRemainingCooldown(lastEntry, clock)
     onValue(remaining)
     Text(remaining?.let { formatCooldown(it) } ?: "open", modifier = Modifier.testTag("cooldown"))
   }
@@ -81,7 +96,7 @@ class SubscriptionSharedUiTest {
   @Test
   fun rememberRemainingCooldown_isNull_whenTheCooldownHasElapsed() {
     var value: Duration? = Duration.ZERO
-    val entry = Instant.now().minus(Duration.ofHours(5)).minusSeconds(60)
+    val entry = NOW.minus(Duration.ofHours(5)).minusSeconds(60)
     composeRule.setContent { CooldownProbe(entry) { value = it } }
 
     assertNull(value)
@@ -90,14 +105,10 @@ class SubscriptionSharedUiTest {
   @Test
   fun rememberRemainingCooldown_isTheTimeLeft_whenEnteredRecently() {
     var value: Duration? = null
-    val entry = Instant.now().minus(Duration.ofHours(1))
+    val entry = NOW.minus(Duration.ofMinutes(61))
     composeRule.setContent { CooldownProbe(entry) { value = it } }
 
-    val remaining = value
-    assertNotNull(remaining)
-    // About 4h left; a few milliseconds of real time may already have elapsed.
-    assertTrue(remaining!! <= Duration.ofHours(4))
-    assertTrue(remaining > Duration.ofHours(4).minusSeconds(CLOCK_SLACK_SECONDS))
+    assertEquals(Duration.ofMinutes(239), value)
     composeRule.onNodeWithTag("cooldown").assertTextEquals("3h 59m")
   }
 
@@ -108,7 +119,7 @@ class SubscriptionSharedUiTest {
     composeRule.setContent { CooldownProbe(entry) { value = it } }
     assertNull(value)
 
-    entry = Instant.now().minus(Duration.ofMinutes(1))
+    entry = NOW.minus(Duration.ofMinutes(1))
     composeRule.waitForIdle()
 
     assertNotNull(value)
@@ -118,10 +129,11 @@ class SubscriptionSharedUiTest {
   @Test
   fun rememberRemainingCooldown_keepsTheCooldown_afterTheRefreshInterval() {
     var value: Duration? = null
-    val entry = Instant.now().minus(Duration.ofHours(1))
+    val entry = NOW.minus(Duration.ofHours(1))
     composeRule.setContent { CooldownProbe(entry) { value = it } }
 
     // The refresh loop re-reads the clock every 30s; the cooldown is hours long, so it stays.
+    clock.now = NOW.plusMillis(PAST_ONE_REFRESH_MILLIS)
     composeRule.mainClock.advanceTimeBy(PAST_ONE_REFRESH_MILLIS)
     composeRule.waitForIdle()
 
