@@ -16,7 +16,7 @@ val SUBSCRIPTION_OPEN_COOLDOWN: Duration = Duration.ofHours(5)
  */
 fun remainingSubscriptionCooldown(
     lastEnteredAt: Instant?,
-    now: Instant = Instant.now(),
+    now: Instant,
 ): Duration? {
   if (lastEnteredAt == null) return null
   val elapsed = Duration.between(lastEnteredAt, now)

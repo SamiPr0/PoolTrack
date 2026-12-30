@@ -30,7 +30,9 @@ import com.github.se.pooltrack.utils.FakeEntryRepository
 import com.github.se.pooltrack.utils.FakeSubscriptionRepository
 import com.github.se.pooltrack.utils.MainDispatcherRule
 import io.mockk.mockk
+import java.time.Clock
 import java.time.Instant
+import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -95,7 +97,9 @@ class HomeScreenTest {
     val viewModel = HomeViewModel(entries, subscriptions, FakeAuthRepository())
     composeRule.setContent {
       CompositionLocalProvider(LocalViewModelStoreOwner provides TestOwner()) {
-        PoolTrackTheme(darkTheme = true) { HomeScreen(viewModel, navigationActions) }
+        PoolTrackTheme(darkTheme = true) {
+          HomeScreen(viewModel, navigationActions, Clock.fixed(now, ZoneOffset.UTC))
+        }
       }
     }
   }

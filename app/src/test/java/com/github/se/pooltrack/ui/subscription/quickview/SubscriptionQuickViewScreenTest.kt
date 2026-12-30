@@ -26,14 +26,17 @@ import com.github.se.pooltrack.utils.FakeEntryRepository
 import com.github.se.pooltrack.utils.FakePassZoomRepository
 import com.github.se.pooltrack.utils.FakeSubscriptionRepository
 import com.github.se.pooltrack.utils.MainDispatcherRule
+import com.github.se.pooltrack.utils.T0
 import com.github.se.pooltrack.utils.awaitTag
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import io.mockk.verify
+import java.time.Clock
 import java.time.Duration
 import java.time.Instant
+import java.time.ZoneOffset
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -52,6 +55,9 @@ private const val PINCH_END_GAP = 80f
 
 /** The side of the stubbed page bitmap, in px. */
 private const val STUB_PAGE_SIZE = 4
+
+/** The instant the screen's clock is stopped at, so no result depends on the wall clock. */
+private val NOW = Instant.ofEpochMilli(T0)
 
 @RunWith(RobolectricTestRunner::class)
 class SubscriptionQuickViewScreenTest {
@@ -95,13 +101,14 @@ class SubscriptionQuickViewScreenTest {
       awaitPass: Boolean = true,
   ) {
     val viewModel = SubscriptionViewModel(subscriptions, entries)
-    composeTestRule.setContent { SubscriptionQuickViewScreen(viewModel, navigation) }
+    val clock = Clock.fixed(NOW, ZoneOffset.UTC)
+    composeTestRule.setContent { SubscriptionQuickViewScreen(viewModel, navigation, clock) }
     // Let the background render finish while the stub is still installed.
     if (awaitPass) waitForPdfImage()
   }
 
   private fun entryAgo(ago: Duration) =
-      Entry(Instant.now().minus(ago).toEpochMilli(), subscriptionId = subscription.id)
+      Entry(NOW.minus(ago).toEpochMilli(), subscriptionId = subscription.id)
 
   private fun waitForPdfImage() =
       composeTestRule.awaitTag(SubscriptionQuickViewScreenTestTags.PDF_IMAGE)
@@ -199,7 +206,7 @@ class SubscriptionQuickViewScreenTest {
 
   @Test
   fun quickViewScreen_showsCooldownMessageInsteadOfPass_whenRecentlyEntered() {
-    show(entries = FakeEntryRepository(listOf(entryAgo(Duration.ofHours(1)))), awaitPass = false)
+    show(entries = FakeEntryRepository(listOf(entryAgo(Duration.ofMinutes(61)))), awaitPass = false)
 
     composeTestRule.onNodeWithText("Already entered the pool").assertIsDisplayed()
     composeTestRule
@@ -215,7 +222,7 @@ class SubscriptionQuickViewScreenTest {
   fun quickViewScreen_showsCooldownMessage_whenNoActiveSubscription() {
     show(
         subscriptions = FakeSubscriptionRepository(),
-        entries = FakeEntryRepository(listOf(entryAgo(Duration.ofHours(4).plusMinutes(30)))),
+        entries = FakeEntryRepository(listOf(entryAgo(Duration.ofHours(4).plusMinutes(31)))),
         awaitPass = false,
     )
 

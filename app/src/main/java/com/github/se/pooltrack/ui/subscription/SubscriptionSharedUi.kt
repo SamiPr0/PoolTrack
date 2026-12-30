@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.github.se.pooltrack.model.subscription.remainingSubscriptionCooldown
 import com.github.se.pooltrack.ui.subscription.quickview.SubscriptionQuickViewScreen
+import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.delay
@@ -21,14 +22,20 @@ import kotlinx.coroutines.delay
 /** How often the cooldown countdown re-checks the current time while a screen is on top. */
 private val COOLDOWN_REFRESH_INTERVAL = Duration.ofSeconds(30)
 
-/** Tracks [lastEntryTimestamp] against a periodically-refreshed "now", recomposing as it ticks. */
+/**
+ * Tracks [lastEntryTimestamp] against a periodically-refreshed "now", read from [clock],
+ * recomposing as it ticks.
+ */
 @Composable
-fun rememberRemainingCooldown(lastEntryTimestamp: Instant?): Duration? {
-  var now by remember { mutableStateOf(Instant.now()) }
-  LaunchedEffect(Unit) {
+fun rememberRemainingCooldown(
+    lastEntryTimestamp: Instant?,
+    clock: Clock = Clock.systemUTC(),
+): Duration? {
+  var now by remember(clock) { mutableStateOf(clock.instant()) }
+  LaunchedEffect(clock) {
     while (true) {
       delay(COOLDOWN_REFRESH_INTERVAL.toMillis())
-      now = Instant.now()
+      now = clock.instant()
     }
   }
   return remainingSubscriptionCooldown(lastEntryTimestamp, now)

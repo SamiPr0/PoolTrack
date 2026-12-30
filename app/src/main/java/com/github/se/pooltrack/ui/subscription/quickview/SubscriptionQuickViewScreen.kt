@@ -54,6 +54,7 @@ import com.github.se.pooltrack.ui.subscription.passes.PassTransform
 import com.github.se.pooltrack.ui.subscription.passes.PassZoomViewModel
 import com.github.se.pooltrack.ui.subscription.rememberRemainingCooldown
 import com.github.se.pooltrack.ui.theme.spacing
+import java.time.Clock
 import java.time.Duration
 
 object SubscriptionQuickViewScreenTestTags {
@@ -72,10 +73,11 @@ object SubscriptionQuickViewScreenTestTags {
 fun SubscriptionQuickViewScreen(
     viewModel: SubscriptionViewModel = viewModel(),
     navigationActions: NavigationActions? = null,
+    clock: Clock = Clock.systemUTC(),
 ) {
   val activeSubscription by viewModel.activeSubscription.collectAsState()
   val lastEntryTimestamp by viewModel.lastEntryTimestamp.collectAsState()
-  val remainingCooldown = rememberRemainingCooldown(lastEntryTimestamp)
+  val remainingCooldown = rememberRemainingCooldown(lastEntryTimestamp, clock)
 
   SecureWindow()
   if (remainingCooldown == null && activeSubscription != null) {
