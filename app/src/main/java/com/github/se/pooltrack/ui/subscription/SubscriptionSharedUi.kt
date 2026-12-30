@@ -29,7 +29,7 @@ private val COOLDOWN_REFRESH_INTERVAL = Duration.ofSeconds(30)
 @Composable
 fun rememberRemainingCooldown(
     lastEntryTimestamp: Instant?,
-    clock: Clock = Clock.systemUTC(),
+    clock: Clock,
 ): Duration? {
   var now by remember(clock) { mutableStateOf(clock.instant()) }
   LaunchedEffect(clock) {
